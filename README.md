@@ -1,0 +1,128 @@
+# ShebaKrishi (সেবাকৃষি)
+
+A hub-assisted B2B marketplace that connects small farmers in Bangladesh directly with city buyers such as restaurants. Team entry for BUCC Aethermind 2026, category 2.1 Agriculture.
+
+## Links
+
+- Code: https://github.com/Khandkar-Sajiduzzaman/ShebaKrishi
+- Live mockup: [link to be added]
+- Pitch deck (PDF): [link to be added]
+- Demo video (YouTube, unlisted): [link to be added]
+
+## The problem
+
+A Dhaka restaurant pays ৳52 for a kilo of tomatoes. The farmer who grew them gets ৳30. The other ৳22 goes to three layers of middlemen: the faria (village collector), the bepari (trader) and the aratdar (wholesale commission agent). Small farmers rarely know the fair price on the day they sell, and they have no direct route to city buyers.
+
+## How ShebaKrishi works
+
+1. The farmer checks today's fair price and a 7-day forecast, then brings the produce to a village collection hub.
+2. The hub agent weighs the lot, takes a photo, and an AI model grades its quality.
+3. A city buyer orders graded produce. The order is pooled from lots of several farmers, so a 200 kg order can come from four of them.
+4. A van collects from the hubs on an optimised route and delivers to the buyer. Each farmer is paid for their share by bKash.
+
+With ShebaKrishi the same kilo of tomatoes pays the farmer ৳40 and costs the buyer ৳46. The ৳6 between them covers the hub (৳1), delivery (৳2) and the platform (৳3).
+
+## SDG
+
+UN Sustainable Development Goal target 2.3: double the agricultural productivity and incomes of small-scale food producers.
+
+## Round 1 status
+
+Round 1 contains a static mockup only; backend and AI work starts Dec 11, 12:00 PM.
+
+All data is hardcoded JSON in `frontend/src/mock`. There is no backend, database, API or AI model in this repo yet. Every name, price, grade, forecast and model figure shown in the mockup is sample data.
+
+## Screens
+
+| Route | Role | What it shows |
+| --- | --- | --- |
+| `/` | Overview | The ৳52 vs ৳30 price ladder, the four demo steps, and a link into each role |
+| `/farmer` | Farmer | Today's fair price against the paikar offer, sell or hold advice, 7-day price forecast, nearest hub |
+| `/farmer/lots` | Farmer | Earnings over the last 30 days and each lot with its grade, status and gain over the paikar price |
+| `/hub` | Hub agent | Today's hub totals and the form to record a new lot: farmer, crop, weight and photo |
+| `/hub/lots/:lotId` | Hub agent | The AI quality grade for a lot, with confidence, the checks the model made and the price for that grade |
+| `/buyer` | Buyer | Catalogue of graded produce from the hubs, filterable by crop and grade, with prices against Dhaka wholesale |
+| `/buyer/orders/:orderId` | Buyer | Delivery run on a map, order timeline, the farmer lots pooled into the order, and the payment split |
+| `/admin` | Admin | Network figures, farmer price against paikar over time, model targets, delivery runs and hubs |
+
+Farmer and hub screens are in English and Bangla; use the language switch in the header. Buyer and admin screens are in English, with translated navigation.
+
+## Planned architecture (final round)
+
+None of this is built yet. It is the plan for the build round.
+
+- Price forecast: LightGBM trained on daily price data from the Department of Agricultural Marketing (DAM), compared against a seasonal-naive baseline.
+- Photo grading: MobileNetV3 with transfer learning, grading lots A, B or C from a hub photo.
+- Order pooling and routing: an assignment step that pools farmer lots into buyer orders, and vehicle routing with Google OR-Tools.
+- Farmer payouts through bKash.
+- A backend API and database behind the existing screens, replacing the mock JSON.
+
+## Run locally
+
+Requires Node.js.
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+Build for production:
+
+```
+npm run build
+```
+
+The output goes to `frontend/dist`.
+
+Run the tests (Vitest and React Testing Library, in jsdom):
+
+```
+npm test
+```
+
+They cover every route, the demo path links, the language switch, each role's interactions (lot form validation, grading, catalogue filters and quantity checks, delivery confirmation), and checks that the mock data adds up (pooled lots equal the order, the ৳6 margin, forecast ranges).
+
+## Deploy on Vercel
+
+1. Import this repository in Vercel.
+2. Set Root Directory to `frontend`.
+3. Set Framework Preset to Vite. The defaults (`npm run build`, output `dist`) are correct.
+
+`frontend/vercel.json` rewrites every path to `index.html`, so routes such as `/hub/lots/L-1048` load directly. For Netlify, `frontend/public/_redirects` does the same.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| [Name] | [Role] | [GitHub] |
+| [Name] | [Role] | [GitHub] |
+| [Name] | [Role] | [GitHub] |
+| [Name] | [Role] | [GitHub] |
+
+## AI tool disclosure
+
+Claude Code (Anthropic) was used to help write the mockup code and copy. The team reviewed and edited everything.
+
+Open-source libraries used (see `frontend/package.json`):
+
+- React and React DOM
+- React Router
+- Vite
+- Tailwind CSS
+- Recharts
+- Leaflet and react-leaflet
+- lucide-react
+- clsx
+- tailwind-merge
+- Vitest, Testing Library and jsdom (tests only)
+
+Map tiles © OpenStreetMap contributors. Fonts: Anek Bangla and Hind Siliguri, from Google Fonts.
+
+## Note on earlier work
+
+The colour palette was adapted from the team's earlier project AgriSync. No AgriSync code is reused. This is pending confirmation from the organisers.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

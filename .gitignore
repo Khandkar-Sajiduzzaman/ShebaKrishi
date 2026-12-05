@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.netlify/
+.env
+.env.*
+*.log
+.DS_Store
+.claude/

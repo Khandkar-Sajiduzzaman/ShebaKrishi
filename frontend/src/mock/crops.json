@@ -1,0 +1,86 @@
+[
+  {
+    "id": "tomato",
+    "en": "Tomato",
+    "bn": "টমেটো",
+    "color": "#dc2626",
+    "fairPrice": 38,
+    "paikarOffer": 30,
+    "dhakaWholesale": 52,
+    "advice": "hold",
+    "history": [
+      { "day": "Nov 27", "actual": 34 },
+      { "day": "Nov 28", "actual": 35 },
+      { "day": "Nov 29", "actual": 35 },
+      { "day": "Nov 30", "actual": 36 },
+      { "day": "Dec 1", "actual": 37 },
+      { "day": "Dec 2", "actual": 37 },
+      { "day": "Dec 3", "actual": 38 }
+    ],
+    "forecast": [
+      { "day": "Dec 4", "forecast": 39, "low": 38, "high": 40 },
+      { "day": "Dec 5", "forecast": 40, "low": 38, "high": 41 },
+      { "day": "Dec 6", "forecast": 41, "low": 39, "high": 43 },
+      { "day": "Dec 7", "forecast": 41, "low": 38, "high": 44 },
+      { "day": "Dec 8", "forecast": 42, "low": 39, "high": 45 },
+      { "day": "Dec 9", "forecast": 42, "low": 38, "high": 46 },
+      { "day": "Dec 10", "forecast": 42, "low": 38, "high": 46 }
+    ]
+  },
+  {
+    "id": "potato",
+    "en": "Potato",
+    "bn": "আলু",
+    "color": "#a16207",
+    "fairPrice": 24,
+    "paikarOffer": 19,
+    "dhakaWholesale": 31,
+    "advice": "sell",
+    "history": [
+      { "day": "Nov 27", "actual": 25 },
+      { "day": "Nov 28", "actual": 25 },
+      { "day": "Nov 29", "actual": 24 },
+      { "day": "Nov 30", "actual": 24 },
+      { "day": "Dec 1", "actual": 24 },
+      { "day": "Dec 2", "actual": 23 },
+      { "day": "Dec 3", "actual": 24 }
+    ],
+    "forecast": [
+      { "day": "Dec 4", "forecast": 23, "low": 22, "high": 24 },
+      { "day": "Dec 5", "forecast": 23, "low": 22, "high": 24 },
+      { "day": "Dec 6", "forecast": 23, "low": 21, "high": 24 },
+      { "day": "Dec 7", "forecast": 22, "low": 21, "high": 24 },
+      { "day": "Dec 8", "forecast": 22, "low": 20, "high": 24 },
+      { "day": "Dec 9", "forecast": 23, "low": 20, "high": 25 },
+      { "day": "Dec 10", "forecast": 22, "low": 20, "high": 25 }
+    ]
+  },
+  {
+    "id": "onion",
+    "en": "Onion",
+    "bn": "পেঁয়াজ",
+    "color": "#9333ea",
+    "fairPrice": 62,
+    "paikarOffer": 52,
+    "dhakaWholesale": 78,
+    "advice": "sell",
+    "history": [
+      { "day": "Nov 27", "actual": 62 },
+      { "day": "Nov 28", "actual": 63 },
+      { "day": "Nov 29", "actual": 62 },
+      { "day": "Nov 30", "actual": 61 },
+      { "day": "Dec 1", "actual": 62 },
+      { "day": "Dec 2", "actual": 62 },
+      { "day": "Dec 3", "actual": 62 }
+    ],
+    "forecast": [
+      { "day": "Dec 4", "forecast": 62, "low": 60, "high": 64 },
+      { "day": "Dec 5", "forecast": 62, "low": 60, "high": 64 },
+      { "day": "Dec 6", "forecast": 61, "low": 59, "high": 64 },
+      { "day": "Dec 7", "forecast": 62, "low": 59, "high": 65 },
+      { "day": "Dec 8", "forecast": 61, "low": 58, "high": 65 },
+      { "day": "Dec 9", "forecast": 61, "low": 58, "high": 65 },
+      { "day": "Dec 10", "forecast": 62, "low": 58, "high": 66 }
+    ]
+  }
+]

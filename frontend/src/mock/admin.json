@@ -1,0 +1,35 @@
+{
+  "kpis": [
+    { "label": "Order value this month", "value": "৳18.6 lakh", "note": "+14% vs last month" },
+    { "label": "Active farmers", "value": "412", "note": "across 10 hubs" },
+    { "label": "Farmer price vs paikar", "value": "+21%", "note": "average uplift per kg" },
+    { "label": "Spoilage per delivery run", "value": "3.1%", "note": "down from 5.4%" }
+  ],
+  "weekly": [
+    { "week": "Oct 13", "farmer": 31, "paikar": 26 },
+    { "week": "Oct 20", "farmer": 32, "paikar": 27 },
+    { "week": "Oct 27", "farmer": 30, "paikar": 25 },
+    { "week": "Nov 3", "farmer": 33, "paikar": 27 },
+    { "week": "Nov 10", "farmer": 34, "paikar": 28 },
+    { "week": "Nov 17", "farmer": 35, "paikar": 29 },
+    { "week": "Nov 24", "farmer": 37, "paikar": 30 },
+    { "week": "Dec 1", "farmer": 38, "paikar": 30 }
+  ],
+  "models": [
+    { "name": "Price forecast", "method": "LightGBM vs seasonal-naive baseline", "metric": "Error (MAPE)", "target": "under 10%" },
+    { "name": "Photo grading", "method": "MobileNetV3, transfer learning", "metric": "Accuracy on held-out photos", "target": "over 85%" },
+    { "name": "Pooling and routing", "method": "Assignment heuristic + OR-Tools", "metric": "Km saved vs separate trips", "target": "over 30%" }
+  ],
+  "runs": [
+    { "id": "RUN-118", "hubs": "Saturia, Singair", "drops": 3, "kg": 540, "status": "On the way" },
+    { "id": "RUN-117", "hubs": "Ghior", "drops": 2, "kg": 310, "status": "Loading" },
+    { "id": "RUN-116", "hubs": "Shibalaya, Harirampur", "drops": 4, "kg": 720, "status": "Delivered" },
+    { "id": "RUN-115", "hubs": "Daulatpur", "drops": 1, "kg": 180, "status": "Delivered" }
+  ],
+  "hubs": [
+    { "name": "Saturia Hub", "agent": "Jamal Hossain", "farmers": 58, "kgWeek": 3920 },
+    { "name": "Singair Hub", "agent": "Nasima Akter", "farmers": 51, "kgWeek": 3410 },
+    { "name": "Ghior Hub", "agent": "Sohel Rana", "farmers": 44, "kgWeek": 2780 },
+    { "name": "Shibalaya Hub", "agent": "Rupa Das", "farmers": 39, "kgWeek": 2140 }
+  ]
+}

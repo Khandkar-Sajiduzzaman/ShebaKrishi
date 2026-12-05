@@ -1,0 +1,135 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { TrendingUp } from "lucide-react";
+import AppShell from "../components/AppShell";
+import { CropIcon } from "../components/ProduceArt";
+import { Button, GradeMark, Money, Segmented } from "../components/ui";
+import { useLang } from "../i18n";
+import { qtyOk } from "../lib/utils";
+import crops from "../mock/crops.json";
+import market from "../mock/market.json";
+
+const cropOf = (id) => crops.find((c) => c.id === id);
+
+export default function BuyerCatalogue() {
+  const { t } = useLang();
+  const navigate = useNavigate();
+  const [cropFilter, setCropFilter] = useState("all");
+  const [gradeFilter, setGradeFilter] = useState("all");
+  const [qty, setQty] = useState(() => Object.fromEntries(market.offers.map((o) => [o.id, o.demo ? 200 : 50])));
+  const [notice, setNotice] = useState(null);
+
+  const offers = market.offers.filter(
+    (o) => (cropFilter === "all" || o.crop === cropFilter) && (gradeFilter === "all" || o.grade === gradeFilter)
+  );
+
+  const order = (o) => {
+    if (!qtyOk(qty[o.id], o.kg)) setNotice({ id: o.id, text: `Enter 10 to ${o.kg} kg, in steps of 10.`, error: true });
+    else if (o.demo) navigate("/buyer/orders/ORD-2291");
+    else setNotice({ id: o.id, text: "In this mockup only Tomato grade A runs the full order flow." });
+  };
+
+  return (
+    <AppShell role="buyer" next={{ to: "/buyer/orders/ORD-2291", label: t("demo.step4") }}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-semibold text-ink">Fresh from Manikganj hubs</h1>
+          <p className="text-[15px] text-ink-2">Green Bowl Restaurant, Banani. Order by 8 AM for delivery before 1 PM.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Segmented
+            label="Produce"
+            value={cropFilter}
+            onChange={setCropFilter}
+            options={[{ value: "all", label: "All produce" }, ...crops.map((c) => ({ value: c.id, label: c.en }))]}
+          />
+          <Segmented
+            label="Grade"
+            value={gradeFilter}
+            onChange={setGradeFilter}
+            options={[
+              { value: "all", label: "Any grade" },
+              { value: "A", label: "Grade A" },
+              { value: "B", label: "Grade B" },
+            ]}
+          />
+        </div>
+      </div>
+
+      <p className="mt-5 flex items-start gap-2 rounded-md border-l-4 border-river bg-river-tint px-4 py-3 text-[15px] text-ink">
+        <TrendingUp size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+        <span>
+          Tomato prices are forecast to rise about 11% by Dec 10. A 3-day standing order at today's price would save about ৳900 on
+          your usual 200 kg a day.
+        </span>
+      </p>
+
+      <div className="mt-6 hidden grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] gap-4 border-b border-line pb-2 text-[13px] text-ink-3 md:grid">
+        <span>Produce</span>
+        <span>Available</span>
+        <span>Your price</span>
+        <span className="text-right">Order</span>
+      </div>
+
+      <ul className="divide-y divide-line border-b border-line">
+        {offers.map((o) => {
+          const c = cropOf(o.crop);
+          const save = c.dhakaWholesale - o.price;
+          return (
+            <li key={o.id} className="grid gap-3 py-4 md:grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] md:items-center md:gap-4">
+              <div className="flex items-center gap-3">
+                <CropIcon crop={o.crop} size={44} />
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-display text-lg font-semibold text-ink">{c.en}</span>
+                    <GradeMark grade={o.grade} />
+                  </div>
+                  <div className="text-[13px] text-ink-3">Harvested {o.harvested.toLowerCase()}, photo-graded at the hub</div>
+                </div>
+              </div>
+              <div className="text-[15px] text-ink">
+                {o.kg} kg
+                <div className="text-[13px] text-ink-3">
+                  from {o.farmers} farmers at {o.hubs} {o.hubs > 1 ? "hubs" : "hub"}
+                </div>
+              </div>
+              <div>
+                <Money value={o.price} unit className="text-2xl text-ink" />
+                <div className="text-[13px] text-river">
+                  ৳{save} below Dhaka wholesale (৳{c.dhakaWholesale})
+                </div>
+              </div>
+              <div className="flex items-center gap-2 md:justify-end">
+                <label className="sr-only" htmlFor={`qty-${o.id}`}>Quantity in kg</label>
+                <input
+                  id={`qty-${o.id}`}
+                  type="number"
+                  min="10"
+                  max={o.kg}
+                  step="10"
+                  value={qty[o.id]}
+                  onChange={(e) => setQty({ ...qty, [o.id]: e.target.value })}
+                  aria-invalid={notice?.id === o.id && notice.error}
+                  aria-describedby={`note-${o.id}`}
+                  className="h-10 w-20 rounded-md border border-line bg-white px-2 text-right text-[15px] focus:outline-2 focus:outline-field"
+                />
+                <span className="text-sm text-ink-3">kg</span>
+                <Button onClick={() => order(o)}>Order</Button>
+              </div>
+              <p
+                id={`note-${o.id}`}
+                aria-live="polite"
+                className={`text-[13px] md:col-span-4 md:text-right empty:hidden ${notice?.error ? "text-khata" : "text-ink-2"}`}
+              >
+                {notice?.id === o.id ? notice.text : ""}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+      {offers.length === 0 && (
+        <p className="py-8 text-[15px] text-ink-2">No lots match these filters today. Try another grade or all produce.</p>
+      )}
+    </AppShell>
+  );
+}

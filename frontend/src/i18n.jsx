@@ -1,0 +1,287 @@
+import { createContext, useContext, useEffect, useState } from "react";
+
+// Farmer and hub screens are fully bilingual. Buyer and admin screens are
+// English for now (Dhaka B2B buyers); their navigation is translated.
+export const dict = {
+  en: {
+    "mockup": "mockup",
+    "kg": "kg",
+    "perKg": "/kg",
+    "next": "Next in the demo",
+    "skip": "Skip to content",
+
+    "home.title": "A Dhaka restaurant pays ৳52 for a kilo of tomatoes. The farmer who grew it gets ৳30.",
+    "home.lede":
+      "ShebaKrishi gives that farmer a village collection hub, an AI quality grade and a direct order from a city buyer. The same kilo pays the farmer ৳40 and costs the buyer ৳46.",
+    "home.ctaFarmer": "Start the demo as a farmer",
+    "home.ctaBuyer": "Open the buyer catalogue",
+    "home.try": "Try each role",
+    "home.path": "The demo, step by step",
+    "ladder.today": "Today, through three middlemen",
+    "ladder.with": "With ShebaKrishi, hub to buyer",
+    "ladder.farmer": "Farmer",
+    "ladder.faria": "Faria",
+    "ladder.bepari": "Bepari",
+    "ladder.aratdar": "Aratdar",
+    "ladder.hub": "Hub agent",
+    "ladder.van": "Delivery",
+    "ladder.platform": "ShebaKrishi",
+    "ladder.buyerPays": "Buyer pays",
+    "ladder.gain": "{x} more per kilo for the farmer, {y} less for the buyer",
+    "ladder.note": "Price per kilo of tomatoes. Sample figures for the mockup.",
+
+    "role.farmer": "Farmer",
+    "role.farmer.desc": "Check today's fair price and the 7-day forecast before selling.",
+    "role.hub": "Hub agent",
+    "role.hub.desc": "Weigh a farmer's lot, photograph it and get an AI quality grade.",
+    "role.buyer": "Buyer",
+    "role.buyer.desc": "Order graded produce pooled from many farmers and track the van.",
+    "role.admin": "Admin",
+    "role.admin.desc": "Watch orders, hubs, farmer income and model targets.",
+    "role.open": "Open",
+
+    "demo.step1": "Farmer checks the fair price",
+    "demo.step2": "Hub agent grades the lot from a photo",
+    "demo.step3": "Buyer orders 200 kg, pooled from 4 farmers",
+    "demo.step4": "Van delivers and farmers are paid",
+
+    "nav.prices": "Prices",
+    "nav.myLots": "My lots",
+    "nav.newLot": "New lot",
+    "nav.lastGrade": "Last grade",
+    "nav.catalogue": "Catalogue",
+    "nav.orders": "Orders",
+    "nav.dashboard": "Dashboard",
+
+    "footer.sample":
+      "Static mockup for Aethermind 2026, Round 1. Names, prices, grades and forecasts are sample data.",
+    "footer.sdg": "Built for UN SDG target 2.3: incomes of small-scale food producers.",
+
+    "farmer.hello": "Good morning, Rahim",
+    "farmer.location": "Saturia, Manikganj",
+    "farmer.fairToday": "Fair price today",
+    "farmer.paikarOffer": "Paikar offer",
+    "farmer.gain": "{x} more per kg than the paikar offer",
+    "advice.sell": "Sell now",
+    "advice.hold": "Hold 3 days",
+    "advice.tomato": "Prices should rise about 11% this week. Tomatoes keep 3 to 4 days in shade.",
+    "advice.potato": "Prices should fall about 6% next week as the new harvest arrives.",
+    "advice.onion": "Prices are steady. Waiting will not earn more.",
+    "farmer.forecast": "Next 7 days",
+    "farmer.actual": "Market price",
+    "farmer.forecastLine": "Forecast",
+    "farmer.range": "Likely range",
+    "farmer.rangeTo": "{x} to {y}",
+    "farmer.today": "Today",
+    "farmer.source": "Forecast from Department of Agricultural Marketing daily prices",
+    "farmer.nearestHub": "Nearest collection hub",
+    "farmer.hubInfo": "Saturia Hub, 2.1 km away, open until 5 PM",
+    "farmer.directions": "Directions",
+
+    "lots.title": "My lots",
+    "lots.month": "Earned in the last 30 days",
+    "lots.extra": "{x} more than paikar prices",
+    "lots.status.graded": "Graded",
+    "lots.status.inOrder": "In an order",
+    "lots.status.paid": "Paid by bKash",
+    "lots.status.waiting": "Waiting for a buyer",
+
+    "hub.title": "Saturia Hub",
+    "hub.agent": "Agent: Jamal Hossain",
+    "hub.todayLots": "Lots today",
+    "hub.todayKg": "Kg received",
+    "hub.farmersServed": "Farmers today",
+    "hub.newLot": "Record a new lot",
+    "hub.farmer": "Farmer",
+    "hub.crop": "Crop",
+    "hub.weight": "Weight (kg)",
+    "hub.weightError": "Enter a weight from 1 to 2,000 kg.",
+    "hub.photo": "Lot photo",
+    "hub.yourPhoto": "Your photo",
+    "hub.takePhoto": "Take or upload a photo",
+    "hub.sampleUsed": "Sample photo",
+    "hub.grade": "Grade this lot",
+
+    "grade.analysing": "Checking colour, size and defects",
+    "grade.title": "Quality grade",
+    "grade.label": "Grade",
+    "grade.premium": "Premium",
+    "grade.confidence": "Model confidence",
+    "grade.checks": "What the model checked",
+    "grade.colour": "Even colour across the lot",
+    "grade.size": "Size within the Grade A range",
+    "grade.bruise": "No cracks or bruises",
+    "grade.rot": "Small soft spot on 2 pieces",
+    "grade.price": "Price for this grade",
+    "grade.farmerGets": "Farmer receives",
+    "grade.publish": "Publish to buyers",
+    "grade.retake": "Retake photo",
+    "grade.note": "Sample result. The grading model is trained in the build round, Dec 11 to 20.",
+  },
+  bn: {
+    "mockup": "মকআপ",
+    "kg": "কেজি",
+    "perKg": "/কেজি",
+    "next": "ডেমোর পরের ধাপ",
+    "skip": "মূল অংশে যান",
+
+    "home.title": "ঢাকার একটি রেস্টুরেন্ট এক কেজি টমেটো কেনে ৳৫২ দিয়ে। যে কৃষক টমেটো ফলান, তিনি পান ৳৩০।",
+    "home.lede":
+      "সেবাকৃষি সেই কৃষককে দেয় গ্রামের সংগ্রহ হাব, এআই দিয়ে মান যাচাই আর শহরের ক্রেতার সরাসরি অর্ডার। একই কেজিতে কৃষক পান ৳৪০, ক্রেতা দেন ৳৪৬।",
+    "home.ctaFarmer": "কৃষক হিসেবে ডেমো শুরু করুন",
+    "home.ctaBuyer": "ক্রেতার ক্যাটালগ খুলুন",
+    "home.try": "প্রতিটি ভূমিকা ঘুরে দেখুন",
+    "home.path": "ধাপে ধাপে ডেমো",
+    "ladder.today": "এখন, তিন স্তরের মধ্যস্বত্বভোগীর হাত ঘুরে",
+    "ladder.with": "সেবাকৃষিতে, হাব থেকে সরাসরি ক্রেতা",
+    "ladder.farmer": "কৃষক",
+    "ladder.faria": "ফড়িয়া",
+    "ladder.bepari": "বেপারী",
+    "ladder.aratdar": "আড়তদার",
+    "ladder.hub": "হাব এজেন্ট",
+    "ladder.van": "ডেলিভারি",
+    "ladder.platform": "সেবাকৃষি",
+    "ladder.buyerPays": "ক্রেতা দেন",
+    "ladder.gain": "কৃষক কেজিতে {x} বেশি পান, ক্রেতা {y} কম দেন",
+    "ladder.note": "প্রতি কেজি টমেটোর দাম। মকআপের নমুনা হিসাব।",
+
+    "role.farmer": "কৃষক",
+    "role.farmer.desc": "বিক্রির আগে আজকের ন্যায্য দাম ও ৭ দিনের পূর্বাভাস দেখুন।",
+    "role.hub": "হাব এজেন্ট",
+    "role.hub.desc": "কৃষকের লট ওজন করুন, ছবি তুলুন, এআই দিয়ে মান যাচাই করুন।",
+    "role.buyer": "ক্রেতা",
+    "role.buyer.desc": "অনেক কৃষকের কাছ থেকে একসাথে গ্রেড করা পণ্য অর্ডার করুন, গাড়ি ট্র্যাক করুন।",
+    "role.admin": "অ্যাডমিন",
+    "role.admin.desc": "অর্ডার, হাব, কৃষকের আয় ও মডেলের লক্ষ্য দেখুন।",
+    "role.open": "খুলুন",
+
+    "demo.step1": "কৃষক ন্যায্য দাম দেখেন",
+    "demo.step2": "হাব এজেন্ট ছবি দিয়ে লট গ্রেড করেন",
+    "demo.step3": "ক্রেতা ২০০ কেজি অর্ডার দেন, ৪ জন কৃষক থেকে",
+    "demo.step4": "গাড়ি পৌঁছায়, কৃষক টাকা পান",
+
+    "nav.prices": "দাম",
+    "nav.myLots": "আমার লট",
+    "nav.newLot": "নতুন লট",
+    "nav.lastGrade": "শেষ গ্রেড",
+    "nav.catalogue": "ক্যাটালগ",
+    "nav.orders": "অর্ডার",
+    "nav.dashboard": "ড্যাশবোর্ড",
+
+    "footer.sample": "অ্যাথারমাইন্ড ২০২৬, প্রথম রাউন্ডের স্ট্যাটিক মকআপ। নাম, দাম, গ্রেড ও পূর্বাভাস নমুনা তথ্য।",
+    "footer.sdg": "জাতিসংঘের টেকসই উন্নয়ন লক্ষ্য ২.৩: ক্ষুদ্র খাদ্য উৎপাদকের আয়।",
+
+    "farmer.hello": "শুভ সকাল, রহিম",
+    "farmer.location": "সাটুরিয়া, মানিকগঞ্জ",
+    "farmer.fairToday": "আজকের ন্যায্য দাম",
+    "farmer.paikarOffer": "পাইকারের দাম",
+    "farmer.gain": "পাইকারের দামের চেয়ে কেজিতে {x} বেশি",
+    "advice.sell": "এখনই বিক্রি করুন",
+    "advice.hold": "৩ দিন অপেক্ষা করুন",
+    "advice.tomato": "এই সপ্তাহে দাম প্রায় ১১% বাড়তে পারে। ছায়ায় টমেটো ৩ থেকে ৪ দিন ভালো থাকে।",
+    "advice.potato": "নতুন ফসল আসায় আগামী সপ্তাহে দাম প্রায় ৬% কমতে পারে।",
+    "advice.onion": "দাম স্থির। অপেক্ষা করে বেশি পাওয়া যাবে না।",
+    "farmer.forecast": "আগামী ৭ দিন",
+    "farmer.actual": "বাজার দাম",
+    "farmer.forecastLine": "পূর্বাভাস",
+    "farmer.range": "সম্ভাব্য সীমা",
+    "farmer.rangeTo": "{x} থেকে {y}",
+    "farmer.today": "আজ",
+    "farmer.source": "কৃষি বিপণন অধিদপ্তরের দৈনিক দামের ভিত্তিতে পূর্বাভাস",
+    "farmer.nearestHub": "নিকটতম সংগ্রহ হাব",
+    "farmer.hubInfo": "সাটুরিয়া হাব, ২.১ কিমি দূরে, বিকেল ৫টা পর্যন্ত খোলা",
+    "farmer.directions": "পথ দেখুন",
+
+    "lots.title": "আমার লট",
+    "lots.month": "গত ৩০ দিনের আয়",
+    "lots.extra": "পাইকারের দামের চেয়ে {x} বেশি",
+    "lots.status.graded": "গ্রেড হয়েছে",
+    "lots.status.inOrder": "অর্ডারে আছে",
+    "lots.status.paid": "বিকাশে পরিশোধিত",
+    "lots.status.waiting": "ক্রেতার অপেক্ষায়",
+
+    "hub.title": "সাটুরিয়া হাব",
+    "hub.agent": "এজেন্ট: জামাল হোসেন",
+    "hub.todayLots": "আজকের লট",
+    "hub.todayKg": "গৃহীত কেজি",
+    "hub.farmersServed": "আজকের কৃষক",
+    "hub.newLot": "নতুন লট নথিভুক্ত করুন",
+    "hub.farmer": "কৃষক",
+    "hub.crop": "ফসল",
+    "hub.weight": "ওজন (কেজি)",
+    "hub.weightError": "১ থেকে ২,০০০ কেজির মধ্যে ওজন লিখুন।",
+    "hub.photo": "লটের ছবি",
+    "hub.yourPhoto": "আপনার ছবি",
+    "hub.takePhoto": "ছবি তুলুন বা আপলোড করুন",
+    "hub.sampleUsed": "নমুনা ছবি",
+    "hub.grade": "এই লট গ্রেড করুন",
+
+    "grade.analysing": "রং, আকার ও দাগ যাচাই হচ্ছে",
+    "grade.title": "মান যাচাই",
+    "grade.label": "গ্রেড",
+    "grade.premium": "প্রিমিয়াম",
+    "grade.confidence": "মডেলের নিশ্চয়তা",
+    "grade.checks": "মডেল যা যাচাই করেছে",
+    "grade.colour": "পুরো লটে সমান রং",
+    "grade.size": "আকার গ্রেড এ সীমার মধ্যে",
+    "grade.bruise": "ফাটল বা থেঁতলানো নেই",
+    "grade.rot": "২টিতে ছোট নরম দাগ",
+    "grade.price": "এই গ্রেডের দাম",
+    "grade.farmerGets": "কৃষক পাবেন",
+    "grade.publish": "ক্রেতাদের জন্য প্রকাশ করুন",
+    "grade.retake": "আবার ছবি তুলুন",
+    "grade.note": "নমুনা ফলাফল। গ্রেডিং মডেল তৈরি হবে বিল্ড রাউন্ডে, ১১ থেকে ২০ ডিসেম্বর।",
+  },
+};
+
+const bnDigits = "০১২৩৪৫৬৭৮৯";
+const bnMonths = {
+  Jan: "জানু", Feb: "ফেব্রু", Mar: "মার্চ", Apr: "এপ্রিল", May: "মে", Jun: "জুন",
+  Jul: "জুলাই", Aug: "আগস্ট", Sep: "সেপ্টে", Oct: "অক্টো", Nov: "নভে", Dec: "ডিসে",
+};
+
+const LangContext = createContext(null);
+
+function readStoredLang() {
+  try {
+    return localStorage.getItem("lang") === "bn" ? "bn" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+export function LangProvider({ children }) {
+  const [lang, setLang] = useState(readStoredLang);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      localStorage.setItem("lang", lang);
+    } catch {
+      /* storage unavailable: the choice lasts for this visit only */
+    }
+  }, [lang]);
+
+  const t = (key, vars) => {
+    const s = dict[lang][key] ?? dict.en[key] ?? key;
+    return vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k]) : s;
+  };
+  // Numbers in the reader's script: 1,250 -> ১,২৫০ in Bangla.
+  const num = (n) => {
+    const s = typeof n === "number" ? n.toLocaleString("en-IN") : String(n);
+    return lang === "bn" ? s.replace(/[0-9]/g, (d) => bnDigits[d]) : s;
+  };
+  const money = (n) => "৳" + num(n);
+  // Mock dates are "Dec 3"; Bangla readers get "৩ ডিসে".
+  const day = (s) => {
+    if (lang !== "bn") return s;
+    const [m, d] = s.split(" ");
+    return `${num(d)} ${bnMonths[m] ?? m}`;
+  };
+
+  return <LangContext.Provider value={{ lang, setLang, t, num, money, day }}>{children}</LangContext.Provider>;
+}
+
+export function useLang() {
+  return useContext(LangContext);
+}

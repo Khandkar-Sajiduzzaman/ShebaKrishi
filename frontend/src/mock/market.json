@@ -1,0 +1,60 @@
+{
+  "farmers": [
+    { "id": "F-101", "en": "Rahim Uddin", "bn": "রহিম উদ্দিন", "village": "Saturia" },
+    { "id": "F-102", "en": "Amena Begum", "bn": "আমেনা বেগম", "village": "Saturia" },
+    { "id": "F-117", "en": "Karim Mia", "bn": "করিম মিয়া", "village": "Singair" },
+    { "id": "F-123", "en": "Shefali Khatun", "bn": "শেফালী খাতুন", "village": "Singair" }
+  ],
+  "gradePrices": {
+    "tomato": { "A": 40, "B": 35, "C": 28 },
+    "potato": { "A": 25, "B": 22, "C": 17 },
+    "onion": { "A": 64, "B": 58, "C": 48 }
+  },
+  "farmerLots": [
+    { "id": "L-1042", "crop": "tomato", "grade": "A", "kg": 85, "price": 40, "paikar": 30, "status": "inOrder", "date": "Dec 3" },
+    { "id": "L-1031", "crop": "potato", "grade": "A", "kg": 220, "price": 25, "paikar": 19, "status": "paid", "date": "Nov 29" },
+    { "id": "L-1019", "crop": "onion", "grade": "B", "kg": 90, "price": 58, "paikar": 50, "status": "paid", "date": "Nov 24" },
+    { "id": "L-1008", "crop": "tomato", "grade": "B", "kg": 60, "price": 33, "paikar": 27, "status": "paid", "date": "Nov 20" }
+  ],
+  "offers": [
+    { "id": "O-1", "crop": "tomato", "grade": "A", "kg": 200, "farmers": 4, "hubs": 2, "price": 46, "harvested": "Today", "demo": true },
+    { "id": "O-2", "crop": "tomato", "grade": "B", "kg": 70, "farmers": 2, "hubs": 1, "price": 40, "harvested": "Today" },
+    { "id": "O-3", "crop": "potato", "grade": "A", "kg": 450, "farmers": 5, "hubs": 2, "price": 29, "harvested": "Yesterday" },
+    { "id": "O-4", "crop": "potato", "grade": "B", "kg": 180, "farmers": 3, "hubs": 1, "price": 25, "harvested": "Yesterday" },
+    { "id": "O-5", "crop": "onion", "grade": "A", "kg": 120, "farmers": 2, "hubs": 1, "price": 71, "harvested": "2 days ago" }
+  ],
+  "order": {
+    "id": "ORD-2291",
+    "buyer": "Green Bowl Restaurant, Banani",
+    "crop": "tomato",
+    "grade": "A",
+    "kg": 200,
+    "price": 46,
+    "farmerPrice": 40,
+    "deliveryFee": 350,
+    "pool": [
+      { "farmer": "Rahim Uddin", "hub": "Saturia Hub", "kg": 85, "lot": "L-1042" },
+      { "farmer": "Amena Begum", "hub": "Saturia Hub", "kg": 25, "lot": "L-1045" },
+      { "farmer": "Karim Mia", "hub": "Singair Hub", "kg": 60, "lot": "L-2207" },
+      { "farmer": "Shefali Khatun", "hub": "Singair Hub", "kg": 30, "lot": "L-2211" }
+    ],
+    "timeline": [
+      { "time": "7:30 AM", "label": "Order placed", "done": true },
+      { "time": "7:31 AM", "label": "Pooled from 4 lots at 2 hubs", "done": true },
+      { "time": "9:10 AM", "label": "Picked up at Saturia Hub (110 kg)", "done": true },
+      { "time": "10:05 AM", "label": "Picked up at Singair Hub (90 kg)", "done": true },
+      { "time": "Now", "label": "On the way, near Savar", "done": true, "current": true },
+      { "time": "12:40 PM", "label": "Expected delivery in Banani", "done": false }
+    ]
+  },
+  "route": {
+    "done": [[23.937, 90.035], [23.87, 90.1], [23.815, 90.152], [23.845, 90.258]],
+    "todo": [[23.845, 90.258], [23.8, 90.33], [23.794, 90.405]],
+    "hubs": [
+      { "name": "Saturia Hub", "pos": [23.937, 90.035] },
+      { "name": "Singair Hub", "pos": [23.815, 90.152] }
+    ],
+    "van": [23.845, 90.258],
+    "buyer": { "name": "Green Bowl Restaurant, Banani", "pos": [23.794, 90.405] }
+  }
+}
