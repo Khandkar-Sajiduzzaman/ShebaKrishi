@@ -6,7 +6,7 @@ A hub-assisted B2B marketplace that connects small farmers in Bangladesh directl
 
 - Code: https://github.com/Khandkar-Sajiduzzaman/ShebaKrishi
 - Live mockup: https://sheba-krishi.vercel.app/
-- Pitch deck (PDF): [link to be added]
+- Pitch deck (PDF): https://drive.google.com/file/d/1Erpl_blr6Igu5UYL_SX6rCB1UAu56CsQ/view?usp=sharing
 - Demo video (YouTube, unlisted): [link to be added]
 
 ## The problem
@@ -96,9 +96,9 @@ They cover every route, the demo path links, the language switch, each role's in
 | Name | Role | GitHub |
 | --- | --- | --- |
 | Mahir Abrar Hasan | Team Leader | https://github.com/MahirSinthia007 |
-| MALIHA BINTE SHAMIM | Media, Video & Content Creator  | https://github.com/mabishaaaa |
+| MALIHA BINTE SHAMIM | UI/UX Designer & Frontend Developer  | https://github.com/mabishaaaa |
 | Khandkar Sajiduzzaman | Technical Lead & AI Developer | https://github.com/Khandkar-Sajiduzzaman |
-| Arfa Anjum Rusba | UI/UX Designer & Frontend Developer | https://github.com/Rusbaa |
+| Arfa Anjum Rusba | Media, Video & Content Creator | https://github.com/Rusbaa |
 
 ## AI tool disclosure
 
