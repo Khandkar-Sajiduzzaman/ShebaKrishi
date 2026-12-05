@@ -29,6 +29,7 @@ export default function Home() {
             {t("home.title")}
           </h1>
           <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-ink-2">{t("home.lede")}</p>
+          <p className="mt-2 text-sm text-ink-3">{t("home.source")}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button as={Link} to="/farmer" size="lg">
               {t("home.ctaFarmer")}

@@ -10,9 +10,10 @@ export const dict = {
     "next": "Next in the demo",
     "skip": "Skip to content",
 
-    "home.title": "A Dhaka restaurant pays ৳52 for a kilo of tomatoes. The farmer who grew it gets ৳30.",
+    "home.title": "Brinjal leaves a Bogura haat at ৳12 a kilo and sells in Dhaka next morning for ৳60.",
     "home.lede":
-      "ShebaKrishi gives that farmer a village collection hub, an AI quality grade and a direct order from a city buyer. The same kilo pays the farmer ৳40 and costs the buyer ৳46.",
+      "ShebaKrishi gives farmers a village collection hub, an AI quality grade and a direct order from a city buyer. In our sample, a kilo of tomatoes pays the farmer ৳40 and costs the buyer ৳46.",
+    "home.source": "Source: Prothom Alo, 14 March 2026. A reporter rode the truck from Bogura to Dhaka.",
     "home.ctaFarmer": "Start the demo as a farmer",
     "home.ctaBuyer": "Open the buyer catalogue",
     "home.try": "Try each role",
@@ -125,9 +126,10 @@ export const dict = {
     "next": "ডেমোর পরের ধাপ",
     "skip": "মূল অংশে যান",
 
-    "home.title": "ঢাকার একটি রেস্টুরেন্ট এক কেজি টমেটো কেনে ৳৫২ দিয়ে। যে কৃষক টমেটো ফলান, তিনি পান ৳৩০।",
+    "home.title": "বগুড়ার হাটে কৃষক বেগুন বেচেন কেজি ৳১২-তে; পরদিন সকালে ঢাকায় সেই বেগুন বিক্রি হয় ৳৬০-এ।",
     "home.lede":
-      "সেবাকৃষি সেই কৃষককে দেয় গ্রামের সংগ্রহ হাব, এআই দিয়ে মান যাচাই আর শহরের ক্রেতার সরাসরি অর্ডার। একই কেজিতে কৃষক পান ৳৪০, ক্রেতা দেন ৳৪৬।",
+      "সেবাকৃষি কৃষককে দেয় গ্রামের সংগ্রহ হাব, এআই দিয়ে মান যাচাই আর শহরের ক্রেতার সরাসরি অর্ডার। আমাদের নমুনায় এক কেজি টমেটোতে কৃষক পান ৳৪০, ক্রেতা দেন ৳৪৬।",
+    "home.source": "সূত্র: প্রথম আলো, ১৪ মার্চ ২০২৬। একজন প্রতিবেদক বগুড়া থেকে ঢাকা পর্যন্ত ট্রাকে চড়ে দেখেছেন।",
     "home.ctaFarmer": "কৃষক হিসেবে ডেমো শুরু করুন",
     "home.ctaBuyer": "ক্রেতার ক্যাটালগ খুলুন",
     "home.try": "প্রতিটি ভূমিকা ঘুরে দেখুন",
