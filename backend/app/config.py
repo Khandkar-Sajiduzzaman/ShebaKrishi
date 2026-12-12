@@ -1,3 +1,4 @@
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,9 +7,16 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/shebakrishi"
-    jwt_secret: str = "dev-only-change-me"  # set a long random value on Render
+    jwt_secret: str = Field(min_length=32)  # no default: startup fails if unset. python -c "import secrets;print(secrets.token_urlsafe(32))"
     otp_demo_mode: bool = False  # true: code is returned in the response and logged (no SMS gateway)
+    env: str = "development"  # set ENV=production on Render to forbid demo mode
     cors_origins: str = "http://localhost:5173"  # comma-separated; the Vercel URL in production
+
+    @model_validator(mode="after")
+    def _no_demo_in_production(self):
+        if self.env == "production" and self.otp_demo_mode:
+            raise ValueError("OTP_DEMO_MODE must be false when ENV=production")
+        return self
 
 
 settings = Settings()
