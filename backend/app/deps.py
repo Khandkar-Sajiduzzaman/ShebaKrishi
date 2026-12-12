@@ -17,10 +17,12 @@ def current_user(authorization: str = Header(default=""), db: Session = Depends(
     if not authorization.startswith("Bearer "):
         raise ApiError(401, "unauthenticated")
     try:
-        claims = jwt.decode(authorization[7:], settings.jwt_secret, algorithms=["HS256"])
-    except jwt.PyJWTError:
+        claims = jwt.decode(authorization[7:], settings.jwt_secret, algorithms=["HS256"],
+                            options={"require": ["exp", "sub"]})
+        uid = int(claims["sub"])
+    except (jwt.PyJWTError, ValueError):
         raise ApiError(401, "invalid_token")
-    user = db.get(User, int(claims["sub"]))
+    user = db.get(User, uid)
     if not user or not user.active:
         raise ApiError(401, "invalid_token")
     return user
