@@ -104,6 +104,8 @@ They cover every route, the demo path links, the language switch, each role's in
 
 Claude Code (Anthropic) was used to help write the mockup code and copy, and the backend skeleton in `backend/` (started Dec 11). The team reviewed and edited everything.
 
+- Maliha (P2): used Claude to draft the price importer and forecast baseline, and Antigravity to help complete LightGBM forecasting, OR-Tools routing, and tests; I ran, tested and reviewed everything myself.
+
 Open-source libraries used (see `frontend/package.json` and `backend/requirements.txt`):
 
 - FastAPI, Uvicorn, SQLAlchemy, Alembic, psycopg, pydantic-settings (backend)
