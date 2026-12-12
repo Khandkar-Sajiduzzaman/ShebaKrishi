@@ -1,0 +1,8 @@
+# Paste your Supabase Session pooler string on the next line (replace everything after DATABASE_URL=).
+# Supabase shows postgresql://  -> change it to postgresql+psycopg://  and keep ?sslmode=require at the end.
+# Use port 5432 (Session pooler), NOT 6543. Percent-encode special chars in the password (@ -> %40, # -> %23, / -> %2F, : -> %3A, ? -> %3F, % -> %25).
+DATABASE_URL=postgresql+psycopg://postgres.lnxmwnulsojttknjcdth:J2z-iMP6j3kn_%40w@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres?sslmode=require
+
+OTP_DEMO_MODE=true
+JWT_SECRET=local-dev-secret-change-on-render
+CORS_ORIGINS=http://localhost:5173
