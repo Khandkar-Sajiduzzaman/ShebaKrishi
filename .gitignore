@@ -8,3 +8,8 @@ dist/
 *.log
 .DS_Store
 .claude/
+*.db
+ml/grading/data/
+ml/grading/out/
+*.pt
+*.pth

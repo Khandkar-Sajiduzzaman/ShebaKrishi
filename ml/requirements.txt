@@ -1,0 +1,7 @@
+# Forecast and photo-grading tools. Install into the backend venv:  pip install -r ml/requirements.txt
+pandas>=2.2
+numpy>=1.26
+pillow>=10
+# P2 adds this when the model code starts (pack 2.2, "next step"):
+# lightgbm>=4.3
+# Training (P3) runs on Google Colab, not here: torch, torchvision, onnx, onnxruntime, scikit-learn.
