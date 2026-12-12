@@ -10,7 +10,8 @@ from alembic import context
 from app.config import settings  # noqa: E402
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url)
+# configparser treats % as an escape; a percent-encoded password (%40) must be doubled
+config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
