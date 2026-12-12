@@ -79,6 +79,7 @@ class Farmer(Base, Stamped):
     home_hub_id: Mapped[str] = mapped_column(ForeignKey("hubs.id"))
     bkash_number: Mapped[str | None] = mapped_column(sa.String(16))
     bkash_verified_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    __table_args__ = (Index("ix_farmer_hub", "home_hub_id"),)
 
 
 class Buyer(Base, Stamped):
@@ -123,6 +124,7 @@ class PaikarQuote(Base, Stamped):
     date: Mapped[date]
     price_poisha: Mapped[int]
     reported_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    __table_args__ = (Index("ix_paikar_lookup", "hub_id", "crop_id", "date"),)
 
 
 class Forecast(Base, Stamped):
@@ -176,7 +178,9 @@ class Lot(Base, Stamped):
     __table_args__ = (UniqueConstraint("hub_id", "client_lot_id", name="uq_lot_client"),
                       sa.CheckConstraint("weight_g > 0", name="ck_lot_weight"),
                       _in("state", LOT_STATES),
-                      Index("ix_lot_pool", "crop_id", "grade", "state"))
+                      Index("ix_lot_pool", "crop_id", "grade", "state"),
+                      Index("ix_lot_farmer", "farmer_id", "created_at"),  # farmer's lot list, newest first
+                      Index("ix_lot_hub_state", "hub_id", "state"))  # hub agent's queue
 
 
 class GradeResult(Base, Stamped):
@@ -211,7 +215,8 @@ class Order(Base, Stamped):
     idempotency_key: Mapped[str] = mapped_column(sa.String(64))
     __table_args__ = (UniqueConstraint("buyer_id", "idempotency_key", name="uq_order_idem"),
                       sa.CheckConstraint("weight_g > 0", name="ck_order_weight"),
-                      _in("state", ("placed", "scheduled", "in_transit", "delivered", "cancelled")))
+                      _in("state", ("placed", "scheduled", "in_transit", "delivered", "cancelled")),
+                      Index("ix_order_buyer", "buyer_id", "created_at"))  # buyer's order list, newest first
 
 
 class OrderAllocation(Base, Stamped):
@@ -245,7 +250,8 @@ class Stop(Base, Stamped):
     lng: Mapped[float]
     planned_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
     done_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
-    __table_args__ = (UniqueConstraint("run_id", "seq", name="uq_stop_seq"), _in("kind", ("pickup", "drop")))
+    __table_args__ = (UniqueConstraint("run_id", "seq", name="uq_stop_seq"), _in("kind", ("pickup", "drop")),
+                      Index("ix_stop_order", "order_id"))
 
 
 class Payout(Base, Stamped):
@@ -261,7 +267,8 @@ class Payout(Base, Stamped):
     provider_ref: Mapped[str | None] = mapped_column(sa.String(80))
     last_error: Mapped[str | None] = mapped_column(sa.String(200))
     __table_args__ = (sa.CheckConstraint("amount_poisha > 0", name="ck_payout_amount"),
-                      _in("state", ("pending", "sent", "succeeded", "failed", "needs_attention")))
+                      _in("state", ("pending", "sent", "succeeded", "failed", "needs_attention")),
+                      Index("ix_payout_farmer", "farmer_id"))
 
 
 class LedgerEntry(Base):
@@ -275,6 +282,7 @@ class LedgerEntry(Base):
     payout_id: Mapped[int | None] = mapped_column(ForeignKey("payouts.id"))
     kind: Mapped[str] = mapped_column(sa.String(24))
     created_at: Mapped[datetime] = _ts()
+    __table_args__ = (Index("ix_ledger_order", "order_id"), Index("ix_ledger_account", "account"))
 
 
 class AuditLog(Base):
