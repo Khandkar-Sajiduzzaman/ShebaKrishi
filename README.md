@@ -28,9 +28,9 @@ UN Sustainable Development Goal target 2.3: double the agricultural productivity
 
 ## Round 1 status
 
-Round 1 contains a static mockup only; backend and AI work starts Dec 11, 12:00 PM.
+Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:00 PM. `backend/` holds the FastAPI skeleton (health check only so far). Run it with `cd backend`, `python -m venv .venv`, `.venv\Scripts\pip install -r requirements.txt`, `.venv\Scripts\pytest`.
 
-All data is hardcoded JSON in `frontend/src/mock`. There is no backend, database, API or AI model in this repo yet. Every name, price, grade, forecast and model figure shown in the mockup is sample data.
+The screens still read hardcoded JSON in `frontend/src/mock`; no screen calls the API yet, and there is no AI model in this repo yet. Every name, price, grade, forecast and model figure shown in the mockup is sample data.
 
 ## Screens
 
@@ -102,9 +102,11 @@ They cover every route, the demo path links, the language switch, each role's in
 
 ## AI tool disclosure
 
-Claude Code (Anthropic) was used to help write the mockup code and copy. The team reviewed and edited everything.
+Claude Code (Anthropic) was used to help write the mockup code and copy, and the backend skeleton in `backend/` (started Dec 11). The team reviewed and edited everything.
 
-Open-source libraries used (see `frontend/package.json`):
+Open-source libraries used (see `frontend/package.json` and `backend/requirements.txt`):
+
+- FastAPI, Uvicorn, SQLAlchemy, Alembic, psycopg, pydantic-settings (backend)
 
 - React and React DOM
 - React Router
