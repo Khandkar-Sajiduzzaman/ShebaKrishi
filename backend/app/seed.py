@@ -11,11 +11,12 @@ from sqlalchemy.orm import Session
 from .db import SessionLocal
 from .models import Buyer, Crop, Farmer, GradePrice, Hub, HubAgent, User
 
-CROPS = [("tomato", "Tomato", "টমেটো", "#dc2626", 48), ("potato", "Potato", "আলু", "#a16207", 168),
-         ("onion", "Onion", "পেঁয়াজ", "#9333ea", 168)]
+# freshness_hours: demo estimates, no source gives hours per grade drop (confirm with hub agents)
+CROPS = [("tomato", "Tomato", "টমেটো", "#dc2626", 48), ("mango", "Mango", "আম", "#f59e0b", 72),
+         ("papaya", "Papaya", "পেঁপে", "#ea580c", 48), ("apple", "Apple", "আপেল", "#b91c1c", 168)]
 HUBS = [("H-1", "Saturia Hub", 23.937, 90.035, "manikganj"), ("H-2", "Singair Hub", 23.815, 90.152, "manikganj")]
 # farmer price per kg in taka, from frontend/src/mock/market.json; buyer pays +6 (hub 1 + delivery 2 + platform 3)
-GRADE_TAKA = {"tomato": (40, 35, 28), "potato": (25, 22, 17), "onion": (64, 58, 48)}
+GRADE_TAKA = {"tomato": (40, 35, 28), "mango": (80, 70, 55), "papaya": (48, 42, 33), "apple": (200, 175, 140)}
 FARMERS = [("F-101", "Rahim Uddin", "রহিম উদ্দিন", "Saturia", "H-1", "+8801711000101"),
            ("F-102", "Amena Begum", "আমেনা বেগম", "Saturia", "H-1", "+8801711000102"),
            ("F-117", "Karim Mia", "করিম মিয়া", "Singair", "H-2", "+8801711000117"),

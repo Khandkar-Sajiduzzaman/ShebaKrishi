@@ -19,7 +19,7 @@ def test_grade_price_margin_must_be_600_poisha():
 def test_seed_twice_changes_nothing():
     with db.SessionLocal() as s:
         seed(s)
-        assert s.query(GradePrice).count() == 9
+        assert s.query(GradePrice).count() == 12
 
 
 def test_migrations_match_models_indexes():
