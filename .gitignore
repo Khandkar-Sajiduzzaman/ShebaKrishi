@@ -14,3 +14,4 @@ ml/grading/data/
 ml/grading/out/
 *.pt
 *.pth
+backend/photo_store/

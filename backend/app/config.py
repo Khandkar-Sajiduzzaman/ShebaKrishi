@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)  # no default: startup fails if unset. python -c "import secrets;print(secrets.token_urlsafe(32))"
     otp_demo_mode: bool = False  # true: code is returned in the response and logged (no SMS gateway)
     env: str = "development"  # set ENV=production on Render to forbid demo mode
+    photo_dir: str = "photo_store"  # local dev photo folder; production uses Supabase Storage
     cors_origins: str = "http://localhost:5173"  # comma-separated; the Vercel URL in production
 
     @model_validator(mode="after")
