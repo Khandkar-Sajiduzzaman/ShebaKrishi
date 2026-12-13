@@ -7,21 +7,22 @@
   ],
   "gradePrices": {
     "tomato": { "A": 40, "B": 35, "C": 28 },
-    "potato": { "A": 25, "B": 22, "C": 17 },
-    "onion": { "A": 64, "B": 58, "C": 48 }
+    "mango": { "A": 80, "B": 70, "C": 55 },
+    "papaya": { "A": 48, "B": 42, "C": 33 },
+    "apple": { "A": 200, "B": 175, "C": 140 }
   },
   "farmerLots": [
     { "id": "L-1042", "crop": "tomato", "grade": "A", "kg": 85, "price": 40, "paikar": 30, "status": "inOrder", "date": "Dec 3" },
-    { "id": "L-1031", "crop": "potato", "grade": "A", "kg": 220, "price": 25, "paikar": 19, "status": "paid", "date": "Nov 29" },
-    { "id": "L-1019", "crop": "onion", "grade": "B", "kg": 90, "price": 58, "paikar": 50, "status": "paid", "date": "Nov 24" },
+    { "id": "L-1031", "crop": "mango", "grade": "A", "kg": 220, "price": 80, "paikar": 62, "status": "paid", "date": "Nov 29" },
+    { "id": "L-1019", "crop": "papaya", "grade": "B", "kg": 90, "price": 42, "paikar": 35, "status": "paid", "date": "Nov 24" },
     { "id": "L-1008", "crop": "tomato", "grade": "B", "kg": 60, "price": 33, "paikar": 27, "status": "paid", "date": "Nov 20" }
   ],
   "offers": [
     { "id": "O-1", "crop": "tomato", "grade": "A", "kg": 200, "farmers": 4, "hubs": 2, "price": 46, "harvested": "Today", "demo": true },
     { "id": "O-2", "crop": "tomato", "grade": "B", "kg": 70, "farmers": 2, "hubs": 1, "price": 40, "harvested": "Today" },
-    { "id": "O-3", "crop": "potato", "grade": "A", "kg": 450, "farmers": 5, "hubs": 2, "price": 29, "harvested": "Yesterday" },
-    { "id": "O-4", "crop": "potato", "grade": "B", "kg": 180, "farmers": 3, "hubs": 1, "price": 25, "harvested": "Yesterday" },
-    { "id": "O-5", "crop": "onion", "grade": "A", "kg": 120, "farmers": 2, "hubs": 1, "price": 71, "harvested": "2 days ago" }
+    { "id": "O-3", "crop": "mango", "grade": "A", "kg": 450, "farmers": 5, "hubs": 2, "price": 86, "harvested": "Yesterday" },
+    { "id": "O-4", "crop": "mango", "grade": "B", "kg": 180, "farmers": 3, "hubs": 1, "price": 76, "harvested": "Yesterday" },
+    { "id": "O-5", "crop": "papaya", "grade": "A", "kg": 120, "farmers": 2, "hubs": 1, "price": 54, "harvested": "2 days ago" }
   ],
   "order": {
     "id": "ORD-2291",

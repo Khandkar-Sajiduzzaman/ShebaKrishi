@@ -35,27 +35,26 @@ export function SamplePhoto({ crop, className }) {
 
 const cropStyle = {
   tomato: { bg: "#fee2e2", fg: "#dc2626", stem: "#2f7d32" },
-  potato: { bg: "#fef3c7", fg: "#b7791f", stem: null },
-  onion: { bg: "#f3e8ff", fg: "#9333ea", stem: "#4d7c0f" },
+  mango: { bg: "#fef3c7", fg: "#f59e0b", stem: "#4d7c0f" },
+  papaya: { bg: "#ffedd5", fg: "#ea580c", stem: null },
+  apple: { bg: "#fee2e2", fg: "#b91c1c", stem: "#2f7d32" },
 };
 
 export function CropIcon({ crop, size = 56 }) {
-  const s = cropStyle[crop];
+  const s = cropStyle[crop] ?? cropStyle.tomato; // leftover ids from an old DB must not crash
   return (
     <svg viewBox="0 0 56 56" width={size} height={size} role="img" aria-label={crop}>
       <rect width="56" height="56" rx="14" fill={s.bg} />
-      {crop === "potato" ? (
+      {crop === "mango" ? (
         <g>
-          <ellipse cx="28" cy="30" rx="17" ry="12" fill={s.fg} transform="rotate(-12 28 30)" />
-          <circle cx="22" cy="27" r="1.6" fill="#78350f" />
-          <circle cx="32" cy="33" r="1.6" fill="#78350f" />
-          <circle cx="35" cy="25" r="1.3" fill="#78350f" />
+          <ellipse cx="28" cy="31" rx="17" ry="12" fill={s.fg} transform="rotate(-18 28 31)" />
+          <ellipse cx="22" cy="27" rx="4" ry="2.5" fill="#fff" opacity="0.35" />
+          <path d="M36 17c4-3 8-2 9 0-3 3-7 3-9 0Z" fill={s.stem} />
         </g>
-      ) : crop === "onion" ? (
+      ) : crop === "papaya" ? (
         <g>
-          <path d="M28 14c2 6 14 10 14 22a14 12 0 0 1-28 0c0-12 12-16 14-22Z" fill={s.fg} />
-          <path d="M28 14v-6" stroke={s.stem} strokeWidth="3" strokeLinecap="round" />
-          <path d="M28 20c-3 6-5 12-4 26M28 20c3 6 5 12 4 26" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.5" fill="none" />
+          <path d="M28 10c10 4 14 14 12 24-2 8-8 12-12 12s-10-4-12-12c-2-10 2-20 12-24Z" fill={s.fg} />
+          <path d="M28 18c-3 6-3 14 0 22M28 18c3 6 3 14 0 22" stroke="#fde68a" strokeOpacity="0.6" strokeWidth="1.5" fill="none" />
         </g>
       ) : (
         <g>
