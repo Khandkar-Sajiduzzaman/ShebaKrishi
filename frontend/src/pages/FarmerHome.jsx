@@ -1,15 +1,18 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { MapPin, Navigation, TrendingDown, TrendingUp } from "lucide-react";
 import AppShell from "../components/AppShell";
-import ForecastChart from "../components/ForecastChart";
 import { Button, Money, Section, Segmented, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
-import crops from "../mock/crops.json";
+import { useCrops } from "../lib/useCrops";
+
+// recharts is ~113 kB gzip: load it after the price, advice and hub sections have painted.
+const ForecastChart = lazy(() => import("../components/ForecastChart"));
 
 export default function FarmerHome() {
   const { t, lang, money } = useLang();
+  const crops = useCrops();
   const [selected, setSelected] = useState("tomato");
-  const crop = crops.find((c) => c.id === selected);
+  const crop = crops.find((c) => c.id === selected) ?? crops[0];
   const gain = crop.fairPrice - crop.paikarOffer;
   const hold = crop.advice === "hold";
 
@@ -48,7 +51,9 @@ export default function FarmerHome() {
       </div>
 
       <Section title={t("farmer.forecast")} aside={lang === "bn" ? crop.bn : crop.en}>
-        <ForecastChart crop={crop} />
+        <Suspense fallback={<div className="h-52 w-full" />}>
+          <ForecastChart crop={crop} />
+        </Suspense>
         <p className="mt-3 text-xs text-ink-3">{t("farmer.source")}</p>
       </Section>
 
