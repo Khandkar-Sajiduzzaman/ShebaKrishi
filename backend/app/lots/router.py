@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .. import pricing
 from ..audit import audit
 from ..deps import get_db, require_role
 from ..errors import ApiError
@@ -67,6 +68,16 @@ def _grams(kg: str) -> int:
     return int(g)
 
 
+def _read_jpeg(photo: UploadFile) -> bytes:
+    # shortcut: Starlette has already spooled the whole body before this cap runs; needs a hub-agent login. Add a body-size limit at the proxy before launch.
+    data = photo.file.read(MAX_PHOTO + 1)
+    if len(data) > MAX_PHOTO:
+        raise ApiError(413, "photo_too_large")
+    if not data.startswith(b"\xff\xd8\xff"):
+        raise ApiError(400, "photo_not_jpeg")
+    return data
+
+
 def _apply_grading(db: Session, lot: Lot, user: User, photo: bytes) -> None:
     try:
         r = grading.grade(photo, lot.crop_id)
@@ -112,12 +123,7 @@ def create_lot(response: Response,
         response.status_code = 200
         return _summary(db, lot)
 
-    # shortcut: Starlette has already spooled the whole body before this cap runs; needs a hub-agent login. Add a body-size limit at the proxy before launch.
-    data = photo.file.read(MAX_PHOTO + 1)
-    if len(data) > MAX_PHOTO:
-        raise ApiError(413, "photo_too_large")
-    if not data.startswith(b"\xff\xd8\xff"):
-        raise ApiError(400, "photo_not_jpeg")
+    data = _read_jpeg(photo)
     grams = _grams(kg)
     if not db.get(Crop, crop):
         raise ApiError(422, "unknown_crop")
@@ -175,5 +181,35 @@ def review_lot(lot_id: str, body: ReviewIn, user: User = Depends(require_role("h
     lot.grade, lot.graded_at = body.grade, datetime.now(timezone.utc)
     db.add(GradeResult(lot_id=lot.id, model_version=prev.model_version if prev else "agent", grade=body.grade,
                        decided_by="agent", agent_grade=body.grade, reason=body.reason))
+    db.commit()
+    return _summary(db, lot)
+
+
+@router.post("/{lot_id}/publish")
+def publish_lot(lot_id: str, user: User = Depends(require_role("hub_agent")), db: Session = Depends(get_db)):
+    lot = _own_lot(db, user, lot_id)
+    if lot.state == "graded":  # any other state fails in move() with 409 illegal_transition
+        gp = pricing.grade_price(db, lot.crop_id, lot.grade)
+        if not gp:
+            raise ApiError(409, "no_price", f"no {lot.crop_id} grade {lot.grade} price entered in the last 3 days")
+        lot.farmer_price_poisha = gp.farmer_price_poisha  # locked here: later price changes do not touch this lot
+    move(db, lot, "listed", user, "lot.publish", farmerPricePoisha=lot.farmer_price_poisha)
+    db.commit()
+    return {**_summary(db, lot), "price": lot.farmer_price_poisha / 100, "farmerPricePoisha": lot.farmer_price_poisha}
+
+
+@router.post("/{lot_id}/photo")
+def retake_photo(lot_id: str, photo: UploadFile = File(), user: User = Depends(require_role("hub_agent")),
+                 db: Session = Depends(get_db)):
+    lot = _own_lot(db, user, lot_id)
+    data = _read_jpeg(photo)
+    if lot.state == "recorded":  # the first photo was rejected
+        audit(db, user, "lot.photo_retake", "lot", lot.id, {"state": "recorded"}, {"state": "recorded"})
+    else:
+        move(db, lot, "recorded", user, "lot.photo_retake")  # graded only; 409 for every other state
+        lot.grade = lot.graded_at = None
+    lot.photo_key = f"lots/{lot.id}/{uuid.uuid4().hex}.jpg"
+    store.put(lot.photo_key, data)  # shortcut: the old photo stays in the store, delete it when storage costs matter
+    _apply_grading(db, lot, user, data)
     db.commit()
     return _summary(db, lot)

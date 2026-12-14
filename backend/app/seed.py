@@ -8,6 +8,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
+from . import clock
 from .db import SessionLocal
 from .models import Buyer, Crop, Farmer, GradePrice, Hub, HubAgent, User
 
@@ -31,7 +32,7 @@ def _user(db: Session, phone: str, role: str) -> User:
 
 
 def seed(db: Session, today: date | None = None) -> None:
-    today = today or date.today()
+    today = today or clock.today()
     for c in CROPS:
         db.merge(Crop(id=c[0], name_en=c[1], name_bn=c[2], color=c[3], freshness_hours=c[4]))
     for h in HUBS:

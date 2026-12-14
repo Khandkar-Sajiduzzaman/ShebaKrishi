@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from . import identity
+from . import crops, farmers, hubs, identity, offers
 from .lots.router import router as lots_router
 from .config import settings
 from .db import engine
@@ -28,6 +28,8 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","
                    allow_methods=["*"], allow_headers=["*"])
 app.include_router(identity.router)
 app.include_router(lots_router)
+for r in (offers.router, farmers.router, hubs.router, crops.router):
+    app.include_router(r)
 
 
 @app.get("/healthz")
