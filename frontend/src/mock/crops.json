@@ -28,59 +28,87 @@
     ]
   },
   {
-    "id": "potato",
-    "en": "Potato",
-    "bn": "আলু",
-    "color": "#a16207",
-    "fairPrice": 24,
-    "paikarOffer": 19,
-    "dhakaWholesale": 31,
+    "id": "mango",
+    "en": "Mango",
+    "bn": "আম",
+    "color": "#f59e0b",
+    "fairPrice": 78,
+    "paikarOffer": 64,
+    "dhakaWholesale": 100,
     "advice": "sell",
     "history": [
-      { "day": "Nov 27", "actual": 25 },
-      { "day": "Nov 28", "actual": 25 },
-      { "day": "Nov 29", "actual": 24 },
-      { "day": "Nov 30", "actual": 24 },
-      { "day": "Dec 1", "actual": 24 },
-      { "day": "Dec 2", "actual": 23 },
-      { "day": "Dec 3", "actual": 24 }
+      { "day": "Nov 27", "actual": 80 },
+      { "day": "Nov 28", "actual": 80 },
+      { "day": "Nov 29", "actual": 79 },
+      { "day": "Nov 30", "actual": 79 },
+      { "day": "Dec 1", "actual": 78 },
+      { "day": "Dec 2", "actual": 78 },
+      { "day": "Dec 3", "actual": 78 }
     ],
     "forecast": [
-      { "day": "Dec 4", "forecast": 23, "low": 22, "high": 24 },
-      { "day": "Dec 5", "forecast": 23, "low": 22, "high": 24 },
-      { "day": "Dec 6", "forecast": 23, "low": 21, "high": 24 },
-      { "day": "Dec 7", "forecast": 22, "low": 21, "high": 24 },
-      { "day": "Dec 8", "forecast": 22, "low": 20, "high": 24 },
-      { "day": "Dec 9", "forecast": 23, "low": 20, "high": 25 },
-      { "day": "Dec 10", "forecast": 22, "low": 20, "high": 25 }
+      { "day": "Dec 4", "forecast": 77, "low": 75, "high": 78 },
+      { "day": "Dec 5", "forecast": 76, "low": 74, "high": 78 },
+      { "day": "Dec 6", "forecast": 75, "low": 73, "high": 78 },
+      { "day": "Dec 7", "forecast": 75, "low": 72, "high": 78 },
+      { "day": "Dec 8", "forecast": 74, "low": 71, "high": 78 },
+      { "day": "Dec 9", "forecast": 74, "low": 70, "high": 78 },
+      { "day": "Dec 10", "forecast": 73, "low": 70, "high": 79 }
     ]
   },
   {
-    "id": "onion",
-    "en": "Onion",
-    "bn": "পেঁয়াজ",
-    "color": "#9333ea",
-    "fairPrice": 62,
-    "paikarOffer": 52,
-    "dhakaWholesale": 78,
+    "id": "papaya",
+    "en": "Papaya",
+    "bn": "পেঁপে",
+    "color": "#ea580c",
+    "fairPrice": 46,
+    "paikarOffer": 38,
+    "dhakaWholesale": 60,
     "advice": "sell",
     "history": [
-      { "day": "Nov 27", "actual": 62 },
-      { "day": "Nov 28", "actual": 63 },
-      { "day": "Nov 29", "actual": 62 },
-      { "day": "Nov 30", "actual": 61 },
-      { "day": "Dec 1", "actual": 62 },
-      { "day": "Dec 2", "actual": 62 },
-      { "day": "Dec 3", "actual": 62 }
+      { "day": "Nov 27", "actual": 44 },
+      { "day": "Nov 28", "actual": 45 },
+      { "day": "Nov 29", "actual": 45 },
+      { "day": "Nov 30", "actual": 46 },
+      { "day": "Dec 1", "actual": 46 },
+      { "day": "Dec 2", "actual": 46 },
+      { "day": "Dec 3", "actual": 46 }
     ],
     "forecast": [
-      { "day": "Dec 4", "forecast": 62, "low": 60, "high": 64 },
-      { "day": "Dec 5", "forecast": 62, "low": 60, "high": 64 },
-      { "day": "Dec 6", "forecast": 61, "low": 59, "high": 64 },
-      { "day": "Dec 7", "forecast": 62, "low": 59, "high": 65 },
-      { "day": "Dec 8", "forecast": 61, "low": 58, "high": 65 },
-      { "day": "Dec 9", "forecast": 61, "low": 58, "high": 65 },
-      { "day": "Dec 10", "forecast": 62, "low": 58, "high": 66 }
+      { "day": "Dec 4", "forecast": 46, "low": 44, "high": 47 },
+      { "day": "Dec 5", "forecast": 46, "low": 44, "high": 48 },
+      { "day": "Dec 6", "forecast": 45, "low": 43, "high": 48 },
+      { "day": "Dec 7", "forecast": 46, "low": 43, "high": 48 },
+      { "day": "Dec 8", "forecast": 46, "low": 43, "high": 49 },
+      { "day": "Dec 9", "forecast": 45, "low": 42, "high": 49 },
+      { "day": "Dec 10", "forecast": 46, "low": 42, "high": 49 }
+    ]
+  },
+  {
+    "id": "apple",
+    "en": "Apple",
+    "bn": "আপেল",
+    "color": "#b91c1c",
+    "fairPrice": 198,
+    "paikarOffer": 170,
+    "dhakaWholesale": 235,
+    "advice": "hold",
+    "history": [
+      { "day": "Nov 27", "actual": 190 },
+      { "day": "Nov 28", "actual": 191 },
+      { "day": "Nov 29", "actual": 193 },
+      { "day": "Nov 30", "actual": 194 },
+      { "day": "Dec 1", "actual": 196 },
+      { "day": "Dec 2", "actual": 197 },
+      { "day": "Dec 3", "actual": 198 }
+    ],
+    "forecast": [
+      { "day": "Dec 4", "forecast": 200, "low": 198, "high": 202 },
+      { "day": "Dec 5", "forecast": 202, "low": 199, "high": 204 },
+      { "day": "Dec 6", "forecast": 204, "low": 200, "high": 207 },
+      { "day": "Dec 7", "forecast": 205, "low": 200, "high": 209 },
+      { "day": "Dec 8", "forecast": 206, "low": 201, "high": 211 },
+      { "day": "Dec 9", "forecast": 206, "low": 200, "high": 212 },
+      { "day": "Dec 10", "forecast": 207, "low": 200, "high": 214 }
     ]
   }
 ]
