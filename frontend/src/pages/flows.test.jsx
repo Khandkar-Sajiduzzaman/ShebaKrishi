@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderAt } from "../test/render";
 
 vi.mock("../components/RouteMap", () => ({ default: () => <div data-testid="route-map" /> }));
+vi.mock("../lib/useBuyerToken", () => ({ useBuyerToken: () => null })); // flows run in mock mode: no login needed
 
 const h1 = (name) => screen.findByRole("heading", { level: 1, name });
 
@@ -113,17 +114,22 @@ describe("buyer: catalogue", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Fresh from Manikganj hubs" })).toBeInTheDocument();
   });
 
-  it("explains that only the demo lot runs the order flow", async () => {
+  it("every lot can be ordered: Order opens the confirm page for that lot", async () => {
     const { user } = renderAt("/buyer");
     await h1("Fresh from Manikganj hubs");
-    await user.click(screen.getAllByRole("button", { name: "Order" })[1]);
-    expect(screen.getByText(/only Tomato grade A runs the full order flow/)).toBeInTheDocument();
+    await user.click(screen.getAllByRole("button", { name: "Order" })[1]); // tomato B, 50 kg by default
+    expect(await h1("Confirm your order")).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "Quantity in kg" })).toHaveValue(50);
   });
 
-  it("ordering the demo lot opens its delivery", async () => {
+  it("placing the demo order shows where the money goes, then tracks the delivery", async () => {
     const { user } = renderAt("/buyer");
     await h1("Fresh from Manikganj hubs");
-    await user.click(screen.getAllByRole("button", { name: "Order" })[0]);
+    await user.click(screen.getAllByRole("button", { name: "Order" })[0]); // tomato A, 200 kg
+    await h1("Confirm your order");
+    await user.click(screen.getByRole("button", { name: "Place order" }));
+    expect(await h1("Order ORD-2291 placed")).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Track this order" }));
     expect(await h1("Order ORD-2291")).toBeInTheDocument();
   });
 });

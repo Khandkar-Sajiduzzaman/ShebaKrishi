@@ -1,13 +1,15 @@
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { CircleCheck } from "lucide-react";
 import AppShell from "../components/AppShell";
 import RouteMap from "../components/RouteMap";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { taka } from "../lib/utils";
+import PlaceOrder from "./PlaceOrder";
 import market from "../mock/market.json";
 import crops from "../mock/crops.json";
 
-export default function BuyerOrder() {
+function OrderTracking() {
   const o = market.order;
   const [delivered, setDelivered] = useState(false);
   const produce = o.kg * o.price;
@@ -123,4 +125,9 @@ export default function BuyerOrder() {
       </div>
     </AppShell>
   );
+}
+
+// /buyer/orders/new places an order; any other id shows that order's delivery.
+export default function BuyerOrder() {
+  return useParams().orderId === "new" ? <PlaceOrder /> : <OrderTracking />;
 }
