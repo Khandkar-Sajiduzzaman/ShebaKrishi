@@ -1,13 +1,19 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useParams } from "react-router-dom";
 import { CircleCheck } from "lucide-react";
 import AppShell from "../components/AppShell";
-import RouteMap from "../components/RouteMap";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { taka } from "../lib/utils";
-import PlaceOrder from "./PlaceOrder";
 import market from "../mock/market.json";
 import crops from "../mock/crops.json";
+
+// The map brings Leaflet and its CSS (the heaviest part of this page), and the order form is a
+// different screen, so neither is downloaded until it is shown.
+const RouteMap = lazy(() => import("../components/RouteMap"));
+const PlaceOrder = lazy(() => import("./PlaceOrder"));
+
+// Same box as the map, so the page does not jump when the map arrives.
+const MapPlaceholder = () => <div className="skeleton h-80 w-full rounded-[10px] border border-line" role="img" aria-label="Loading map" />;
 
 function OrderTracking() {
   const o = market.order;
@@ -36,14 +42,16 @@ function OrderTracking() {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.45fr_1fr]">
         <div>
-          <RouteMap route={market.route} />
+          <Suspense fallback={<MapPlaceholder />}>
+            <RouteMap route={market.route} />
+          </Suspense>
           <Section title="Delivery run RUN-118" className="mt-6">
             <ol className="relative ml-2 border-l-2 border-line">
               {timeline.map((s) => (
                 <li key={s.label} className="relative pb-4 pl-5 last:pb-0">
                   <span
                     className={`absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 ${
-                      s.current ? "border-river bg-river ring-4 ring-river-tint" : s.done ? "border-field bg-field" : "border-line bg-paper"
+                      s.current ? "pulse-ring border-river bg-river ring-4 ring-river-tint" : s.done ? "border-field bg-field" : "border-line bg-paper"
                     }`}
                     aria-hidden="true"
                   />

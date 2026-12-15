@@ -16,7 +16,7 @@ export function Button({ as: Comp = "button", variant = "primary", size = "md", 
   return (
     <Comp
       className={cn(
-        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium transition-colors",
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-field disabled:pointer-events-none disabled:opacity-50",
         buttonVariants[variant],
         buttonSizes[size],
@@ -120,7 +120,7 @@ export function Segmented({ options, value, onChange, label, className }) {
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-8 cursor-pointer rounded-[5px] px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-field",
+            "h-8 cursor-pointer rounded-[5px] px-3 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-field",
             value === o.value ? "bg-field text-white" : "text-ink-2 hover:bg-paper-2"
           )}
         >

@@ -8,10 +8,20 @@
     <meta name="theme-color" content="#0E5A3A" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- The font stylesheet no longer blocks first paint: it loads as "print" and switches to "all" when it arrives.
+         Text shows in the fallback font at once (display=swap) and swaps when the fonts land. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <title>ShebaKrishi mockup</title>
   </head>
   <body>

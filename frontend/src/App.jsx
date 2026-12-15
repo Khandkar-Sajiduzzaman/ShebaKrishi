@@ -1,15 +1,11 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
+import { pages, prefetchWhenIdle } from "./routes";
 
 // One chunk per page, so a farmer's phone never downloads the map or admin charts.
-const FarmerHome = lazy(() => import("./pages/FarmerHome"));
-const FarmerLots = lazy(() => import("./pages/FarmerLots"));
-const HubNewLot = lazy(() => import("./pages/HubNewLot"));
-const HubGrading = lazy(() => import("./pages/HubGrading"));
-const BuyerCatalogue = lazy(() => import("./pages/BuyerCatalogue"));
-const BuyerOrder = lazy(() => import("./pages/BuyerOrder"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+// Home stays in the main bundle because it is the landing page.
+const { farmer: FarmerHome, farmerLots: FarmerLots, hub: HubNewLot, hubGrading: HubGrading, buyer: BuyerCatalogue, buyerOrder: BuyerOrder, admin: AdminDashboard } = pages;
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -19,11 +15,21 @@ function ScrollToTop() {
   return null;
 }
 
+// Shown only if a page takes longer than 150 ms to arrive.
+function RouteFallback() {
+  return (
+    <div className="route-progress" role="status">
+      <span className="sr-only">Loading</span>
+    </div>
+  );
+}
+
 export default function App() {
+  useEffect(() => prefetchWhenIdle(), []);
   return (
     <>
       <ScrollToTop />
-      <Suspense fallback={null}>
+      <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/farmer" element={<FarmerHome />} />
