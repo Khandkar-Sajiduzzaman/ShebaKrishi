@@ -23,6 +23,26 @@ describe("api", () => {
     expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer abc");
   });
 
+  it("sends extra headers next to the token and the JSON content type", async () => {
+    vi.stubEnv("VITE_API_URL", "http://x.test");
+    const f = reply(201, { id: "ORD-1" });
+    vi.stubGlobal("fetch", f);
+    await api("/orders", { method: "POST", body: { kg: 10 }, token: "abc", headers: { "Idempotency-Key": "k-1" } });
+    expect(f.mock.calls[0][1].headers).toEqual({
+      "Content-Type": "application/json",
+      Authorization: "Bearer abc",
+      "Idempotency-Key": "k-1",
+    });
+  });
+
+  it("sends no extra headers when none are given", async () => {
+    vi.stubEnv("VITE_API_URL", "http://x.test");
+    const f = reply(200, []);
+    vi.stubGlobal("fetch", f);
+    await api("/crops");
+    expect(f.mock.calls[0][1].headers).toEqual({});
+  });
+
   it("turns the backend error body into an ApiError", async () => {
     vi.stubEnv("VITE_API_URL", "http://x.test");
     vi.stubGlobal("fetch", reply(400, { error: { code: "invalid_code", message: "m", details: {} } }));
