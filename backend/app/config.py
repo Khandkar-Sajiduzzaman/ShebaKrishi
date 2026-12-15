@@ -21,3 +21,8 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+# Dec 15 contract (notes/dec15-contracts.md): van depot and size. DEPOT is an assumption: Saturia Hub, confirm with ops.
+DEPOT = (23.937, 90.035)
+VAN_CAPACITY_G = 1_000_000
