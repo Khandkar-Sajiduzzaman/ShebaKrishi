@@ -15,10 +15,10 @@ describe("farmer: prices", () => {
     expect(screen.getByText("Hold 3 days")).toBeInTheDocument();
     expect(screen.getByText("৳8 more per kg than the paikar offer")).toBeInTheDocument();
 
-    await user.click(within(crop).getByRole("button", { name: "Potato" }));
-    expect(within(crop).getByRole("button", { name: "Potato" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(crop).getByRole("button", { name: "Mango" }));
+    expect(within(crop).getByRole("button", { name: "Mango" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Sell now")).toBeInTheDocument();
-    expect(screen.getByText("৳5 more per kg than the paikar offer")).toBeInTheDocument();
+    expect(screen.getByText("৳14 more per kg than the paikar offer")).toBeInTheDocument();
   });
 
   it("Directions opens the hub on a map in a new tab", async () => {
@@ -33,10 +33,10 @@ describe("farmer: my lots", () => {
   it("adds up 30-day earnings and the gain over paikar", async () => {
     renderAt("/farmer/lots");
     await h1("My lots");
-    // 85×40 + 220×25 + 90×58 + 60×33
-    expect(screen.getByText("16,100")).toBeInTheDocument();
-    // 85×10 + 220×6 + 90×8 + 60×6
-    expect(screen.getByText("৳3,250 more than paikar prices")).toBeInTheDocument();
+    // 85×40 + 220×80 + 90×42 + 60×33
+    expect(screen.getByText("26,760")).toBeInTheDocument();
+    // 85×10 + 220×18 + 90×7 + 60×6
+    expect(screen.getByText("৳5,800 more than paikar prices")).toBeInTheDocument();
     expect(screen.getAllByRole("img", { name: /^Grade [ABC]$/ })).toHaveLength(4);
   });
 });
@@ -61,20 +61,20 @@ describe("hub agent: record and grade a lot", () => {
     const { user } = renderAt("/hub");
     await h1("Saturia Hub");
     await user.selectOptions(screen.getByRole("combobox", { name: "Farmer" }), "F-102");
-    await user.click(within(screen.getByRole("group", { name: "Crop" })).getByRole("button", { name: "Potato" }));
+    await user.click(within(screen.getByRole("group", { name: "Crop" })).getByRole("button", { name: "Mango" }));
     const kg = screen.getByRole("spinbutton", { name: "Weight (kg)" });
     await user.clear(kg);
     await user.type(kg, "120");
     await user.click(screen.getByRole("button", { name: /Grade this lot/ }));
 
     await h1("Quality grade");
-    expect(screen.getByText("L-1048, Amena Begum, Potato, 120 kg")).toBeInTheDocument();
+    expect(screen.getByText("L-1048, Amena Begum, Mango, 120 kg")).toBeInTheDocument();
     expect(screen.getByText(/Checking colour, size and defects/)).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Crate of tomatoes" })).not.toBeInTheDocument();
 
-    // After the scan: potato grade A is ৳25/kg, so 120 kg pays ৳3,000.
+    // After the scan: mango grade A is ৳80/kg, so 120 kg pays ৳9,600.
     expect(await screen.findByText("Farmer receives")).toBeInTheDocument();
-    expect(screen.getByText("3,000")).toBeInTheDocument();
+    expect(screen.getByText("9,600")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Grade A" })).toBeInTheDocument();
   });
 
@@ -92,13 +92,26 @@ describe("buyer: catalogue", () => {
     const { user } = renderAt("/buyer");
     await h1("Fresh from Manikganj hubs");
     expect(rows()).toBe(5);
-    await user.click(within(screen.getByRole("group", { name: "Produce" })).getByRole("button", { name: "Potato" }));
+    await user.click(within(screen.getByRole("group", { name: "Produce" })).getByRole("button", { name: "Mango" }));
     expect(rows()).toBe(2);
     await user.click(within(screen.getByRole("group", { name: "Grade" })).getByRole("button", { name: "Grade B" }));
     expect(rows()).toBe(1);
-    await user.click(within(screen.getByRole("group", { name: "Produce" })).getByRole("button", { name: "Onion" }));
+    await user.click(within(screen.getByRole("group", { name: "Produce" })).getByRole("button", { name: "Papaya" }));
     expect(screen.queryAllByRole("button", { name: "Order" })).toHaveLength(0);
     expect(screen.getByText(/No lots match these filters today/)).toBeInTheDocument();
+  });
+
+  it("the phone filter sheet changes the same filters and counts the lots", async () => {
+    const { user } = renderAt("/buyer");
+    await h1("Fresh from Manikganj hubs");
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    const sheet = await screen.findByRole("dialog", { name: "Filter lots" });
+    await user.click(within(within(sheet).getByRole("group", { name: "Produce" })).getByRole("button", { name: "Mango" }));
+    await user.click(within(sheet).getByRole("button", { name: "Show 2 lots" }));
+    // jsdom never finishes the sheet's slide-out, so the page behind it stays aria-hidden here; query past that.
+    const hidden = { hidden: true };
+    expect(screen.getAllByRole("button", { name: "Order", ...hidden })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Filters (1)", ...hidden })).toBeInTheDocument();
   });
 
   it("blocks a quantity that is not 10 kg steps within stock", async () => {
@@ -143,8 +156,21 @@ describe("buyer: order and payout", () => {
     await h1("Order ORD-2291");
     expect(screen.getByText("Expected delivery in Banani")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Confirm delivery/ }));
-    expect(screen.getByText("Delivered. ৳8,000 paid to 4 farmers by bKash")).toBeInTheDocument();
+    // Releasing money cannot be undone, so a dialog asks first.
+    const dialog = await screen.findByRole("alertdialog", { name: "Confirm delivery?" });
+    await user.click(within(dialog).getByRole("button", { name: "Release ৳8,000" }));
+    expect(await screen.findByText("Delivered. ৳8,000 paid to 4 farmers by bKash")).toBeInTheDocument();
     expect(screen.queryByText("Expected delivery in Banani")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Delivery confirmed/ })).toBeDisabled();
+    expect(await screen.findByText("Payment released: ৳8,000 to 4 farmers")).toBeInTheDocument();
+  });
+
+  it("cancelling the dialog pays nobody", async () => {
+    const { user } = renderAt("/buyer/orders/ORD-2291");
+    await h1("Order ORD-2291");
+    await user.click(screen.getByRole("button", { name: /Confirm delivery/ }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Expected delivery in Banani")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Confirm delivery/ })).toBeEnabled();
   });
 });

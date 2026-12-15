@@ -2,21 +2,21 @@ import { useLang } from "../i18n";
 import { cn } from "../lib/utils";
 
 const buttonVariants = {
-  primary: "bg-field text-white hover:bg-field-2",
-  secondary: "border border-line bg-white text-ink hover:bg-paper-2",
+  primary: "bg-field text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_6px_14px_-6px_rgb(19_106_58/0.6)] hover:bg-field-2",
+  secondary: "border border-line bg-white text-ink shadow-sm hover:border-field/40 hover:bg-leaf/50",
   ghost: "text-ink-2 hover:bg-paper-2",
 };
 const buttonSizes = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-[15px]",
-  lg: "h-12 px-5 text-base",
+  sm: "h-9 px-3.5 text-sm",
+  md: "h-11 px-5 text-[15px]",
+  lg: "h-12 px-6 text-base",
 };
 
 export function Button({ as: Comp = "button", variant = "primary", size = "md", className, ...props }) {
   return (
     <Comp
       className={cn(
-        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-medium transition-colors",
+        "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-200 active:translate-y-px",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-field disabled:pointer-events-none disabled:opacity-50",
         buttonVariants[variant],
         buttonSizes[size],
@@ -30,10 +30,15 @@ export function Button({ as: Comp = "button", variant = "primary", size = "md", 
 // A ruled ledger section: a rule on top, a heading, optional aside.
 export function Section({ title, aside, className, children }) {
   return (
-    <section className={cn("mt-8 border-t border-line pt-4", className)}>
+    <section className={cn("mt-10", className)}>
       {(title || aside) && (
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          {title && <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>}
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          {title && (
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold text-ink">
+              <span className="h-5 w-1 rounded-full bg-mustard" aria-hidden="true" />
+              {title}
+            </h2>
+          )}
           {aside && <div className="text-sm text-ink-3">{aside}</div>}
         </div>
       )}
@@ -44,7 +49,7 @@ export function Section({ title, aside, className, children }) {
 
 // For real objects only (a lot, a receipt), never as page decoration.
 export function Card({ className, ...props }) {
-  return <div className={cn("rounded-[10px] border border-line bg-white", className)} {...props} />;
+  return <div className={cn("rounded-2xl border border-line/80 bg-white shadow-soft", className)} {...props} />;
 }
 
 const stampVariants = {
@@ -59,7 +64,7 @@ export function Stamp({ variant = "plain", className, ...props }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-px text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap",
         stampVariants[variant],
         className
       )}
@@ -75,14 +80,15 @@ const gradeTone = {
 };
 
 export function GradeMark({ grade, size = "sm" }) {
-  const dims = size === "lg" ? "h-20 w-20 text-5xl rounded-xl" : "h-6 w-6 text-sm rounded-[4px]";
+  const { t, grade: letter } = useLang();
+  const dims = size === "lg" ? "h-20 w-20 text-5xl rounded-2xl shadow-soft" : "h-7 w-7 text-sm rounded-lg";
   return (
     <span
       className={cn("inline-grid shrink-0 place-items-center font-display font-bold", dims, gradeTone[grade])}
       role="img"
-      aria-label={`Grade ${grade}`}
+      aria-label={t("grade.aria", { g: grade })}
     >
-      {grade}
+      {letter(grade)}
     </span>
   );
 }
@@ -112,7 +118,7 @@ export function Figure({ label, value, note, className }) {
 // A row of toggle buttons; exactly one is pressed. `label` names the group for screen readers.
 export function Segmented({ options, value, onChange, label, className }) {
   return (
-    <div className={cn("inline-flex rounded-md border border-line bg-white p-0.5", className)} role="group" aria-label={label}>
+    <div className={cn("inline-flex rounded-xl border border-line bg-white p-1 shadow-sm", className)} role="group" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -120,8 +126,8 @@ export function Segmented({ options, value, onChange, label, className }) {
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-8 cursor-pointer rounded-[5px] px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-field",
-            value === o.value ? "bg-field text-white" : "text-ink-2 hover:bg-paper-2"
+            "h-9 cursor-pointer rounded-lg px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-field",
+            value === o.value ? "bg-field text-white shadow-sm" : "text-ink-2 hover:bg-paper-2"
           )}
         >
           {o.label}

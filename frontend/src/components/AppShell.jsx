@@ -1,14 +1,14 @@
 import { Link, NavLink } from "react-router-dom";
-import { ArrowRight, Languages } from "lucide-react";
+import { ArrowRight, LayoutDashboard, Languages, Sprout, Store, Warehouse } from "lucide-react";
 import { useLang } from "../i18n";
 import { APP_NAME, APP_NAME_BN } from "../config";
 import { cn } from "../lib/utils";
 
 export const roles = [
-  { key: "farmer", home: "/farmer" },
-  { key: "hub", home: "/hub" },
-  { key: "buyer", home: "/buyer" },
-  { key: "admin", home: "/admin" },
+  { key: "farmer", home: "/farmer", icon: Sprout },
+  { key: "hub", home: "/hub", icon: Warehouse },
+  { key: "buyer", home: "/buyer", icon: Store },
+  { key: "admin", home: "/admin", icon: LayoutDashboard },
 ];
 
 const roleNav = {
@@ -30,14 +30,14 @@ const roleNav = {
 function Logo() {
   const { lang, t } = useLang();
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Home">
-      <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden="true">
-        <rect width="32" height="32" rx="6" fill="#0E5A3A" />
-        <rect x="7" y="7" width="8" height="8" rx="1.5" fill="#F2C230" />
-        <path d="M7 20h18M7 25h12" stroke="#F3F5EF" strokeWidth="2.5" strokeLinecap="round" />
+    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={t("nav.home")}>
+      <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#136A3A" />
+        <rect x="7" y="7" width="8" height="8" rx="2.5" fill="#F0B92A" />
+        <path d="M7 20h18M7 25h12" stroke="#F6F4EC" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
       <span className="font-display text-xl font-bold text-field">{lang === "bn" ? APP_NAME_BN : APP_NAME}</span>
-      <span className="hidden rounded-[4px] border border-line px-1 text-[11px] text-ink-3 sm:inline">{t("mockup")}</span>
+      <span className="hidden rounded-full border border-line bg-white px-2 py-0.5 text-[11px] font-medium text-ink-3 sm:inline">{t("mockup")}</span>
     </Link>
   );
 }
@@ -54,20 +54,21 @@ export default function AppShell({ role, narrow = false, next, children }) {
       >
         {t("skip")}
       </a>
-      <header className="sticky top-0 z-[1000] border-b border-line bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:h-14 sm:flex-nowrap sm:py-0">
+      <header className="sticky top-0 z-[1000] border-b border-line/70 bg-paper/95">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:h-16 sm:flex-nowrap sm:py-0">
           <Logo />
-          <nav aria-label="Roles" className="order-last -mx-2.5 flex w-[calc(100%+1.25rem)] items-center sm:order-none sm:mx-0 sm:ml-6 sm:w-auto">
+          <nav aria-label={t("nav.roles")} className="order-last -mx-1 flex w-[calc(100%+0.5rem)] items-center gap-1 overflow-x-auto rounded-2xl border border-line bg-white/70 p-1 shadow-sm sm:order-none sm:mx-0 sm:ml-6 sm:w-auto">
             {roles.map((r) => (
               <Link
                 key={r.key}
                 to={r.home}
                 aria-current={role === r.key ? "page" : undefined}
                 className={cn(
-                  "whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm",
-                  role === r.key ? "bg-ink text-white" : "text-ink-2 hover:bg-paper-2"
+                  "inline-flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-2 text-xs font-medium transition-colors sm:min-h-9 sm:flex-none sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm",
+                  role === r.key ? "bg-field text-white shadow-sm" : "text-ink-2 hover:bg-leaf/70"
                 )}
               >
+                <r.icon size={16} aria-hidden="true" />
                 {t(`role.${r.key}`)}
               </Link>
             ))}
@@ -75,7 +76,7 @@ export default function AppShell({ role, narrow = false, next, children }) {
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "bn" : "en")}
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-white px-2.5 text-sm text-ink-2 hover:bg-paper-2 ml-auto"
+            className="ml-auto inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink-2 shadow-sm transition-colors hover:border-field/40 hover:bg-leaf/50"
             aria-label={lang === "en" ? "Switch to Bangla" : "Switch to English"}
           >
             <Languages size={15} aria-hidden="true" />
@@ -83,8 +84,8 @@ export default function AppShell({ role, narrow = false, next, children }) {
           </button>
         </div>
         {links.length > 1 && (
-          <div className="border-t border-line/70">
-            <nav aria-label="Pages" className={cn("mx-auto flex gap-5 px-4", narrow ? "max-w-md" : "max-w-6xl")}>
+          <div className="border-t border-line/60">
+            <nav aria-label={t("nav.pages")} className={cn("mx-auto flex gap-5 px-4", narrow ? "max-w-md" : "max-w-6xl")}>
               {links.map((l) => (
                 <NavLink
                   key={l.to}
@@ -92,7 +93,7 @@ export default function AppShell({ role, narrow = false, next, children }) {
                   end
                   className={({ isActive }) =>
                     cn(
-                      "-mb-px border-b-2 py-2 text-sm",
+                      "-mb-px border-b-2 py-2.5 text-sm",
                       isActive ? "border-field font-medium text-field" : "border-transparent text-ink-3 hover:text-ink"
                     )
                   }
@@ -110,7 +111,7 @@ export default function AppShell({ role, narrow = false, next, children }) {
         {next && (
           <Link
             to={next.to}
-            className="mt-10 flex items-center justify-between gap-3 border-y border-line py-3 text-[15px] text-ink hover:text-field"
+            className="mt-10 flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-white px-5 py-4 text-[15px] text-ink shadow-soft transition-shadow hover:text-field hover:shadow-lift"
           >
             <span>
               <span className="text-ink-3">{t("next")}: </span>
@@ -121,7 +122,7 @@ export default function AppShell({ role, narrow = false, next, children }) {
         )}
       </main>
 
-      <footer className="border-t border-line">
+      <footer className="mt-6 border-t border-line/70 bg-paper-2/60">
         <div className="mx-auto max-w-6xl px-4 py-5 text-[13px] leading-relaxed text-ink-3">
           <p>{t("footer.sample")}</p>
           <p>{t("footer.sdg")}</p>

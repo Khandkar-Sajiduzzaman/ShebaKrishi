@@ -5,13 +5,22 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Static mockup: fair prices for small farmers, graded produce for city buyers." />
-    <meta name="theme-color" content="#0E5A3A" />
+    <meta name="theme-color" content="#136A3A" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts load without blocking the first paint; text shows in a system font until they arrive. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500..700&family=Hind+Siliguri:wght@400;600;700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500..700&family=Hind+Siliguri:wght@400;600;700&display=swap"
+      />
+    </noscript>
     <title>ShebaKrishi mockup</title>
   </head>
   <body>
