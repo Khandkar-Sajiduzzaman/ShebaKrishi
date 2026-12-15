@@ -4,6 +4,7 @@ import AppShell from "../components/AppShell";
 import PriceLadder from "../components/PriceLadder";
 import { Button, Section } from "../components/ui";
 import { useLang } from "../i18n";
+import { intent } from "../routes";
 
 const roleRows = [
   { key: "farmer", to: "/farmer", icon: Sprout },
@@ -31,10 +32,10 @@ export default function Home() {
           <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-ink-2">{t("home.lede")}</p>
           <p className="mt-2 text-sm text-ink-3">{t("home.source")}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button as={Link} to="/farmer" size="lg">
+            <Button as={Link} to="/farmer" size="lg" {...intent("/farmer")}>
               {t("home.ctaFarmer")}
             </Button>
-            <Button as={Link} to="/buyer" size="lg" variant="secondary">
+            <Button as={Link} to="/buyer" size="lg" variant="secondary" {...intent("/buyer")}>
               {t("home.ctaBuyer")}
             </Button>
           </div>
@@ -42,11 +43,11 @@ export default function Home() {
         <PriceLadder />
       </div>
 
-      <Section title={t("home.path")} className="mt-12">
+      <Section title={t("home.path")} className="defer-paint mt-12">
         <ol className="grid gap-4 sm:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.key} className="relative">
-              <Link to={s.to} className="group flex gap-3 sm:block">
+              <Link to={s.to} {...intent(s.to)} className="group flex gap-3 sm:block">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-field bg-paper font-display font-bold text-field group-hover:bg-field group-hover:text-white">
                   {num(i + 1)}
                 </span>
@@ -64,7 +65,7 @@ export default function Home() {
         <ul className="divide-y divide-line">
           {roleRows.map(({ key, to, icon: Icon }) => (
             <li key={key}>
-              <Link to={to} className="group grid grid-cols-[2.25rem_1fr_auto] items-center gap-4 py-3.5">
+              <Link to={to} {...intent(to)} className="group grid grid-cols-[2.25rem_1fr_auto] items-center gap-4 py-3.5">
                 <Icon size={22} className="text-field" aria-hidden="true" />
                 <span>
                   <span className="block font-display text-lg font-semibold text-ink">{t(`role.${key}`)}</span>

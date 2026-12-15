@@ -80,11 +80,11 @@ export default function BuyerCatalogue() {
         </div>
       )}
       <ul className="divide-y divide-line border-b border-line">
-        {status === "ready" && offers.map((o) => {
+        {status === "ready" && offers.map((o, i) => {
           const c = cropOf(o.crop);
           const save = c && o.price != null ? c.dhakaWholesale - o.price : null;
           return (
-            <li key={o.id} className="grid gap-3 py-4 md:grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] md:items-center md:gap-4">
+            <li key={o.id} style={{ "--i": i }} className="row-in grid gap-3 py-4 md:grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] md:items-center md:gap-4">
               <div className="flex items-center gap-3">
                 <CropIcon crop={o.crop} size={44} />
                 <div>

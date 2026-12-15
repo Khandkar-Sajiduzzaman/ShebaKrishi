@@ -1,7 +1,9 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { lazy, Suspense } from "react";
 import AppShell from "../components/AppShell";
 import { Figure, Section, Stamp } from "../components/ui";
 import admin from "../mock/admin.json";
+
+const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
 
 const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field" };
 
@@ -20,16 +22,9 @@ export default function AdminDashboard() {
       <div className="grid gap-x-10 lg:grid-cols-[1.3fr_1fr]">
         <Section title="Tomato: what farmers got per kg" aside="weekly average">
           <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={admin.weekly} margin={{ top: 4, right: 0, left: -14, bottom: 0 }} barGap={2}>
-                <CartesianGrid stroke="#d3dacb" vertical={false} />
-                <XAxis dataKey="week" tick={{ fontSize: 11, fill: "#6f7d72" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#6f7d72" }} tickLine={false} axisLine={false} tickFormatter={(v) => "৳" + v} width={44} />
-                <Tooltip formatter={(v, n) => ["৳" + v, n]} contentStyle={{ borderRadius: 8, borderColor: "#d3dacb", fontSize: 12 }} />
-                <Bar dataKey="paikar" name="Local paikar offer" fill="#b4342a" fillOpacity={0.55} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="farmer" name="Paid via ShebaKrishi" fill="#0e5a3a" radius={[2, 2, 0, 0]} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
+            <Suspense fallback={<div className="skeleton h-full w-full rounded-md" role="img" aria-label="Loading chart" />}>
+              <WeeklyBars data={admin.weekly} />
+            </Suspense>
           </div>
           <div className="mt-2 flex gap-4 text-xs text-ink-3">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-field" />Paid via ShebaKrishi</span>
@@ -54,7 +49,7 @@ export default function AdminDashboard() {
         </Section>
       </div>
 
-      <div className="grid gap-x-10 lg:grid-cols-2">
+      <div className="defer-paint grid gap-x-10 lg:grid-cols-2">
         <Section title="Today's delivery runs">
           <table className="w-full text-[15px]">
             <thead>

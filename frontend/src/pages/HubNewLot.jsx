@@ -95,7 +95,7 @@ export default function HubNewLot() {
           <div>
             <span className="text-sm font-medium text-ink-2">{t("hub.photo")}</span>
             <div className="relative mt-1.5 overflow-hidden rounded-[10px] border border-line">
-              {photo ? <img src={photo} alt="Lot" width="448" height="192" className="h-48 w-full object-cover" /> : <SamplePhoto crop={crop} className="h-48 w-full" />}
+              {photo ? <img src={photo} alt="Lot" width="448" height="192" decoding="async" className="h-48 w-full object-cover" /> : <SamplePhoto crop={crop} className="h-48 w-full" />}
               <span className="absolute left-2 top-2 rounded-[4px] bg-ink/70 px-1.5 py-0.5 text-xs text-white">
                 {photo ? t("hub.yourPhoto") : t("hub.sampleUsed")}
               </span>

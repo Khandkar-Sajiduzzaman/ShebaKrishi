@@ -3,6 +3,7 @@ import { ArrowRight, Languages } from "lucide-react";
 import { useLang } from "../i18n";
 import { APP_NAME, APP_NAME_BN } from "../config";
 import { cn } from "../lib/utils";
+import { intent } from "../routes";
 
 export const roles = [
   { key: "farmer", home: "/farmer" },
@@ -63,8 +64,9 @@ export default function AppShell({ role, narrow = false, next, children }) {
                 key={r.key}
                 to={r.home}
                 aria-current={role === r.key ? "page" : undefined}
+                {...intent(r.home)}
                 className={cn(
-                  "whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm",
+                  "whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150",
                   role === r.key ? "bg-ink text-white" : "text-ink-2 hover:bg-paper-2"
                 )}
               >
@@ -90,9 +92,10 @@ export default function AppShell({ role, narrow = false, next, children }) {
                   key={l.to}
                   to={l.to}
                   end
+                  {...intent(l.to)}
                   className={({ isActive }) =>
                     cn(
-                      "-mb-px border-b-2 py-2 text-sm",
+                      "-mb-px border-b-2 py-2 text-sm transition-colors duration-150",
                       isActive ? "border-field font-medium text-field" : "border-transparent text-ink-3 hover:text-ink"
                     )
                   }
@@ -105,11 +108,12 @@ export default function AppShell({ role, narrow = false, next, children }) {
         )}
       </header>
 
-      <main id="main" tabIndex={-1} className={cn("mx-auto w-full flex-1 px-4 pb-10 pt-6", narrow ? "max-w-md" : "max-w-6xl")}>
+      <main id="main" tabIndex={-1} className={cn("page-in mx-auto w-full flex-1 px-4 pb-10 pt-6", narrow ? "max-w-md" : "max-w-6xl")}>
         {children}
         {next && (
           <Link
             to={next.to}
+            {...intent(next.to)}
             className="mt-10 flex items-center justify-between gap-3 border-y border-line py-3 text-[15px] text-ink hover:text-field"
           >
             <span>
