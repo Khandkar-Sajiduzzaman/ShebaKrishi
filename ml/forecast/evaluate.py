@@ -26,3 +26,35 @@ def rolling_origin(prices: np.ndarray, forecaster, days: int = 90) -> dict:
 def report(prices: np.ndarray, days: int = 90) -> dict:
     return {"seasonal_naive": rolling_origin(prices, seasonal_naive, days),
             "last_value": rolling_origin(prices, last_value, days)}
+
+
+def report_all(prices: np.ndarray, days: int = 90, refit_every: int = 14) -> dict:
+    """Evaluate LightGBM alongside seasonal-naive and last-value baselines over the same origins."""
+    from .model import make_rolling_lgbm_forecaster
+
+    res = report(prices, days=days)
+    lgbm_forecaster = make_rolling_lgbm_forecaster(refit_every=refit_every)
+    res["lgbm"] = rolling_origin(prices, lgbm_forecaster, days=days)
+    res["beats_seasonal_naive"] = res["lgbm"]["mean"] < res["seasonal_naive"]["mean"]
+    res["lgbm_under_10pct"] = res["lgbm"]["mean"] < 10.0
+    return res
+
+
+def format_eval_report(series_results: dict[str, dict]) -> str:
+    """Render a side-by-side Markdown evaluation report for one or more (market, crop) series."""
+    lines = [
+        "# Price Forecast Rolling-Origin Evaluation Report",
+        "",
+        "| Series | Model | h1 | h2 | h3 | h4 | h5 | h6 | h7 | Mean MAPE | Beats Naive? |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for label, scores in series_results.items():
+        beats = "Yes" if scores.get("beats_seasonal_naive") else "No"
+        for model_name in ("lgbm", "seasonal_naive", "last_value"):
+            if model_name not in scores:
+                continue
+            m = scores[model_name]
+            hs = " | ".join(f"{m[h]:.2f}%" for h in range(1, 8))
+            flag = beats if model_name == "lgbm" else "-"
+            lines.append(f"| {label} | {model_name} | {hs} | {m['mean']:.2f}% | {flag} |")
+    return "\n".join(lines) + "\n"
