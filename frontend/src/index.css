@@ -6,34 +6,42 @@
   khata red = what middlemen take or what is lost, river = the buyer.
 */
 @theme {
-  --color-paper: #f3f5ef;
-  --color-paper-2: #e8ece3;
-  --color-line: #d3dacb;
-  --color-ink: #1e2b22;
-  --color-ink-2: #4a5a4e;
-  --color-ink-3: #6f7d72;
+  /* Warm paper, deeper field green, harvest gold (ui-ux-pro-max: Agriculture/Farm Tech, Organic Biophilic + Flat). */
+  --color-paper: #f6f4ec;
+  --color-paper-2: #ebe8db;
+  --color-line: #dad7c7;
+  --color-ink: #16251b;
+  --color-ink-2: #3f4f45;
+  --color-ink-3: #5b695f;
 
-  --color-field: #0e5a3a;
-  --color-field-2: #0a4630;
-  --color-leaf: #dcebdd;
+  --color-field: #136a3a;
+  --color-field-2: #0d5430;
+  --color-leaf: #dff0e1;
 
-  --color-mustard: #f2c230;
-  --color-mustard-tint: #fbf0c7;
-  --color-mustard-ink: #6b4e00;
+  --color-mustard: #f0b92a;
+  --color-mustard-tint: #fdf1c8;
+  --color-mustard-ink: #664600;
 
-  --color-khata: #b4342a;
-  --color-khata-tint: #f6e1de;
+  --color-khata: #b3322a;
+  --color-khata-tint: #f7e2de;
 
-  --color-river: #2f5d8a;
-  --color-river-tint: #e0e9f2;
+  --color-river: #2b5f93;
+  --color-river-tint: #e0eaf4;
 
   --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Anek Bangla", "Hind Siliguri", ui-sans-serif, sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(22 37 27 / 0.05), 0 6px 16px -10px rgb(22 37 27 / 0.2);
+  --shadow-lift: 0 2px 4px rgb(22 37 27 / 0.06), 0 12px 24px -14px rgb(19 106 58 / 0.4);
 }
 
 body {
   margin: 0;
   background-color: var(--color-paper);
+  background-image:
+    radial-gradient(60rem 28rem at 85% -8rem, rgb(223 240 225 / 0.9), transparent 70%),
+    radial-gradient(40rem 22rem at -5% 8rem, rgb(253 241 200 / 0.55), transparent 70%);
+  background-repeat: no-repeat;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -43,10 +51,6 @@ body {
 h1,
 h2 {
   text-wrap: balance;
-}
-
-.font-display {
-  font-stretch: 88%;
 }
 
 .leaflet-container {

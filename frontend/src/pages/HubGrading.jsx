@@ -22,7 +22,7 @@ const checks = [
 ];
 
 export default function HubGrading() {
-  const { t, lang, num } = useLang();
+  const { t, lang, num, grade } = useLang();
   const navigate = useNavigate();
   const { state } = useLocation();
   const lot = { farmerId: "F-101", crop: "tomato", kg: 85, photo: null, ...state };
@@ -61,7 +61,7 @@ export default function HubGrading() {
               <GradeMark grade="A" size="lg" />
               <div>
                 <div className="font-display text-2xl font-semibold text-ink">
-                  {t("grade.label")} A, {t("grade.premium")}
+                  {t("grade.label")} {grade("A")}, {t("grade.premium")}
                 </div>
                 <div className="text-[15px] text-ink-2">
                   {t("grade.confidence")} {num(92)}%
@@ -72,7 +72,7 @@ export default function HubGrading() {
             <div className="mt-4 space-y-1.5">
               {probabilities.map((g) => (
                 <div key={g.grade} className="grid grid-cols-[1.5rem_1fr_2.5rem] items-center gap-2 text-[13px] text-ink-3">
-                  <span className="font-display font-semibold text-ink">{g.grade}</span>
+                  <span className="font-display font-semibold text-ink">{grade(g.grade)}</span>
                   <div className="h-2 rounded-full bg-paper-2">
                     <div className={`h-2 rounded-full ${g.bar}`} style={{ width: `${g.p}%` }} />
                   </div>
@@ -86,9 +86,9 @@ export default function HubGrading() {
                 {checks.map((c) => (
                   <li key={c.key} className="flex items-center gap-2 text-[15px] text-ink">
                     {c.ok ? (
-                      <CircleCheck size={17} className="shrink-0 text-field" aria-label="Pass" />
+                      <CircleCheck size={17} className="shrink-0 text-field" aria-label={t("check.pass")} />
                     ) : (
-                      <CircleAlert size={17} className="shrink-0 text-khata" aria-label="Note" />
+                      <CircleAlert size={17} className="shrink-0 text-khata" aria-label={t("check.note")} />
                     )}
                     {t(c.key)}
                   </li>

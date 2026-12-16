@@ -6,7 +6,7 @@ import { renderAt } from "./test/render";
 vi.mock("./components/RouteMap", () => ({ default: () => <div data-testid="route-map" /> }));
 
 const pages = [
-  ["/", /Brinjal leaves a Bogura haat at ৳12/],
+  ["/", /Skip the three middlemen/],
   ["/farmer", "Good morning, Rahim"],
   ["/farmer/lots", "My lots"],
   ["/hub", "Saturia Hub"],
@@ -25,7 +25,7 @@ describe("routes", () => {
 
   it("sends an unknown path to the overview", async () => {
     renderAt("/nowhere");
-    expect(await screen.findByRole("heading", { level: 1, name: /Brinjal leaves a Bogura haat/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Skip the three middlemen/ })).toBeInTheDocument();
   });
 });
 

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { TrendingUp } from "lucide-react";
+import { SlidersHorizontal, TrendingUp } from "lucide-react";
 import AppShell from "../components/AppShell";
+import Sheet from "../components/Sheet";
 import { CropIcon } from "../components/ProduceArt";
 import { Button, GradeMark, Money, Segmented } from "../components/ui";
 import { useLang } from "../i18n";
@@ -30,46 +31,57 @@ export default function BuyerCatalogue() {
     else navigate(`/buyer/orders/new?crop=${o.crop}&grade=${o.grade}&kg=${qtyOf(o)}`);
   };
 
+  const cropName = (c) => (lang === "bn" ? c.bn : c.en);
+  const cropOptions = [{ value: "all", label: t("buyer.allProduce") }, ...crops.map((c) => ({ value: c.id, label: cropName(c) }))];
+  const gradeOptions = [
+    { value: "all", label: t("buyer.anyGrade") },
+    { value: "A", label: t("buyer.gradeA") },
+    { value: "B", label: t("buyer.gradeB") },
+  ];
+  const activeFilters = (cropFilter !== "all") + (gradeFilter !== "all");
+
   return (
     <AppShell role="buyer" next={{ to: "/buyer/orders/ORD-2291", label: t("demo.step4") }}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-ink">Fresh from Manikganj hubs</h1>
-          <p className="text-[15px] text-ink-2">Green Bowl Restaurant, Banani. Order by 8 AM for delivery before 1 PM.</p>
+          <h1 className="font-display text-3xl font-semibold text-ink">{t("buyer.title")}</h1>
+          <p className="text-[15px] text-ink-2">{t("buyer.sub")}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Segmented
-            label="Produce"
-            value={cropFilter}
-            onChange={setCropFilter}
-            options={[{ value: "all", label: "All produce" }, ...crops.map((c) => ({ value: c.id, label: c.en }))]}
-          />
-          <Segmented
-            label="Grade"
-            value={gradeFilter}
-            onChange={setGradeFilter}
-            options={[
-              { value: "all", label: "Any grade" },
-              { value: "A", label: "Grade A" },
-              { value: "B", label: "Grade B" },
-            ]}
-          />
+        {/* From md up the filters sit inline; on a phone they open in a bottom sheet. */}
+        <div className="hidden flex-wrap gap-2 md:flex">
+          <Segmented label={t("buyer.produce")} value={cropFilter} onChange={setCropFilter} options={cropOptions} />
+          <Segmented label={t("buyer.grade")} value={gradeFilter} onChange={setGradeFilter} options={gradeOptions} />
         </div>
+        <Button variant="secondary" className="md:hidden" onClick={() => setSheetOpen(true)}>
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          {t("buyer.filters")}{activeFilters > 0 && ` (${num(activeFilters)})`}
+        </Button>
       </div>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen} title={t("buyer.filterLots")} description={t("buyer.filterDesc")}>
+        <div className="space-y-1.5">
+          <span className="text-sm font-medium text-ink-2">{t("buyer.produce")}</span>
+          <Segmented label={t("buyer.produce")} className="flex flex-wrap" value={cropFilter} onChange={setCropFilter} options={cropOptions} />
+        </div>
+        <div className="space-y-1.5">
+          <span className="text-sm font-medium text-ink-2">{t("buyer.grade")}</span>
+          <Segmented label={t("buyer.grade")} className="flex w-full [&>button]:flex-1" value={gradeFilter} onChange={setGradeFilter} options={gradeOptions} />
+        </div>
+        <Button size="lg" className="w-full" onClick={() => setSheetOpen(false)}>
+          {t(offers.length === 1 ? "buyer.showLot" : "buyer.showLots", { n: num(offers.length) })}
+        </Button>
+      </Sheet>
 
       <p className="mt-5 flex items-start gap-2 rounded-md border-l-4 border-river bg-river-tint px-4 py-3 text-[15px] text-ink">
         <TrendingUp size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>
-          Tomato prices are forecast to rise about 11% by Dec 10. A 3-day standing order at today's price would save about ৳900 on
-          your usual 200 kg a day.
-        </span>
+        <span>{t("buyer.forecast")}</span>
       </p>
 
       <div className="mt-6 hidden grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] gap-4 border-b border-line pb-2 text-[13px] text-ink-3 md:grid">
-        <span>Produce</span>
-        <span>Available</span>
-        <span>Your price</span>
-        <span className="text-right">Order</span>
+        <span>{t("buyer.produce")}</span>
+        <span>{t("buyer.col.available")}</span>
+        <span>{t("buyer.col.price")}</span>
+        <span className="text-right">{t("buyer.col.order")}</span>
       </div>
 
       {status === "loading" && <p aria-live="polite" className="py-8 text-[15px] text-ink-2">{t("offers.loading")}</p>}
@@ -98,7 +110,7 @@ export default function BuyerCatalogue() {
               <div className="text-[15px] text-ink">
                 {num(o.kg)} kg
                 <div className="text-[13px] text-ink-3">
-                  from {o.farmers} farmers at {o.hubs} {o.hubs > 1 ? "hubs" : "hub"}
+                  {t(o.hubs > 1 ? "buyer.from" : "buyer.fromOne", { f: num(o.farmers), h: num(o.hubs) })}
                 </div>
               </div>
               <div>
@@ -114,7 +126,7 @@ export default function BuyerCatalogue() {
                 )}
               </div>
               <div className="flex items-center gap-2 md:justify-end">
-                <label className="sr-only" htmlFor={`qty-${o.id}`}>Quantity in kg</label>
+                <label className="sr-only" htmlFor={`qty-${o.id}`}>{t("qty")}</label>
                 <input
                   id={`qty-${o.id}`}
                   type="number"
