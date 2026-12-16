@@ -49,8 +49,8 @@ describe("/demo", () => {
 
 describe("a logged-in screen that has no live data yet", () => {
   it("says it shows sample data and has no demo links", async () => {
-    renderAt("/farmer/lots", { as: "farmer" });
-    await screen.findByRole("heading", { level: 1, name: "My lots" });
+    renderAt("/admin", { as: "admin" });
+    await screen.findByRole("heading", { level: 1 });
     expect(screen.getByText(/still shows sample data/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Next in the demo/ })).not.toBeInTheDocument();
   });
