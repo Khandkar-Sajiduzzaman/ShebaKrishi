@@ -22,6 +22,10 @@ from app.models import MarketPrice
 # shortcut: DAM has no ripe papaya or apple row, so only tomato is a real feed; mango is mapped in case a row appears.
 CROP_MAP = {"Tomato": "tomato", "Mango": "mango"}
 
+# DAM spells the district "Manikgonj"; seed.py gives both hubs district_market_id "manikganj".
+# Without this, an import never produces a row the hubs can read.
+MARKET_ALIASES = {"manikgonj": "manikganj"}
+
 
 def to_poisha(taka_per_kg) -> int:
     """Taka per kg -> whole poisha, round half up. Decimal, never float: this is money."""
@@ -48,7 +52,8 @@ def parse_rows(rows):
         if lo <= 0 or hi < lo:
             skipped.append((r, "bad_range"))
             continue
-        key = (r["market"].strip().lower(), crop, day)
+        market = r["market"].strip().lower()
+        key = (MARKET_ALIASES.get(market, market), crop, day)
         merged.setdefault(key, {})[kind] = to_poisha((lo + hi) / 2)  # midpoint of DAM's min-max range
     prices = []
     for (market, crop, day), p in merged.items():

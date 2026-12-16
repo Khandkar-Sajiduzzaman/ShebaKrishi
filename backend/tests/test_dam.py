@@ -41,8 +41,8 @@ def test_dam_verified_commodity_names_map_cleanly():
     prices, skipped = parse_rows(rows)
     assert skipped == []
     assert {(p["market_id"], p["crop_id"], p["wholesale_poisha"]) for p in prices} == {
-        ("manikgonj", "tomato", 4000),
-        ("manikgonj", "mango", 6200),
+        ("manikganj", "tomato", 4000),
+        ("manikganj", "mango", 6200),
     }
 
 
