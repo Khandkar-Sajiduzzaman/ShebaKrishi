@@ -14,16 +14,17 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = "GET", body, token, headers } = {}) {
+  const form = body instanceof FormData; // a file upload: the browser sets the multipart Content-Type itself
   let res;
   try {
     res = await fetch(`${BASE()}/api/v1${path}`, {
       method,
       headers: {
-        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(body && !form ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers, // extra headers, e.g. Idempotency-Key on POST /orders
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: form ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(0, "network_error"); // offline, DNS, CORS: the phone could not reach the server
