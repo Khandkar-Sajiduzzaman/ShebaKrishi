@@ -1,8 +1,8 @@
 import { act, render, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { bnData, dict, LangProvider, useLang } from "./i18n";
-import admin from "./mock/admin.json";
-import market from "./mock/market.json";
+import admin from "./demo/admin.json";
+import market from "./demo/market.json";
 
 const wrapper = ({ children }) => <LangProvider>{children}</LangProvider>;
 

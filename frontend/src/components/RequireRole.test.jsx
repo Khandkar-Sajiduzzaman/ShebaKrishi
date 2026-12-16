@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { renderAt } from "../test/render";
 
 const later = (h) => new Date(Date.now() + h * 3600_000).toISOString();
@@ -10,13 +10,15 @@ const loginAs = (role, expiresAt = later(12)) => {
 };
 const h1 = (name) => screen.findByRole("heading", { level: 1, name });
 
-beforeEach(() => vi.stubEnv("VITE_REQUIRE_LOGIN", "true"));
-afterEach(() => vi.unstubAllEnvs());
-
-describe("RequireRole (gate on)", () => {
+describe("RequireRole", () => {
   it("sends a visitor with no login to /login", async () => {
     renderAt("/farmer");
     expect(await h1("Log in")).toBeInTheDocument();
+  });
+
+  it("leaves /demo open without a login", async () => {
+    renderAt("/demo/hub");
+    expect(await h1("Saturia Hub")).toBeInTheDocument();
   });
 
   it("lets the right role in", async () => {
@@ -51,13 +53,5 @@ describe("RequireRole (gate on)", () => {
     expect(await h1("Log in")).toBeInTheDocument();
     expect(localStorage.getItem("sk_token")).toBeNull();
     expect(localStorage.getItem("sk_user")).toBeNull();
-  });
-});
-
-describe("RequireRole (gate off, the default today)", () => {
-  it("lets anyone open /farmer", async () => {
-    vi.unstubAllEnvs();
-    renderAt("/farmer");
-    expect(await h1("Good morning, Rahim")).toBeInTheDocument();
   });
 });

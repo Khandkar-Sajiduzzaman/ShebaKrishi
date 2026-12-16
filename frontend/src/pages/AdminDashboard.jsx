@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import AppShell from "../components/AppShell";
 import { Figure, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
-import admin from "../mock/admin.json";
+import admin from "../demo/admin.json";
 
 const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
 
@@ -11,7 +11,7 @@ const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field" 
 export default function AdminDashboard() {
   const { t, lang, num, money, day, d } = useLang();
   return (
-    <AppShell role="admin" next={{ to: "/", label: t("admin.next") }}>
+    <AppShell role="admin" sample next={{ to: "/", label: t("admin.next") }}>
       <h1 className="font-display text-3xl font-semibold text-ink">{t("admin.title")}</h1>
       <p className="text-[15px] text-ink-2">{t("admin.sub")}</p>
 
