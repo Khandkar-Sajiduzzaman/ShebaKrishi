@@ -17,8 +17,11 @@ def fruit_jpeg(color=RED, size=400, spots=0.0, blur=0.0, light=1.0, seed=0) -> b
     a = np.full((size, size, 3), (235, 235, 230), dtype=np.float32)
     a[fruit] = color
     a += rng.normal(0, 8, a.shape)  # skin texture; also what the blur measure feeds on
-    if spots:
-        a[fruit & (rng.random((size, size)) < spots)] = (50, 30, 20)
+    dark, r = np.zeros(fruit.shape, bool), size // 25  # blemishes are round dark patches, placed until they cover `spots`
+    while spots and (dark & fruit).sum() < spots * fruit.sum():
+        cx, cy = rng.integers(size // 4, 3 * size // 4, 2)
+        dark |= (x - cx) ** 2 + (y - cy) ** 2 <= r * r
+    a[dark & fruit] = (50, 30, 20)
     img = Image.fromarray(np.clip(a * light, 0, 255).astype(np.uint8))
     if blur:
         img = img.filter(ImageFilter.GaussianBlur(blur))

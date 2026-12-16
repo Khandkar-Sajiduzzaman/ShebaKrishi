@@ -3,12 +3,29 @@ shapes stay (architecture.md section 6):
   {"kind": "graded", "grade", "confidence", "probabilities", "crop_check", "photo_quality", "checks", "model_version"}
   {"kind": "needs_review", ..same fields.., "reason": "crop_mismatch|low_confidence", "suggestion": "A|B|C"}
   {"kind": "photo_issue", "issue": "photo_too_blurry|photo_too_dark_or_bright" (the router adds "photo_unreadable" if grade() raises), "model_version"}
+Order of work: decode and quality gate, then the grader (the colour-rule heuristic for now), then the confidence rule.
 """
 import logging
 
-from app.lots import quality
+from app.lots import heuristic, quality
 
 log = logging.getLogger(__name__)
+CONF_MIN = 0.70  # a grade below this confidence goes to the hub agent for review (ml/grading/README.md)
+
+
+def _result(probs: dict, declared: str, predicted: str | None, crop_conf: float | None, q: dict, checks: list,
+            version: str) -> dict:
+    top = max("BAC", key=probs.get)  # "BAC": on an exact tie the suggestion is B, the middle grade
+    out = {"confidence": probs[top], "probabilities": probs,
+           "crop_check": {"declared": declared, "predicted": predicted, "confidence": crop_conf},
+           "photo_quality": q, "checks": checks, "model_version": version}
+    if predicted is not None and predicted != declared:
+        reason = "crop_mismatch"
+    elif probs[top] < CONF_MIN:
+        reason = "low_confidence"
+    else:
+        return {"kind": "graded", "grade": top, **out}
+    return {"kind": "needs_review", "grade": None, "reason": reason, "suggestion": top, **out}
 
 
 def grade(photo_bytes: bytes, declared_crop: str) -> dict:
@@ -18,7 +35,6 @@ def grade(photo_bytes: bytes, declared_crop: str) -> dict:
     bad = quality.issue(q)
     if bad:
         return {"kind": "photo_issue", "issue": bad, "model_version": "quality-1"}
-    # STUB: fixed answer so the demo path runs before the grader lands. model_version marks it as fake.
-    return {"kind": "graded", "grade": "B", "confidence": 0.75, "probabilities": {"A": 0.15, "B": 0.75, "C": 0.10},
-            "crop_check": {"declared": declared_crop, "predicted": declared_crop, "confidence": 1.0},
-            "photo_quality": q, "checks": [], "model_version": "stub-0"}
+    h = heuristic.grade_heuristic(quality.small(img), declared_crop)
+    # the heuristic cannot recognise a crop, so crop_check.predicted is None (not a made-up match)
+    return _result(h["probabilities"], declared_crop, None, None, q, h["checks"], heuristic.VERSION)
