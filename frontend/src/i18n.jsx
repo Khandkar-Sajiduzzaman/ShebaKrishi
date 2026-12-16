@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-// Farmer and hub screens are fully bilingual. Buyer and admin screens are
-// English for now (Dhaka B2B buyers); their navigation is translated.
+// Every screen is bilingual: farmer, hub, buyer, order and admin.
+// UI text lives in `dict`; names and phrases that come from data live in `bnData`.
 export const dict = {
   en: {
     "mockup": "mockup",
@@ -10,7 +10,9 @@ export const dict = {
     "next": "Next in the demo",
     "skip": "Skip to content",
 
-    "home.title": "Brinjal leaves a Bogura haat at ৳12 a kilo and sells in Dhaka next morning for ৳60.",
+    "home.kicker": "Brinjal: ৳12 at a Bogura haat, ৳60 in Dhaka the next morning",
+    "home.titleA": "Skip the three middlemen.",
+    "home.titleB": "Keep ৳10 more on every kilo.",
     "home.lede":
       "ShebaKrishi gives farmers a village collection hub, an AI quality grade and a direct order from a city buyer. In our sample, a kilo of tomatoes pays the farmer ৳40 and costs the buyer ৳46.",
     "home.source": "Source: Prothom Alo, 14 March 2026. A reporter rode the truck from Bogura to Dhaka.",
@@ -100,6 +102,7 @@ export const dict = {
     "hub.weightError": "Enter a weight from 1 to 2,000 kg.",
     "hub.photo": "Lot photo",
     "hub.yourPhoto": "Your photo",
+    "hub.photoAdded": "Photo added to this lot",
     "hub.takePhoto": "Take or upload a photo",
     "hub.sampleUsed": "Sample photo",
     "hub.grade": "Grade this lot",
@@ -131,7 +134,7 @@ export const dict = {
     "ago.hour": "{n} h ago",
     "ago.day": "{n} d ago",
 
-    "order.title": "Confirm your order",
+    "order.confirmTitle": "Confirm your order",
     "order.intro": "Check the lot, set your quantity, then place the order.",
     "order.summary": "Order summary",
     "order.kgLabel": "Quantity in kg",
@@ -166,6 +169,88 @@ export const dict = {
     "order.hub": "Hub",
     "order.lot": "Lot",
     "order.track": "Track this order",
+    "nav.home": "Home",
+    "nav.roles": "Roles",
+    "nav.pages": "Pages",
+    "cancel": "Cancel",
+    "lot.alt": "Lot",
+    "check.pass": "Pass",
+    "check.note": "Note",
+    "crate.alt": "Crate of tomatoes",
+    "grade.aria": "Grade {g}",
+    "qty": "Quantity in kg",
+    "buyer.title": "Fresh from Manikganj hubs",
+    "buyer.sub": "Green Bowl Restaurant, Banani. Order by 8 AM for delivery before 1 PM.",
+    "buyer.allProduce": "All produce",
+    "buyer.anyGrade": "Any grade",
+    "buyer.gradeA": "Grade A",
+    "buyer.gradeB": "Grade B",
+    "buyer.produce": "Produce",
+    "buyer.grade": "Grade",
+    "buyer.filters": "Filters",
+    "buyer.filterLots": "Filter lots",
+    "buyer.filterDesc": "Choose produce and grade.",
+    "buyer.showLot": "Show {n} lot",
+    "buyer.showLots": "Show {n} lots",
+    "buyer.forecast": "Tomato prices are forecast to rise about 11% by Dec 10. A 3-day standing order at today's price would save about ৳900 on your usual 200 kg a day.",
+    "buyer.col.available": "Available",
+    "buyer.col.price": "Your price",
+    "buyer.col.order": "Order",
+    "buyer.harvested": "Harvested {when}, photo-graded at the hub",
+    "buyer.from": "from {f} farmers at {h} hubs",
+    "buyer.fromOne": "from {f} farmers at {h} hub",
+    "buyer.below": "{save} below Dhaka wholesale ({ws})",
+    "buyer.qtyErr": "Enter 10 to {max} kg, in steps of 10.",
+    "buyer.demoOnly": "In this mockup only Tomato grade A runs the full order flow.",
+    "buyer.orderBtn": "Order",
+    "buyer.empty": "No lots match these filters today. Try another grade or all produce.",
+    "order.title": "Order {id}",
+    "order.delivered": "Delivered",
+    "order.onTheWay": "On the way",
+    "order.runTitle": "Delivery run {id}",
+    "order.memo": "Delivery memo",
+    "order.delivery": "Delivery, pooled run",
+    "order.total": "Total",
+    "order.farmersReceive": "Farmers receive {x}, {p}% of your bill.",
+    "order.lessThanWholesale": "{x} less than Dhaka wholesale at {w}/kg.",
+    "order.confirm": "Confirm delivery",
+    "order.confirmed": "Delivery confirmed",
+    "order.dialogTitle": "Confirm delivery?",
+    "order.dialogDesc": "This releases {x} by bKash to 4 farmers. It cannot be undone.",
+    "order.release": "Release {x}",
+    "order.releaseNote": "Confirming releases bKash payments to each farmer for their share of the 200 kg.",
+    "order.toast": "Payment released: {x} to 4 farmers",
+    "order.toastDesc": "Sent by bKash for their share of the 200 kg.",
+    "order.deliveredEvent": "Delivered. {x} paid to 4 farmers by bKash",
+    "order.pooled": "Pooled from 4 lots",
+    "order.pooledAside": "2 hubs",
+    "order.col.hub": "Hub",
+    "order.col.kg": "Kg",
+    "order.next": "See the whole network on the admin dashboard",
+    "map.buyer": "Green Bowl, Banani",
+    "map.van": "Van with {kg} kg",
+    "admin.title": "Manikganj pilot, December",
+    "admin.sub": "10 hubs supplying Dhaka buyers.",
+    "admin.chart": "Tomato: what farmers got per kg",
+    "admin.weekly": "weekly average",
+    "admin.paikar": "Local paikar offer",
+    "admin.viaApp": "Paid via ShebaKrishi",
+    "admin.models": "Models",
+    "admin.modelsAside": "targets for the build round",
+    "admin.target": "Target {x}",
+    "admin.measured": "{method}. Measured as {metric}.",
+    "admin.runs": "Today's delivery runs",
+    "admin.col.run": "Run",
+    "admin.col.hubs": "Hubs",
+    "admin.col.drops": "Drops",
+    "admin.col.kg": "Kg",
+    "admin.col.status": "Status",
+    "admin.hubs": "Hubs",
+    "admin.thisWeek": "this week",
+    "admin.col.hub": "Hub",
+    "admin.col.agent": "Agent",
+    "admin.col.farmers": "Farmers",
+    "admin.next": "Back to the overview",
   },
   bn: {
     "mockup": "মকআপ",
@@ -174,7 +259,9 @@ export const dict = {
     "next": "ডেমোর পরের ধাপ",
     "skip": "মূল অংশে যান",
 
-    "home.title": "বগুড়ার হাটে কৃষক বেগুন বেচেন কেজি ৳১২-তে; পরদিন সকালে ঢাকায় সেই বেগুন বিক্রি হয় ৳৬০-এ।",
+    "home.kicker": "বেগুন: বগুড়ার হাটে ৳১২, পরদিন সকালে ঢাকায় ৳৬০",
+    "home.titleA": "তিন মধ্যস্বত্বভোগী বাদ।",
+    "home.titleB": "প্রতি কেজিতে কৃষকের ৳১০ বেশি।",
     "home.lede":
       "সেবাকৃষি কৃষককে দেয় গ্রামের সংগ্রহ হাব, এআই দিয়ে মান যাচাই আর শহরের ক্রেতার সরাসরি অর্ডার। আমাদের নমুনায় এক কেজি টমেটোতে কৃষক পান ৳৪০, ক্রেতা দেন ৳৪৬।",
     "home.source": "সূত্র: প্রথম আলো, ১৪ মার্চ ২০২৬। একজন প্রতিবেদক বগুড়া থেকে ঢাকা পর্যন্ত ট্রাকে চড়ে দেখেছেন।",
@@ -186,7 +273,7 @@ export const dict = {
     "ladder.with": "সেবাকৃষিতে, হাব থেকে সরাসরি ক্রেতা",
     "ladder.farmer": "কৃষক",
     "ladder.faria": "ফড়িয়া",
-    "ladder.bepari": "বেপারী",
+    "ladder.bepari": "ব্যাপারী",
     "ladder.aratdar": "আড়তদার",
     "ladder.hub": "হাব এজেন্ট",
     "ladder.van": "ডেলিভারি",
@@ -263,6 +350,7 @@ export const dict = {
     "hub.weightError": "১ থেকে ২,০০০ কেজির মধ্যে ওজন লিখুন।",
     "hub.photo": "লটের ছবি",
     "hub.yourPhoto": "আপনার ছবি",
+    "hub.photoAdded": "লটে ছবি যোগ হয়েছে",
     "hub.takePhoto": "ছবি তুলুন বা আপলোড করুন",
     "hub.sampleUsed": "নমুনা ছবি",
     "hub.grade": "এই লট গ্রেড করুন",
@@ -271,7 +359,7 @@ export const dict = {
     "grade.title": "মান যাচাই",
     "grade.label": "গ্রেড",
     "grade.premium": "প্রিমিয়াম",
-    "grade.confidence": "মডেলের নিশ্চয়তা",
+    "grade.confidence": "মডেলের আস্থার মাত্রা",
     "grade.checks": "মডেল যা যাচাই করেছে",
     "grade.colour": "পুরো লটে সমান রং",
     "grade.size": "আকার গ্রেড এ সীমার মধ্যে",
@@ -294,7 +382,7 @@ export const dict = {
     "ago.hour": "{n} ঘণ্টা আগে",
     "ago.day": "{n} দিন আগে",
 
-    "order.title": "অর্ডার নিশ্চিত করুন",
+    "order.confirmTitle": "অর্ডার নিশ্চিত করুন",
     "order.intro": "লট দেখুন, পরিমাণ ঠিক করুন, তারপর অর্ডার দিন।",
     "order.summary": "অর্ডারের সারাংশ",
     "order.kgLabel": "পরিমাণ (কেজি)",
@@ -329,10 +417,153 @@ export const dict = {
     "order.hub": "হাব",
     "order.lot": "লট",
     "order.track": "অর্ডার ট্র্যাক করুন",
+    "nav.home": "হোম",
+    "nav.roles": "ভূমিকা",
+    "nav.pages": "পাতা",
+    "cancel": "বাতিল",
+    "lot.alt": "লট",
+    "check.pass": "ঠিক আছে",
+    "check.note": "লক্ষ্য করুন",
+    "crate.alt": "টমেটোর ক্রেট",
+    "grade.aria": "গ্রেড {g}",
+    "qty": "কেজিতে পরিমাণ",
+    "buyer.title": "মানিকগঞ্জের হাব থেকে তাজা পণ্য",
+    "buyer.sub": "গ্রিন বোল রেস্টুরেন্ট, বনানী। সকাল ৮টার মধ্যে অর্ডার দিলে দুপুর ১টার আগে ডেলিভারি।",
+    "buyer.allProduce": "সব পণ্য",
+    "buyer.anyGrade": "যেকোনো গ্রেড",
+    "buyer.gradeA": "গ্রেড এ",
+    "buyer.gradeB": "গ্রেড বি",
+    "buyer.produce": "পণ্য",
+    "buyer.grade": "গ্রেড",
+    "buyer.filters": "ফিল্টার",
+    "buyer.filterLots": "লট ফিল্টার করুন",
+    "buyer.filterDesc": "পণ্য ও গ্রেড বেছে নিন।",
+    "buyer.showLot": "{n}টি লট দেখুন",
+    "buyer.showLots": "{n}টি লট দেখুন",
+    "buyer.forecast": "১০ ডিসেম্বরের মধ্যে টমেটোর দাম প্রায় ১১% বাড়তে পারে। আজকের দামে ৩ দিনের স্থায়ী অর্ডার দিলে আপনার দৈনিক ২০০ কেজির ওপর প্রায় ৳৯০০ বাঁচবে।",
+    "buyer.col.available": "মজুত",
+    "buyer.col.price": "আপনার দাম",
+    "buyer.col.order": "অর্ডার",
+    "buyer.harvested": "{when} তোলা, হাবে ছবি দিয়ে গ্রেড করা",
+    "buyer.from": "{f} জন কৃষক থেকে, {h}টি হাবে",
+    "buyer.fromOne": "{f} জন কৃষক থেকে, {h}টি হাবে",
+    "buyer.below": "ঢাকার পাইকারি দামের চেয়ে {save} কম ({ws})",
+    "buyer.qtyErr": "১০ থেকে {max} কেজির মধ্যে লিখুন, ১০ কেজির ধাপে।",
+    "buyer.demoOnly": "এই মকআপে শুধু টমেটো গ্রেড এ-র পুরো অর্ডার প্রক্রিয়া চলে।",
+    "buyer.orderBtn": "অর্ডার",
+    "buyer.empty": "আজ এই ফিল্টারে কোনো লট নেই। অন্য গ্রেড বা সব পণ্য বেছে দেখুন।",
+    "order.title": "অর্ডার {id}",
+    "order.delivered": "পৌঁছেছে",
+    "order.onTheWay": "পথে আছে",
+    "order.runTitle": "ডেলিভারি রান {id}",
+    "order.memo": "ডেলিভারি মেমো",
+    "order.delivery": "ডেলিভারি, একসাথে পুল করা রান",
+    "order.total": "মোট",
+    "order.farmersReceive": "কৃষকেরা পাচ্ছেন {x}, আপনার বিলের {p}%।",
+    "order.lessThanWholesale": "ঢাকার পাইকারি দাম {w}/কেজির চেয়ে {x} কম।",
+    "order.confirm": "ডেলিভারি নিশ্চিত করুন",
+    "order.confirmed": "ডেলিভারি নিশ্চিত হয়েছে",
+    "order.dialogTitle": "ডেলিভারি নিশ্চিত করবেন?",
+    "order.dialogDesc": "এতে ৪ জন কৃষককে বিকাশে {x} পাঠানো হবে। এটি ফেরানো যাবে না।",
+    "order.release": "{x} পাঠান",
+    "order.releaseNote": "নিশ্চিত করলে ২০০ কেজির নিজ নিজ অংশের জন্য প্রত্যেক কৃষকের বিকাশে টাকা যাবে।",
+    "order.toast": "টাকা পাঠানো হয়েছে: ৪ জন কৃষককে {x}",
+    "order.toastDesc": "২০০ কেজির নিজ নিজ অংশের জন্য বিকাশে পাঠানো হয়েছে।",
+    "order.deliveredEvent": "পৌঁছেছে। ৪ জন কৃষককে বিকাশে {x} দেওয়া হয়েছে",
+    "order.pooled": "৪টি লট থেকে পুল করা",
+    "order.pooledAside": "২টি হাব",
+    "order.col.hub": "হাব",
+    "order.col.kg": "কেজি",
+    "order.next": "অ্যাডমিন ড্যাশবোর্ডে পুরো নেটওয়ার্ক দেখুন",
+    "map.buyer": "গ্রিন বোল, বনানী",
+    "map.van": "{kg} কেজি নিয়ে গাড়ি",
+    "admin.title": "মানিকগঞ্জ পাইলট, ডিসেম্বর",
+    "admin.sub": "ঢাকার ক্রেতাদের জোগান দিচ্ছে ১০টি হাব।",
+    "admin.chart": "টমেটো: কৃষক কেজিতে কত পেয়েছেন",
+    "admin.weekly": "সাপ্তাহিক গড়",
+    "admin.paikar": "স্থানীয় পাইকারের দাম",
+    "admin.viaApp": "সেবাকৃষির মাধ্যমে পাওয়া",
+    "admin.models": "মডেল",
+    "admin.modelsAside": "বিল্ড রাউন্ডের লক্ষ্য",
+    "admin.target": "লক্ষ্য {x}",
+    "admin.measured": "{method}। পরিমাপ: {metric}।",
+    "admin.runs": "আজকের ডেলিভারি রান",
+    "admin.col.run": "রান",
+    "admin.col.hubs": "হাব",
+    "admin.col.drops": "ড্রপ",
+    "admin.col.kg": "কেজি",
+    "admin.col.status": "অবস্থা",
+    "admin.hubs": "হাব",
+    "admin.thisWeek": "এই সপ্তাহে",
+    "admin.col.hub": "হাব",
+    "admin.col.agent": "এজেন্ট",
+    "admin.col.farmers": "কৃষক",
+    "admin.next": "ওভারভিউতে ফিরুন",
   },
 };
 
+// Bangla for the names and phrases that arrive as mock data (and, later, from the API).
+// Unknown strings fall back to the English text, so a new row never renders blank.
+export const bnData = {
+  "Today": "আজ",
+  "Yesterday": "গতকাল",
+  "2 days ago": "২ দিন আগে",
+  "Rahim Uddin": "রহিম উদ্দিন",
+  "Amena Begum": "আমেনা বেগম",
+  "Karim Mia": "করিম মিয়া",
+  "Shefali Khatun": "শেফালী খাতুন",
+  "Green Bowl Restaurant, Banani": "গ্রিন বোল রেস্টুরেন্ট, বনানী",
+  "Saturia Hub": "সাটুরিয়া হাব",
+  "Singair Hub": "সিংগাইর হাব",
+  "Ghior Hub": "ঘিওর হাব",
+  "Shibalaya Hub": "শিবালয় হাব",
+  "Saturia": "সাটুরিয়া",
+  "Singair": "সিংগাইর",
+  "Ghior": "ঘিওর",
+  "Shibalaya": "শিবালয়",
+  "Saturia, Singair": "সাটুরিয়া, সিংগাইর",
+  "Shibalaya, Harirampur": "শিবালয়, হরিরামপুর",
+  "Daulatpur": "দৌলতপুর",
+  "Jamal Hossain": "জামাল হোসেন",
+  "Nasima Akter": "নাসিমা আক্তার",
+  "Sohel Rana": "সোহেল রানা",
+  "Rupa Das": "রূপা দাস",
+  "Order placed": "অর্ডার দেওয়া হয়েছে",
+  "Pooled from 4 lots at 2 hubs": "২টি হাবের ৪টি লট থেকে পুল করা হয়েছে",
+  "Picked up at Saturia Hub (110 kg)": "সাটুরিয়া হাব থেকে তোলা হয়েছে (১১০ কেজি)",
+  "Picked up at Singair Hub (90 kg)": "সিংগাইর হাব থেকে তোলা হয়েছে (৯০ কেজি)",
+  "On the way, near Savar": "পথে আছে, সাভারের কাছে",
+  "Expected delivery in Banani": "বনানীতে পৌঁছানোর সম্ভাব্য সময়",
+  "Now": "এখন",
+  "Order value this month": "এই মাসের অর্ডারের মূল্য",
+  "Active farmers": "সক্রিয় কৃষক",
+  "Farmer price vs paikar": "পাইকারের তুলনায় কৃষকের দাম",
+  "Spoilage per delivery run": "প্রতি ডেলিভারি রানে নষ্ট",
+  "\u09f318.6 lakh": "৳১৮.৬ লাখ",
+  "+14% vs last month": "গত মাসের চেয়ে +১৪%",
+  "across 10 hubs": "১০টি হাব মিলিয়ে",
+  "average uplift per kg": "কেজিতে গড় বাড়তি আয়",
+  "down from 5.4%": "আগে ছিল ৫.৪%",
+  "Price forecast": "দামের পূর্বাভাস",
+  "Photo grading": "ছবি দিয়ে গ্রেডিং",
+  "Pooling and routing": "পুলিং ও রুট",
+  "LightGBM vs seasonal-naive baseline": "LightGBM বনাম মৌসুমি-নাইভ বেসলাইন",
+  "MobileNetV3, transfer learning": "MobileNetV3, ট্রান্সফার লার্নিং",
+  "Assignment heuristic + OR-Tools": "অ্যাসাইনমেন্ট হিউরিস্টিক + OR-Tools",
+  "Error (MAPE)": "ত্রুটি (MAPE)",
+  "Accuracy on held-out photos": "আলাদা রাখা ছবিতে নির্ভুলতা",
+  "Km saved vs separate trips": "আলাদা ট্রিপের তুলনায় কত কিমি সাশ্রয়",
+  "under 10%": "১০%-এর কম",
+  "over 85%": "৮৫%-এর বেশি",
+  "over 30%": "৩০%-এর বেশি",
+  "On the way": "পথে আছে",
+  "Loading": "লোড হচ্ছে",
+  "Delivered": "পৌঁছেছে",
+};
+
+
 const bnDigits = "০১২৩৪৫৬৭৮৯";
+const toBnDigits = (s) => String(s).replace(/[0-9]/g, (c) => bnDigits[c]);
 const bnMonths = {
   Jan: "জানু", Feb: "ফেব্রু", Mar: "মার্চ", Apr: "এপ্রিল", May: "মে", Jun: "জুন",
   Jul: "জুলাই", Aug: "আগস্ট", Sep: "সেপ্টে", Oct: "অক্টো", Nov: "নভে", Dec: "ডিসে",
@@ -353,6 +584,7 @@ export function LangProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = lang === "bn" ? "সেবাকৃষি মকআপ" : "ShebaKrishi mockup";
     try {
       localStorage.setItem("lang", lang);
     } catch {
@@ -367,7 +599,7 @@ export function LangProvider({ children }) {
   // Numbers in the reader's script: 1,250 -> ১,২৫০ in Bangla.
   const num = (n) => {
     const s = typeof n === "number" ? n.toLocaleString("en-IN") : String(n);
-    return lang === "bn" ? s.replace(/[0-9]/g, (d) => bnDigits[d]) : s;
+    return lang === "bn" ? toBnDigits(s) : s;
   };
   const money = (n) => "৳" + num(n);
   // Mock dates are "Dec 3"; Bangla readers get "৩ ডিসে".
@@ -377,7 +609,20 @@ export function LangProvider({ children }) {
     return `${num(d)} ${bnMonths[m] ?? m}`;
   };
 
-  return <LangContext.Provider value={{ lang, setLang, t, num, money, day }}>{children}</LangContext.Provider>;
+  // Names and phrases from data: "Saturia Hub" -> "সাটুরিয়া হাব". Digits follow the reader's script.
+  // Grade letters in the reader's script: A -> এ in Bangla.
+  const grade = (g) => (lang === "bn" ? { A: "এ", B: "বি", C: "সি" }[g] ?? g : g);
+  const d = (s) => (lang === "bn" ? toBnDigits(bnData[s] ?? s) : s);
+  // Mock times are "9:10 AM"; Bangla readers get the part of day first: "সকাল ৯:১০".
+  const time = (s) => {
+    const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(s);
+    if (lang !== "bn" || !m) return d(s);
+    const h = Number(m[1]);
+    const part = m[3] === "AM" ? (h < 5 ? "ভোর" : "সকাল") : h === 12 || h <= 2 ? "দুপুর" : h <= 5 ? "বিকেল" : "সন্ধ্যা";
+    return `${part} ${toBnDigits(`${m[1]}:${m[2]}`)}`;
+  };
+
+  return <LangContext.Provider value={{ lang, setLang, t, num, money, day, d, time, grade }}>{children}</LangContext.Provider>;
 }
 
 export function useLang() {

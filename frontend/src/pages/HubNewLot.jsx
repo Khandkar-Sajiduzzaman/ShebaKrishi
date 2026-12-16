@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, ScanLine } from "lucide-react";
+import { toast } from "../lib/toast";
 import AppShell from "../components/AppShell";
 import { SamplePhoto } from "../components/ProduceArt";
 import { Button, Figure, Section, Segmented } from "../components/ui";
@@ -23,7 +24,10 @@ export default function HubNewLot() {
 
   const onPhoto = (e) => {
     const file = e.target.files?.[0];
-    if (file) setPhoto(URL.createObjectURL(file));
+    if (file) {
+      setPhoto(URL.createObjectURL(file));
+      toast.success(t("hub.photoAdded"));
+    }
   };
 
   const grade = (e) => {
@@ -95,7 +99,7 @@ export default function HubNewLot() {
           <div>
             <span className="text-sm font-medium text-ink-2">{t("hub.photo")}</span>
             <div className="relative mt-1.5 overflow-hidden rounded-[10px] border border-line">
-              {photo ? <img src={photo} alt="Lot" width="448" height="192" decoding="async" className="h-48 w-full object-cover" /> : <SamplePhoto crop={crop} className="h-48 w-full" />}
+              {photo ? <img src={photo} alt={t("lot.alt")} width="448" height="192" decoding="async" className="h-48 w-full object-cover" /> : <SamplePhoto crop={crop} className="h-48 w-full" />}
               <span className="absolute left-2 top-2 rounded-[4px] bg-ink/70 px-1.5 py-0.5 text-xs text-white">
                 {photo ? t("hub.yourPhoto") : t("hub.sampleUsed")}
               </span>

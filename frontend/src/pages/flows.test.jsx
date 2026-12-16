@@ -102,6 +102,19 @@ describe("buyer: catalogue", () => {
     expect(screen.getByText(/No lots match these filters today/)).toBeInTheDocument();
   });
 
+  it("the phone filter sheet changes the same filters and counts the lots", async () => {
+    const { user } = renderAt("/buyer");
+    await h1("Fresh from Manikganj hubs");
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    const sheet = await screen.findByRole("dialog", { name: "Filter lots" });
+    await user.click(within(within(sheet).getByRole("group", { name: "Produce" })).getByRole("button", { name: "Mango" }));
+    await user.click(within(sheet).getByRole("button", { name: "Show 2 lots" }));
+    // jsdom never finishes the sheet's slide-out, so the page behind it stays aria-hidden here; query past that.
+    const hidden = { hidden: true };
+    expect(screen.getAllByRole("button", { name: "Order", ...hidden })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Filters (1)", ...hidden })).toBeInTheDocument();
+  });
+
   it("blocks a quantity that is not 10 kg steps within stock", async () => {
     const { user } = renderAt("/buyer");
     await h1("Fresh from Manikganj hubs");
@@ -149,8 +162,21 @@ describe("buyer: order and payout", () => {
     await h1("Order ORD-2291");
     expect(screen.getByText("Expected delivery in Banani")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Confirm delivery/ }));
-    expect(screen.getByText("Delivered. ৳8,000 paid to 4 farmers by bKash")).toBeInTheDocument();
+    // Releasing money cannot be undone, so a dialog asks first.
+    const dialog = await screen.findByRole("alertdialog", { name: "Confirm delivery?" });
+    await user.click(within(dialog).getByRole("button", { name: "Release ৳8,000" }));
+    expect(await screen.findByText("Delivered. ৳8,000 paid to 4 farmers by bKash")).toBeInTheDocument();
     expect(screen.queryByText("Expected delivery in Banani")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Delivery confirmed/ })).toBeDisabled();
+    expect(await screen.findByText("Payment released: ৳8,000 to 4 farmers")).toBeInTheDocument();
+  });
+
+  it("cancelling the dialog pays nobody", async () => {
+    const { user } = renderAt("/buyer/orders/ORD-2291");
+    await h1("Order ORD-2291");
+    await user.click(screen.getByRole("button", { name: /Confirm delivery/ }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Expected delivery in Banani")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Confirm delivery/ })).toBeEnabled();
   });
 });
