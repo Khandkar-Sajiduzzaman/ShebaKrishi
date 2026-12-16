@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app import clock
 from app.deps import get_db, require_role
 from app.errors import ApiError
 from app.models import Crop, Forecast, MarketPrice, User
@@ -15,6 +16,15 @@ from app.models import Crop, Forecast, MarketPrice, User
 from .forecast_job import MAX_STALE_DAYS, compute_advice, forecast_metrics_summary, run_all_forecasts
 
 router = APIRouter(prefix="/api/v1", tags=["market"])
+
+# Same English month names as bnMonths in frontend/src/i18n.jsx. strftime("%b") would follow the PC's language.
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+CHART_HISTORY_DAYS = 7
+
+
+def chart_day(d: date) -> str:
+    """"Dec 3": the day label ForecastChart and frontend/src/mock/crops.json use."""
+    return f"{MONTHS[d.month - 1]} {d.day}"
 
 
 class RunForecastsIn(BaseModel):
@@ -58,7 +68,13 @@ def get_forecasts(
         .order_by(MarketPrice.date.desc())
     )
     today_poisha = latest_price.wholesale_poisha if latest_price else 0
-    stale_days = (date.today() - latest_price.date).days if latest_price else None
+    stale_days = (clock.today() - latest_price.date).days if latest_price else None
+    past = db.scalars(
+        select(MarketPrice)
+        .where(MarketPrice.market_id == market_id, MarketPrice.crop_id == crop_id, MarketPrice.source == "dam")
+        .order_by(MarketPrice.date.desc())
+        .limit(CHART_HISTORY_DAYS)
+    ).all()[::-1]  # newest 7, shown oldest first
     advice = compute_advice(today_poisha, rows, crop.freshness_hours) if rows and today_poisha else None
 
     return {
@@ -69,6 +85,13 @@ def get_forecasts(
         "stale": stale_days is None or stale_days > MAX_STALE_DAYS,
         "todayWholesalePoisha": today_poisha or None,
         "advice": advice,
+        # Chart shape (taka, as in frontend/src/mock/crops.json): ForecastChart reads these two keys directly.
+        "history": [{"day": chart_day(r.date), "actual": r.wholesale_poisha / 100} for r in past],
+        "forecast": [
+            {"day": chart_day(r.target_date), "forecast": r.price_poisha / 100,
+             "low": r.low_poisha / 100, "high": r.high_poisha / 100}
+            for r in rows
+        ],
         "forecasts": [
             {
                 "horizon": r.horizon,
