@@ -6,7 +6,7 @@ Colab run; that is part of the task. Run it on Google Colab (free GPU), not on a
 Colab:  !pip -q install onnx onnxruntime scikit-learn
         !python -m ml.grading.train --splits splits.csv --images data/raw --out out/
 Input:  splits.csv from make_splits (file,lot_id,crop,grade,split); images under --images.
-Output: out/grader.onnx, out/meta.json (temperature, class names), printed macro-F1 and confusion matrix.
+Output: out/grader.onnx, out/grader.pt (weights), out/meta.json (temperature, class names), printed macro-F1 and confusion matrix.
 """
 import argparse
 import json
@@ -122,6 +122,7 @@ def main(splits, images, out, epochs=8):
     wrapper, dummy = Export(model, temp).eval(), torch.randn(1, 3, 224, 224)
     torch.onnx.export(wrapper, dummy, out / "grader.onnx", input_names=["image"],
                       output_names=["grade_probs", "crop_probs"], opset_version=17)
+    torch.save(model.state_dict(), out / "grader.pt")  # lets ml.grading.export_onnx re-export without training again
     (out / "meta.json").write_text(json.dumps({"temperature": temp, "grades": GRADES, "crops": CROPS, "mean": MEAN, "std": STD}))
     # sanity: the ONNX file must give the same answer as torch, or the export is broken
     sess = ort.InferenceSession(str(out / "grader.onnx"))

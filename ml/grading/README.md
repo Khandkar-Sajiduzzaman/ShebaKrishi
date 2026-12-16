@@ -44,3 +44,27 @@ When two people disagree on a photo, write it down and ask the trader. Do not gu
 3. `python -m ml.grading.scripts.build_labels ml/grading/data/raw labels.csv`
 4. `python -m ml.grading.scripts.make_splits labels.csv splits.csv`
 5. Train on Colab with `ml/grading/train.py` (see PACK.md part 2B).
+6. Put the model into the app (below).
+
+## Using the trained model in the app
+
+The model file is never committed (`*.onnx`, `*.onnx.data` and `*.pt` are in `.gitignore`). To use it:
+
+1. Train on Colab. `train.py` writes `grader.onnx`, `grader.pt` and `meta.json` into `out/`. Download them.
+   To re-export later without training again (`grader.pt` and `meta.json` in the same folder):
+   `python -m ml.grading.export_onnx --weights out/grader.pt --out out/grader.onnx`. It needs torch, torchvision,
+   onnx, onnxruntime and, with new torch versions, `onnxscript`. It prints `onnx matches torch: True` when the file is sound.
+2. Put `grader.onnx` somewhere on the machine that runs the backend, for example `backend/models/grader.onnx`
+   (a folder you create yourself). If a `grader.onnx.data` file was written next to it, copy that too.
+3. Set `GRADER_MODEL_PATH` in `backend/.env` (or as an environment variable), then restart the server:
+   `GRADER_MODEL_PATH=models/grader.onnx`
+4. Check the server log at start-up of the first grading: `loaded grading model onnx-1a2b3c4d from ...`.
+   A line `cannot use the model` or `GRADER_MODEL_PATH is not set` means the app grades with the colour rules
+   (`heuristic-1`) instead. Each lot stores the model version that graded it.
+
+Preprocessing is done by the backend (`backend/app/lots/onnx_model.py`), not inside the file: resize to 224x224
+(bilinear), scale to 0-1, subtract the ImageNet mean, divide by the ImageNet standard deviation. It must match
+`Photos` in `train.py`. The model must output probabilities (softmax inside the file, as `train.Export` does), not raw scores:
+the backend refuses a file that does not.
+The Docker image copies only `backend/`, so a deployed server needs the model file mounted or copied in, and onnxruntime
+(`backend/requirements.txt` has it).

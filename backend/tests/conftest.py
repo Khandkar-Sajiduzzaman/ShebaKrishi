@@ -33,6 +33,17 @@ def stub_grader(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_model(monkeypatch):
+    """A GRADER_MODEL_PATH on your own machine must not change test results. Tests that want a model set their own."""
+    from app.config import settings
+    from app.lots import onnx_model
+    monkeypatch.setattr(settings, "grader_model_path", "")
+    onnx_model.load.cache_clear()
+    yield
+    onnx_model.load.cache_clear()
+
+
+@pytest.fixture(autouse=True)
 def database():
     """Fresh in-memory schema per test, rebinding the app's engine so one connection is shared."""
     from sqlalchemy import create_engine
