@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = "GET", body, token } = {}) {
+export async function api(path, { method = "GET", body, token, headers } = {}) {
   let res;
   try {
     res = await fetch(`${BASE()}/api/v1${path}`, {
@@ -21,6 +21,7 @@ export async function api(path, { method = "GET", body, token } = {}) {
       headers: {
         ...(body ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...headers, // extra headers, e.g. Idempotency-Key on POST /orders
       },
       body: body ? JSON.stringify(body) : undefined,
     });

@@ -15,8 +15,8 @@ function Row({ title, total, children, labels }) {
           {t("ladder.buyerPays")} <Money value={total} className="text-xl text-ink" />
         </span>
       </div>
-      <div className="bar-grow flex h-14 gap-0.5 overflow-hidden rounded-xl">{children}</div>
-      {labels && <div className="mt-1.5 flex gap-px text-xs leading-tight text-ink-3">{labels}</div>}
+      <div className="flex h-12 gap-px overflow-hidden rounded-md">{children}</div>
+      {labels && <div className="fade-in mt-1.5 flex gap-px text-xs leading-tight text-ink-3" style={{ "--i": 2 }}>{labels}</div>}
     </div>
   );
 }
@@ -38,12 +38,12 @@ export default function PriceLadder() {
             </>
           }
         >
-          <span className="flex items-center bg-field px-3 text-sm font-medium text-white" style={{ width: pct(30) }}>
+          <span className="grow-x flex items-center bg-field px-3 text-sm font-medium text-white" style={{ width: pct(30), "--i": 0 }}>
             {t("ladder.farmer")}&nbsp;<Money value={30} className="text-lg" />
           </span>
-          <span className="bg-khata/55" style={{ width: pct(5) }} />
-          <span className="bg-khata/75" style={{ width: pct(8) }} />
-          <span className="bg-khata" style={{ width: pct(9) }} />
+          <span className="grow-x bg-khata/55" style={{ width: pct(5), "--i": 1 }} />
+          <span className="grow-x bg-khata/75" style={{ width: pct(8), "--i": 2 }} />
+          <span className="grow-x bg-khata" style={{ width: pct(9), "--i": 3 }} />
         </Row>
 
         <Row
@@ -55,27 +55,27 @@ export default function PriceLadder() {
             </span>
           }
         >
-          <span className="flex items-center bg-field px-3 text-sm font-medium text-white" style={{ width: pct(30) }}>
+          <span className="grow-x flex items-center bg-field px-3 text-sm font-medium text-white" style={{ width: pct(30), "--i": 5 }}>
             {t("ladder.farmer")}&nbsp;<Money value={40} className="text-lg" />
           </span>
-          <span className="flex items-center justify-center bg-mustard text-sm font-semibold text-ink" style={{ width: pct(10) }}>
+          <span className="grow-x flex items-center justify-center bg-mustard text-sm font-semibold text-ink" style={{ width: pct(10), "--i": 6 }}>
             +{money(10)}
           </span>
-          <span className="bg-ink-3/50" style={{ width: pct(1) }} />
-          <span className="bg-ink-3/70" style={{ width: pct(2) }} />
-          <span className="bg-ink-2" style={{ width: pct(3) }} />
+          <span className="grow-x bg-ink-3/50" style={{ width: pct(1), "--i": 7 }} />
+          <span className="grow-x bg-ink-3/70" style={{ width: pct(2), "--i": 7 }} />
+          <span className="grow-x bg-ink-2" style={{ width: pct(3), "--i": 7 }} />
           <span
-            className="flex items-center justify-center rounded-r-xl border border-dashed border-river/50 text-xs font-medium text-river"
-            style={{ width: pct(6) }}
+            className="grow-x flex items-center justify-center rounded-r-md border border-dashed border-river/50 text-xs text-river"
+            style={{ width: pct(6), "--i": 8 }}
           >
             −{money(6)}
           </span>
         </Row>
       </div>
 
-      <figcaption className="mt-6 rounded-2xl bg-mustard-tint/70 p-4">
-        <p className="text-[15px] font-semibold text-ink">
-          <span className="mr-2 inline-block h-3 w-3 translate-y-0.5 rounded-md bg-mustard" aria-hidden="true" />
+      <figcaption className="fade-in mt-6 border-t border-line pt-3" style={{ "--i": 8 }}>
+        <p className="text-[15px] font-medium text-ink">
+          <span className="mr-2 inline-block h-3 w-3 translate-y-0.5 rounded-[3px] bg-mustard" aria-hidden="true" />
           {t("ladder.gain", { x: money(10), y: money(6) })}
         </p>
         <p className="mt-1 text-xs text-mustard-ink/80">{t("ladder.note")}</p>

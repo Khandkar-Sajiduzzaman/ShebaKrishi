@@ -1,0 +1,2 @@
+# P2 route-planner dependency (install alongside backend/requirements.txt):
+ortools>=9.11

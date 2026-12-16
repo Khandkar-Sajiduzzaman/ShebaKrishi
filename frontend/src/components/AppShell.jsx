@@ -3,6 +3,7 @@ import { ArrowRight, LayoutDashboard, Languages, Sprout, Store, Warehouse } from
 import { useLang } from "../i18n";
 import { APP_NAME, APP_NAME_BN } from "../config";
 import { cn } from "../lib/utils";
+import { intent } from "../routes";
 
 export const roles = [
   { key: "farmer", home: "/farmer", icon: Sprout },
@@ -63,9 +64,10 @@ export default function AppShell({ role, narrow = false, next, children }) {
                 key={r.key}
                 to={r.home}
                 aria-current={role === r.key ? "page" : undefined}
+                {...intent(r.home)}
                 className={cn(
-                  "inline-flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-2 text-xs font-medium transition-colors sm:min-h-9 sm:flex-none sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm",
-                  role === r.key ? "bg-field text-white shadow-sm" : "text-ink-2 hover:bg-leaf/70"
+                  "whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150",
+                  role === r.key ? "bg-ink text-white" : "text-ink-2 hover:bg-paper-2"
                 )}
               >
                 <r.icon size={16} aria-hidden="true" />
@@ -91,9 +93,10 @@ export default function AppShell({ role, narrow = false, next, children }) {
                   key={l.to}
                   to={l.to}
                   end
+                  {...intent(l.to)}
                   className={({ isActive }) =>
                     cn(
-                      "-mb-px border-b-2 py-2.5 text-sm",
+                      "-mb-px border-b-2 py-2 text-sm transition-colors duration-150",
                       isActive ? "border-field font-medium text-field" : "border-transparent text-ink-3 hover:text-ink"
                     )
                   }
@@ -106,12 +109,13 @@ export default function AppShell({ role, narrow = false, next, children }) {
         )}
       </header>
 
-      <main id="main" tabIndex={-1} className={cn("mx-auto w-full flex-1 px-4 pb-10 pt-6", narrow ? "max-w-md" : "max-w-6xl")}>
+      <main id="main" tabIndex={-1} className={cn("page-in mx-auto w-full flex-1 px-4 pb-10 pt-6", narrow ? "max-w-md" : "max-w-6xl")}>
         {children}
         {next && (
           <Link
             to={next.to}
-            className="mt-10 flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-white px-5 py-4 text-[15px] text-ink shadow-soft transition-shadow hover:text-field hover:shadow-lift"
+            {...intent(next.to)}
+            className="mt-10 flex items-center justify-between gap-3 border-y border-line py-3 text-[15px] text-ink hover:text-field"
           >
             <span>
               <span className="text-ink-3">{t("next")}: </span>

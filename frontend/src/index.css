@@ -65,85 +65,120 @@ h2 {
   animation: scan 1.1s ease-in-out infinite alternate;
 }
 
-/* Page change: a short fade and rise. Replayed by re-keying the page wrapper in App.jsx. */
+/*
+  Motion is kept to a few moments that explain something:
+  a short fade when a page opens, the price-ladder bars growing from the farmer's side,
+  offer rows settling in, and a pulse on the live delivery step.
+  Opacity and transform only, so nothing here triggers layout.
+*/
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 @keyframes page-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-.page-enter {
-  animation: page-in 260ms ease-out both;
+.page-in {
+  animation: page-in 0.32s var(--ease-out) both;
 }
 
-/* Staggered reveal for list items: set --i inline (0, 1, 2...) to delay each one. */
-@keyframes reveal-up {
+/* Bars are revealed from their left edge. A wipe, not a scale, so the text inside is never squashed. --i staggers them. */
+@keyframes grow-x {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.grow-x {
+  animation: grow-x 0.8s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 200ms);
+}
+
+/* Fade-in for the bar labels once the bars have landed. */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in {
+  animation: fade-in 0.5s ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 700ms);
+}
+
+/* List rows: the first few settle in one after another, later ones just appear. */
+@keyframes row-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
-.reveal {
-  animation: reveal-up 380ms ease-out both;
-  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+.row-in {
+  animation: row-in 0.4s var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 6) * 55ms);
 }
 
-/* Price ladder: each segment grows from the left, one after another. */
-@keyframes grow-x {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+/* The current step of a delivery: a ring that spreads and fades. */
+@keyframes ring-out {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.6); }
 }
-.bar-grow > * {
-  transform-origin: left center;
-  animation: grow-x 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.bar-grow > :nth-child(2) { animation-delay: 60ms; }
-.bar-grow > :nth-child(3) { animation-delay: 120ms; }
-.bar-grow > :nth-child(4) { animation-delay: 180ms; }
-.bar-grow > :nth-child(5) { animation-delay: 240ms; }
-.bar-grow > :nth-child(6) { animation-delay: 300ms; }
-
-/* Headline highlight: a mustard marker that sweeps under the key figure. */
-@keyframes marker-in {
-  from { background-size: 0% 38%; }
-  to { background-size: 100% 38%; }
-}
-.hl {
-  background: linear-gradient(var(--color-mustard), var(--color-mustard)) no-repeat 0 88% / 100% 38%;
-  padding: 0 0.08em;
-  animation: marker-in 700ms 600ms ease-out both;
+.pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  background: var(--color-river);
+  animation: ring-out 1.8s ease-out infinite;
+  pointer-events: none;
 }
 
-/* Loading placeholder with a slow shimmer. */
+/* Placeholder shown while a heavy part (map, chart) is still loading. */
 @keyframes shimmer {
-  from { background-position: 120% 0; }
-  to { background-position: -20% 0; }
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--color-paper-2) 25%, #f7f9f4 50%, var(--color-paper-2) 75%);
+  background: linear-gradient(90deg, var(--color-paper-2) 25%, #f3f5ef 50%, var(--color-paper-2) 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
+  animation: shimmer 1.6s linear infinite;
 }
 
-/* Cheap or constrained devices (few cores, little memory, Data Saver): no animation, shadows or
-   gradient wash. Set on <html> by main.jsx. Layout and colour are unchanged. */
-[data-lite] body { background-image: none; }
-[data-lite] *,
-[data-lite] *::before,
-[data-lite] *::after {
-  animation: none !important;
-  transition: none !important;
-  box-shadow: none !important;
+/* Thin bar across the top while a page chunk loads. It waits 150 ms so fast loads show nothing. */
+@keyframes route-load {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes show-late {
+  to { opacity: 1; }
+}
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1002;
+  height: 3px;
+  overflow: hidden;
+  opacity: 0;
+  animation: show-late 0s linear 0.15s forwards;
+}
+.route-progress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 45%;
+  background: var(--color-field);
+  animation: route-load 1s ease-in-out infinite;
 }
 
-/* Sections below the fold are laid out and painted only when scrolled near. */
-.cv {
+/* Chunks that are off screen are skipped by the browser until needed. */
+.defer-paint {
   content-visibility: auto;
   contain-intrinsic-size: auto 360px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scan-line,
-  .page-enter,
-  .reveal,
-  .bar-grow > *,
-  .hl,
+  .page-in,
+  .grow-x,
+  .fade-in,
+  .row-in,
+  .pulse-ring::after,
   .skeleton { animation: none; }
+  .route-progress::before { animation: none; width: 100%; opacity: 0.5; }
   * { scroll-behavior: auto !important; }
 }

@@ -9,7 +9,7 @@ from ..models import Lot, User
 ALLOWED = {
     "recorded": {"graded", "needs_review", "withdrawn"},
     "needs_review": {"graded", "withdrawn"},
-    "graded": {"listed", "withdrawn"},
+    "graded": {"listed", "recorded", "withdrawn"},  # recorded: the agent retook the photo
     "listed": {"allocated", "withdrawn"},
     "allocated": {"picked", "listed"},  # listed again if the order is cancelled
     "picked": {"delivered"},

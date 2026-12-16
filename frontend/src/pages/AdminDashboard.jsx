@@ -1,8 +1,10 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { lazy, Suspense } from "react";
 import AppShell from "../components/AppShell";
 import { Figure, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
 import admin from "../mock/admin.json";
+
+const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
 
 const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field" };
 
@@ -22,16 +24,9 @@ export default function AdminDashboard() {
       <div className="grid gap-x-10 lg:grid-cols-[1.3fr_1fr]">
         <Section title={t("admin.chart")} aside={t("admin.weekly")}>
           <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={admin.weekly} margin={{ top: 4, right: 0, left: -14, bottom: 0 }} barGap={2}>
-                <CartesianGrid stroke="#dad7c7" vertical={false} />
-                <XAxis dataKey="week" tickFormatter={day} tick={{ fontSize: 11, fill: "#5b695f" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#5b695f" }} tickLine={false} axisLine={false} tickFormatter={(v) => money(v)} width={48} />
-                <Tooltip formatter={(v, n) => [money(v), n]} labelFormatter={day} contentStyle={{ borderRadius: 12, borderColor: "#dad7c7", fontSize: 12 }} />
-                <Bar dataKey="paikar" name={t("admin.paikar")} fill="#b3322a" fillOpacity={0.55} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="farmer" name={t("admin.viaApp")} fill="#136a3a" radius={[2, 2, 0, 0]} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
+            <Suspense fallback={<div className="skeleton h-full w-full rounded-md" role="img" aria-label="Loading chart" />}>
+              <WeeklyBars data={admin.weekly} />
+            </Suspense>
           </div>
           <div className="mt-2 flex gap-4 text-xs text-ink-3">
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-field" />{t("admin.viaApp")}</span>
@@ -56,8 +51,8 @@ export default function AdminDashboard() {
         </Section>
       </div>
 
-      <div className="grid gap-x-10 lg:grid-cols-2">
-        <Section title={t("admin.runs")}>
+      <div className="defer-paint grid gap-x-10 lg:grid-cols-2">
+        <Section title="Today's delivery runs">
           <table className="w-full text-[15px]">
             <thead>
               <tr className="text-left text-[13px] text-ink-3">

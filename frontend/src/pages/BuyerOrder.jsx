@@ -1,18 +1,22 @@
 import { lazy, Suspense, useState } from "react";
+import { useParams } from "react-router-dom";
 import { CircleCheck } from "lucide-react";
 import { toast } from "../lib/toast";
 import AppShell from "../components/AppShell";
-import ConfirmDialog from "../components/ConfirmDialog";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
 import market from "../mock/market.json";
 import crops from "../mock/crops.json";
 
-// Leaflet is most of this page's weight: the bill and timeline paint first, the map follows.
+// The map brings Leaflet and its CSS (the heaviest part of this page), and the order form is a
+// different screen, so neither is downloaded until it is shown.
 const RouteMap = lazy(() => import("../components/RouteMap"));
+const PlaceOrder = lazy(() => import("./PlaceOrder"));
 
-export default function BuyerOrder() {
-  const { t, lang, num, money, day, d, time } = useLang();
+// Same box as the map, so the page does not jump when the map arrives.
+const MapPlaceholder = () => <div className="skeleton h-80 w-full rounded-[10px] border border-line" role="img" aria-label="Loading map" />;
+
+function OrderTracking() {
   const o = market.order;
   const [delivered, setDelivered] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -45,16 +49,16 @@ export default function BuyerOrder() {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.45fr_1fr]">
         <div>
-          <Suspense fallback={<div className="skeleton h-80 w-full rounded-2xl" aria-hidden="true" />}>
+          <Suspense fallback={<MapPlaceholder />}>
             <RouteMap route={market.route} />
           </Suspense>
-          <Section title={t("order.runTitle", { id: "RUN-118" })} className="mt-6">
+          <Section title="Delivery run RUN-118" className="mt-6">
             <ol className="relative ml-2 border-l-2 border-line">
               {timeline.map((s) => (
                 <li key={s.label} className="reveal relative pb-4 pl-5 last:pb-0" style={{ "--i": 0 }}>
                   <span
                     className={`absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 ${
-                      s.current ? "border-river bg-river ring-4 ring-river-tint" : s.done ? "border-field bg-field" : "border-line bg-paper"
+                      s.current ? "pulse-ring border-river bg-river ring-4 ring-river-tint" : s.done ? "border-field bg-field" : "border-line bg-paper"
                     }`}
                     aria-hidden="true"
                   />
@@ -144,4 +148,9 @@ export default function BuyerOrder() {
       </div>
     </AppShell>
   );
+}
+
+// /buyer/orders/new places an order; any other id shows that order's delivery.
+export default function BuyerOrder() {
+  return useParams().orderId === "new" ? <PlaceOrder /> : <OrderTracking />;
 }
