@@ -3,11 +3,12 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.deps import get_db, require_role
 from app.errors import ApiError
-from app.models import User
+from app.models import DeliveryRun, Hub, Order, Stop, User
 
 from .routing import DEFAULT_VAN_CAPACITY_G, plan_delivery_runs, routing_metrics_summary
 
@@ -41,6 +42,40 @@ def plan_runs_endpoint(
     except ValueError as exc:
         raise ApiError(400, "route_plan_invalid", str(exc))
     return {"runs": runs, "count": len(runs)}
+
+
+# The words AdminDashboard.jsx shows. It colours only the last three; "Planned" gets the plain badge.
+RUN_STATUS = {"planned": "Planned", "loading": "Loading", "on_the_way": "On the way", "delivered": "Delivered"}
+
+
+def _run_number(run_id: str) -> int:
+    return int(run_id[4:]) if run_id[4:].isdigit() else 0  # "RUN-99" must sort below "RUN-100"; strings would not
+
+
+@router.get("/runs")
+def list_runs(
+    _: User = Depends(require_role("admin")),
+    db: Session = Depends(get_db),
+):
+    """Read-only. Same keys as the runs in frontend/src/mock/admin.json: id, hubs, drops, kg, status. Newest first."""
+    hub_names = {h.id: h.name.removesuffix(" Hub") for h in db.scalars(select(Hub))}
+    weights = {o.id: o.weight_g for o in db.scalars(select(Order))}
+    stops: dict[str, list[Stop]] = {}
+    for st in db.scalars(select(Stop).order_by(Stop.run_id, Stop.seq)):
+        stops.setdefault(st.run_id, []).append(st)
+    runs = sorted(db.scalars(select(DeliveryRun)), key=lambda r: _run_number(r.id), reverse=True)
+    out = []
+    for r in runs:
+        mine = stops.get(r.id, [])
+        drops = [s for s in mine if s.kind == "drop"]
+        out.append({
+            "id": r.id,
+            "hubs": ", ".join(hub_names[s.hub_id] for s in mine if s.kind == "pickup" and s.hub_id in hub_names),
+            "drops": len(drops),
+            "kg": sum(weights.get(s.order_id, 0) for s in drops) / 1000,
+            "status": RUN_STATUS[r.state],
+        })
+    return {"runs": out, "count": len(out)}
 
 
 @router.get("/models/metrics")
