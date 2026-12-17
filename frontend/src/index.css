@@ -53,6 +53,22 @@ h2 {
   text-wrap: balance;
 }
 
+/* A keyboard focus ring on every link, button and field, in the brand green.
+   scroll-padding keeps a focused or anchored element clear of the sticky header. */
+html {
+  scroll-padding-top: 7rem;
+}
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-field);
+  outline-offset: 2px;
+}
+/* On a green surface the ring would vanish, so it turns gold there. */
+:where(.bg-field, .bg-field-2):focus-visible {
+  outline-color: var(--color-mustard);
+}
+/* No grey flash when tapping on Android and iOS. */
+a, button { -webkit-tap-highlight-color: transparent; }
+
 .leaflet-container {
   font-family: inherit;
 }

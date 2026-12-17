@@ -68,7 +68,7 @@ export default function HubNewLot() {
             <span className="text-sm font-medium text-ink-2">{t("hub.crop")}</span>
             <Segmented
               label={t("hub.crop")}
-              className="mt-1.5 w-full [&>button]:h-10 [&>button]:flex-1"
+              className="mt-1.5 w-full [&>button]:h-10 [&>button]:pointer-coarse:h-11 [&>button]:flex-1"
               value={crop}
               onChange={setCrop}
               options={crops.map((c) => ({ value: c.id, label: lang === "bn" ? c.bn : c.en }))}
