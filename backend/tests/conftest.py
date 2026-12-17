@@ -20,6 +20,19 @@ def fresh_limiter():
 
 
 @pytest.fixture(autouse=True)
+def stub_grader(request, monkeypatch):
+    """Most tests upload a fake JPEG (JPEG in test_lots.py) and only need "a lot got graded B". The real grade() decodes
+    the image, so pin the old fixed answer. Tests of the real grader opt out with @pytest.mark.real_grader."""
+    if request.node.get_closest_marker("real_grader"):
+        return
+    from app.lots import grading
+    monkeypatch.setattr(grading, "grade", lambda photo, crop: {
+        "kind": "graded", "grade": "B", "confidence": 0.75, "probabilities": {"A": 0.15, "B": 0.75, "C": 0.10},
+        "crop_check": {"declared": crop, "predicted": crop, "confidence": 1.0},
+        "photo_quality": {"blur": None, "brightness": None}, "checks": [], "model_version": "stub-0"})
+
+
+@pytest.fixture(autouse=True)
 def database():
     """Fresh in-memory schema per test, rebinding the app's engine so one connection is shared."""
     from sqlalchemy import create_engine
