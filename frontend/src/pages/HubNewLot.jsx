@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, ScanLine } from "lucide-react";
+import { toast } from "../lib/toast";
 import AppShell from "../components/AppShell";
 import { SamplePhoto } from "../components/ProduceArt";
 import { Button, Figure, Section, Segmented } from "../components/ui";
@@ -23,7 +24,10 @@ export default function HubNewLot() {
 
   const onPhoto = (e) => {
     const file = e.target.files?.[0];
-    if (file) setPhoto(URL.createObjectURL(file));
+    if (file) {
+      setPhoto(URL.createObjectURL(file));
+      toast.success(t("hub.photoAdded"));
+    }
   };
 
   const grade = (e) => {

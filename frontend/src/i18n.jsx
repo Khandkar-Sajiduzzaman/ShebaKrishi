@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-// Farmer and hub screens are fully bilingual. Buyer and admin screens are
-// English for now (Dhaka B2B buyers); their navigation is translated.
+// Every screen is bilingual: farmer, hub, buyer, order and admin.
+// UI text lives in `dict`; names and phrases that come from data live in `bnData`.
 export const dict = {
   en: {
     "mockup": "mockup",
@@ -10,7 +10,9 @@ export const dict = {
     "next": "Next in the demo",
     "skip": "Skip to content",
 
-    "home.title": "Brinjal leaves a Bogura haat at ৳12 a kilo and sells in Dhaka next morning for ৳60.",
+    "home.kicker": "Brinjal: ৳12 at a Bogura haat, ৳60 in Dhaka the next morning",
+    "home.titleA": "Skip the three middlemen.",
+    "home.titleB": "Keep ৳10 more on every kilo.",
     "home.lede":
       "ShebaKrishi gives farmers a village collection hub, an AI quality grade and a direct order from a city buyer. In our sample, a kilo of tomatoes pays the farmer ৳40 and costs the buyer ৳46.",
     "home.source": "Source: Prothom Alo, 14 March 2026. A reporter rode the truck from Bogura to Dhaka.",
@@ -100,6 +102,7 @@ export const dict = {
     "hub.weightError": "Enter a weight from 1 to 2,000 kg.",
     "hub.photo": "Lot photo",
     "hub.yourPhoto": "Your photo",
+    "hub.photoAdded": "Photo added to this lot",
     "hub.takePhoto": "Take or upload a photo",
     "hub.sampleUsed": "Sample photo",
     "hub.grade": "Grade this lot",
@@ -174,7 +177,9 @@ export const dict = {
     "next": "ডেমোর পরের ধাপ",
     "skip": "মূল অংশে যান",
 
-    "home.title": "বগুড়ার হাটে কৃষক বেগুন বেচেন কেজি ৳১২-তে; পরদিন সকালে ঢাকায় সেই বেগুন বিক্রি হয় ৳৬০-এ।",
+    "home.kicker": "বেগুন: বগুড়ার হাটে ৳১২, পরদিন সকালে ঢাকায় ৳৬০",
+    "home.titleA": "তিন মধ্যস্বত্বভোগী বাদ।",
+    "home.titleB": "প্রতি কেজিতে কৃষকের ৳১০ বেশি।",
     "home.lede":
       "সেবাকৃষি কৃষককে দেয় গ্রামের সংগ্রহ হাব, এআই দিয়ে মান যাচাই আর শহরের ক্রেতার সরাসরি অর্ডার। আমাদের নমুনায় এক কেজি টমেটোতে কৃষক পান ৳৪০, ক্রেতা দেন ৳৪৬।",
     "home.source": "সূত্র: প্রথম আলো, ১৪ মার্চ ২০২৬। একজন প্রতিবেদক বগুড়া থেকে ঢাকা পর্যন্ত ট্রাকে চড়ে দেখেছেন।",
@@ -186,7 +191,7 @@ export const dict = {
     "ladder.with": "সেবাকৃষিতে, হাব থেকে সরাসরি ক্রেতা",
     "ladder.farmer": "কৃষক",
     "ladder.faria": "ফড়িয়া",
-    "ladder.bepari": "বেপারী",
+    "ladder.bepari": "ব্যাপারী",
     "ladder.aratdar": "আড়তদার",
     "ladder.hub": "হাব এজেন্ট",
     "ladder.van": "ডেলিভারি",
@@ -263,6 +268,7 @@ export const dict = {
     "hub.weightError": "১ থেকে ২,০০০ কেজির মধ্যে ওজন লিখুন।",
     "hub.photo": "লটের ছবি",
     "hub.yourPhoto": "আপনার ছবি",
+    "hub.photoAdded": "লটে ছবি যোগ হয়েছে",
     "hub.takePhoto": "ছবি তুলুন বা আপলোড করুন",
     "hub.sampleUsed": "নমুনা ছবি",
     "hub.grade": "এই লট গ্রেড করুন",
@@ -271,7 +277,7 @@ export const dict = {
     "grade.title": "মান যাচাই",
     "grade.label": "গ্রেড",
     "grade.premium": "প্রিমিয়াম",
-    "grade.confidence": "মডেলের নিশ্চয়তা",
+    "grade.confidence": "মডেলের আস্থার মাত্রা",
     "grade.checks": "মডেল যা যাচাই করেছে",
     "grade.colour": "পুরো লটে সমান রং",
     "grade.size": "আকার গ্রেড এ সীমার মধ্যে",
@@ -332,7 +338,68 @@ export const dict = {
   },
 };
 
+// Bangla for the names and phrases that arrive as mock data (and, later, from the API).
+// Unknown strings fall back to the English text, so a new row never renders blank.
+export const bnData = {
+  "Today": "আজ",
+  "Yesterday": "গতকাল",
+  "2 days ago": "২ দিন আগে",
+  "Rahim Uddin": "রহিম উদ্দিন",
+  "Amena Begum": "আমেনা বেগম",
+  "Karim Mia": "করিম মিয়া",
+  "Shefali Khatun": "শেফালী খাতুন",
+  "Green Bowl Restaurant, Banani": "গ্রিন বোল রেস্টুরেন্ট, বনানী",
+  "Saturia Hub": "সাটুরিয়া হাব",
+  "Singair Hub": "সিংগাইর হাব",
+  "Ghior Hub": "ঘিওর হাব",
+  "Shibalaya Hub": "শিবালয় হাব",
+  "Saturia": "সাটুরিয়া",
+  "Singair": "সিংগাইর",
+  "Ghior": "ঘিওর",
+  "Shibalaya": "শিবালয়",
+  "Saturia, Singair": "সাটুরিয়া, সিংগাইর",
+  "Shibalaya, Harirampur": "শিবালয়, হরিরামপুর",
+  "Daulatpur": "দৌলতপুর",
+  "Jamal Hossain": "জামাল হোসেন",
+  "Nasima Akter": "নাসিমা আক্তার",
+  "Sohel Rana": "সোহেল রানা",
+  "Rupa Das": "রূপা দাস",
+  "Order placed": "অর্ডার দেওয়া হয়েছে",
+  "Pooled from 4 lots at 2 hubs": "২টি হাবের ৪টি লট থেকে পুল করা হয়েছে",
+  "Picked up at Saturia Hub (110 kg)": "সাটুরিয়া হাব থেকে তোলা হয়েছে (১১০ কেজি)",
+  "Picked up at Singair Hub (90 kg)": "সিংগাইর হাব থেকে তোলা হয়েছে (৯০ কেজি)",
+  "On the way, near Savar": "পথে আছে, সাভারের কাছে",
+  "Expected delivery in Banani": "বনানীতে পৌঁছানোর সম্ভাব্য সময়",
+  "Now": "এখন",
+  "Order value this month": "এই মাসের অর্ডারের মূল্য",
+  "Active farmers": "সক্রিয় কৃষক",
+  "Farmer price vs paikar": "পাইকারের তুলনায় কৃষকের দাম",
+  "Spoilage per delivery run": "প্রতি ডেলিভারি রানে নষ্ট",
+  "\u09f318.6 lakh": "৳১৮.৬ লাখ",
+  "+14% vs last month": "গত মাসের চেয়ে +১৪%",
+  "across 10 hubs": "১০টি হাব মিলিয়ে",
+  "average uplift per kg": "কেজিতে গড় বাড়তি আয়",
+  "down from 5.4%": "আগে ছিল ৫.৪%",
+  "Price forecast": "দামের পূর্বাভাস",
+  "Photo grading": "ছবি দিয়ে গ্রেডিং",
+  "Pooling and routing": "পুলিং ও রুট",
+  "LightGBM vs seasonal-naive baseline": "LightGBM বনাম মৌসুমি-নাইভ বেসলাইন",
+  "MobileNetV3, transfer learning": "MobileNetV3, ট্রান্সফার লার্নিং",
+  "Assignment heuristic + OR-Tools": "অ্যাসাইনমেন্ট হিউরিস্টিক + OR-Tools",
+  "Error (MAPE)": "ত্রুটি (MAPE)",
+  "Accuracy on held-out photos": "আলাদা রাখা ছবিতে নির্ভুলতা",
+  "Km saved vs separate trips": "আলাদা ট্রিপের তুলনায় কত কিমি সাশ্রয়",
+  "under 10%": "১০%-এর কম",
+  "over 85%": "৮৫%-এর বেশি",
+  "over 30%": "৩০%-এর বেশি",
+  "On the way": "পথে আছে",
+  "Loading": "লোড হচ্ছে",
+  "Delivered": "পৌঁছেছে",
+};
+
+
 const bnDigits = "০১২৩৪৫৬৭৮৯";
+const toBnDigits = (s) => String(s).replace(/[0-9]/g, (c) => bnDigits[c]);
 const bnMonths = {
   Jan: "জানু", Feb: "ফেব্রু", Mar: "মার্চ", Apr: "এপ্রিল", May: "মে", Jun: "জুন",
   Jul: "জুলাই", Aug: "আগস্ট", Sep: "সেপ্টে", Oct: "অক্টো", Nov: "নভে", Dec: "ডিসে",
@@ -353,6 +420,7 @@ export function LangProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = lang === "bn" ? "সেবাকৃষি মকআপ" : "ShebaKrishi mockup";
     try {
       localStorage.setItem("lang", lang);
     } catch {
@@ -367,7 +435,7 @@ export function LangProvider({ children }) {
   // Numbers in the reader's script: 1,250 -> ১,২৫০ in Bangla.
   const num = (n) => {
     const s = typeof n === "number" ? n.toLocaleString("en-IN") : String(n);
-    return lang === "bn" ? s.replace(/[0-9]/g, (d) => bnDigits[d]) : s;
+    return lang === "bn" ? toBnDigits(s) : s;
   };
   const money = (n) => "৳" + num(n);
   // Mock dates are "Dec 3"; Bangla readers get "৩ ডিসে".
@@ -377,7 +445,20 @@ export function LangProvider({ children }) {
     return `${num(d)} ${bnMonths[m] ?? m}`;
   };
 
-  return <LangContext.Provider value={{ lang, setLang, t, num, money, day }}>{children}</LangContext.Provider>;
+  // Names and phrases from data: "Saturia Hub" -> "সাটুরিয়া হাব". Digits follow the reader's script.
+  // Grade letters in the reader's script: A -> এ in Bangla.
+  const grade = (g) => (lang === "bn" ? { A: "এ", B: "বি", C: "সি" }[g] ?? g : g);
+  const d = (s) => (lang === "bn" ? toBnDigits(bnData[s] ?? s) : s);
+  // Mock times are "9:10 AM"; Bangla readers get the part of day first: "সকাল ৯:১০".
+  const time = (s) => {
+    const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(s);
+    if (lang !== "bn" || !m) return d(s);
+    const h = Number(m[1]);
+    const part = m[3] === "AM" ? (h < 5 ? "ভোর" : "সকাল") : h === 12 || h <= 2 ? "দুপুর" : h <= 5 ? "বিকেল" : "সন্ধ্যা";
+    return `${part} ${toBnDigits(`${m[1]}:${m[2]}`)}`;
+  };
+
+  return <LangContext.Provider value={{ lang, setLang, t, num, money, day, d, time, grade }}>{children}</LangContext.Provider>;
 }
 
 export function useLang() {

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import AppShell from "../components/AppShell";
 import { Figure, Section, Stamp } from "../components/ui";
+import { useLang } from "../i18n";
 import admin from "../mock/admin.json";
 
 const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
@@ -8,40 +9,41 @@ const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
 const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field" };
 
 export default function AdminDashboard() {
+  const { t, lang, num, money, day, d } = useLang();
   return (
-    <AppShell role="admin" next={{ to: "/", label: "Back to the overview" }}>
-      <h1 className="font-display text-3xl font-semibold text-ink">Manikganj pilot, December</h1>
-      <p className="text-[15px] text-ink-2">10 hubs supplying Dhaka buyers.</p>
+    <AppShell role="admin" next={{ to: "/", label: t("admin.next") }}>
+      <h1 className="font-display text-3xl font-semibold text-ink">{t("admin.title")}</h1>
+      <p className="text-[15px] text-ink-2">{t("admin.sub")}</p>
 
       <div className="mt-6 grid grid-cols-2 gap-y-5 border-y border-line py-4 lg:grid-cols-4 lg:divide-x lg:divide-line">
         {admin.kpis.map((k, i) => (
-          <Figure key={k.label} label={k.label} value={k.value} note={k.note} className={i > 0 ? "lg:pl-5" : ""} />
+          <Figure key={k.label} label={d(k.label)} value={d(k.value)} note={d(k.note)} className={i > 0 ? "lg:pl-5" : ""} />
         ))}
       </div>
 
       <div className="grid gap-x-10 lg:grid-cols-[1.3fr_1fr]">
-        <Section title="Tomato: what farmers got per kg" aside="weekly average">
+        <Section title={t("admin.chart")} aside={t("admin.weekly")}>
           <div className="h-64">
             <Suspense fallback={<div className="skeleton h-full w-full rounded-md" role="img" aria-label="Loading chart" />}>
               <WeeklyBars data={admin.weekly} />
             </Suspense>
           </div>
           <div className="mt-2 flex gap-4 text-xs text-ink-3">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-field" />Paid via ShebaKrishi</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-khata/55" />Local paikar offer</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-field" />{t("admin.viaApp")}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-khata/55" />{t("admin.paikar")}</span>
           </div>
         </Section>
 
-        <Section title="Models" aside="targets for the build round">
+        <Section title={t("admin.models")} aside={t("admin.modelsAside")}>
           <ul className="divide-y divide-line">
             {admin.models.map((m) => (
               <li key={m.name} className="py-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-medium text-ink">{m.name}</span>
-                  <Stamp variant="plain">Target {m.target}</Stamp>
+                  <span className="font-medium text-ink">{d(m.name)}</span>
+                  <Stamp variant="plain">{t("admin.target", { x: d(m.target) })}</Stamp>
                 </div>
                 <div className="text-[13px] text-ink-3">
-                  {m.method}. Measured as {m.metric.toLowerCase()}.
+                  {t("admin.measured", { method: d(m.method), metric: lang === "bn" ? d(m.metric) : m.metric.toLowerCase() })}
                 </div>
               </li>
             ))}
@@ -54,22 +56,22 @@ export default function AdminDashboard() {
           <table className="w-full text-[15px]">
             <thead>
               <tr className="text-left text-[13px] text-ink-3">
-                <th className="pb-1 font-normal">Run</th>
-                <th className="pb-1 font-normal">Hubs</th>
-                <th className="pb-1 text-right font-normal">Drops</th>
-                <th className="pb-1 text-right font-normal">Kg</th>
-                <th className="pb-1 text-right font-normal">Status</th>
+                <th className="pb-1 font-normal">{t("admin.col.run")}</th>
+                <th className="pb-1 font-normal">{t("admin.col.hubs")}</th>
+                <th className="pb-1 text-right font-normal">{t("admin.col.drops")}</th>
+                <th className="pb-1 text-right font-normal">{t("admin.col.kg")}</th>
+                <th className="pb-1 text-right font-normal">{t("admin.col.status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {admin.runs.map((r) => (
                 <tr key={r.id}>
                   <td className="py-2 text-ink">{r.id}</td>
-                  <td className="py-2 text-ink-2">{r.hubs}</td>
-                  <td className="py-2 text-right tabular-nums">{r.drops}</td>
-                  <td className="py-2 text-right tabular-nums">{r.kg}</td>
+                  <td className="py-2 text-ink-2">{d(r.hubs)}</td>
+                  <td className="py-2 text-right tabular-nums">{num(r.drops)}</td>
+                  <td className="py-2 text-right tabular-nums">{num(r.kg)}</td>
                   <td className="py-2 text-right">
-                    <Stamp variant={runTone[r.status]}>{r.status}</Stamp>
+                    <Stamp variant={runTone[r.status]}>{d(r.status)}</Stamp>
                   </td>
                 </tr>
               ))}
@@ -77,23 +79,23 @@ export default function AdminDashboard() {
           </table>
         </Section>
 
-        <Section title="Hubs" aside="this week">
+        <Section title={t("admin.hubs")} aside={t("admin.thisWeek")}>
           <table className="w-full text-[15px]">
             <thead>
               <tr className="text-left text-[13px] text-ink-3">
-                <th className="pb-1 font-normal">Hub</th>
-                <th className="pb-1 font-normal">Agent</th>
-                <th className="pb-1 text-right font-normal">Farmers</th>
-                <th className="pb-1 text-right font-normal">Kg</th>
+                <th className="pb-1 font-normal">{t("admin.col.hub")}</th>
+                <th className="pb-1 font-normal">{t("admin.col.agent")}</th>
+                <th className="pb-1 text-right font-normal">{t("admin.col.farmers")}</th>
+                <th className="pb-1 text-right font-normal">{t("admin.col.kg")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {admin.hubs.map((h) => (
                 <tr key={h.name}>
-                  <td className="py-2 text-ink">{h.name.replace(" Hub", "")}</td>
-                  <td className="py-2 text-ink-2">{h.agent}</td>
-                  <td className="py-2 text-right tabular-nums">{h.farmers}</td>
-                  <td className="py-2 text-right tabular-nums">{h.kgWeek.toLocaleString("en-IN")}</td>
+                  <td className="py-2 text-ink">{d(h.name.replace(" Hub", ""))}</td>
+                  <td className="py-2 text-ink-2">{d(h.agent)}</td>
+                  <td className="py-2 text-right tabular-nums">{num(h.farmers)}</td>
+                  <td className="py-2 text-right tabular-nums">{num(h.kgWeek)}</td>
                 </tr>
               ))}
             </tbody>

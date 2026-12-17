@@ -1,12 +1,15 @@
 // Simple drawn produce so the mockup needs no stock photos.
+import { useLang } from "../i18n";
+import crops from "../mock/crops.json";
 
 export function TomatoCrate({ className }) {
+  const { t } = useLang();
   const tomatoes = [
     [70, 92], [112, 88], [154, 92], [196, 90], [238, 94],
     [92, 66], [134, 62], [176, 64], [218, 68],
   ];
   return (
-    <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" className={className} role="img" aria-label="Crate of tomatoes">
+    <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" className={className} role="img" aria-label={t("crate.alt")}>
       <rect width="300" height="170" fill="#e8ece3" />
       {tomatoes.map(([x, y], i) => (
         <g key={i}>
@@ -43,7 +46,7 @@ const cropStyle = {
 export function CropIcon({ crop, size = 56 }) {
   const s = cropStyle[crop] ?? cropStyle.tomato; // leftover ids from an old DB must not crash
   return (
-    <svg viewBox="0 0 56 56" width={size} height={size} role="img" aria-label={crop}>
+    <svg viewBox="0 0 56 56" width={size} height={size} role="img" aria-label={label}>
       <rect width="56" height="56" rx="14" fill={s.bg} />
       {crop === "mango" ? (
         <g>

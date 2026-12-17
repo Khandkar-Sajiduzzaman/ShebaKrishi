@@ -68,3 +68,46 @@ Preprocessing is done by the backend (`backend/app/lots/onnx_model.py`), not ins
 the backend refuses a file that does not.
 The Docker image copies only `backend/`, so a deployed server needs the model file mounted or copied in, and onnxruntime
 (`backend/requirements.txt` has it).
+
+## MobileNetV3-Small — V1 Training Results
+
+### Dataset
+- Total images: 2,224
+- Estimated lots: 314
+- Training: 1,619
+- Validation: 269
+- Testing: 336
+- Lot overlap: None detected
+
+### Training
+- Architecture: MobileNetV3-Small
+- Method: Transfer learning
+- Epochs: 8
+- Best epoch: 7
+- Platform: Google Colab
+
+### Results
+
+| Metric | Validation | Test |
+|---|---:|---:|
+| Crop accuracy | 97.77% | 99.11% |
+| Crop macro-F1 | 97.78% | 99.25% |
+| Grade accuracy | 54.32% | 67.64% |
+| Grade macro-F1 | 58.77% | 69.22% |
+
+### Model Export
+- ONNX export successful.
+- ONNX and PyTorch prediction agreement verified by the training notebook.
+- Temperature calibration completed.
+
+### Limitations
+- Grade B is frequently misclassified as Grade A.
+- Training shows signs of overfitting.
+- Unequal estimated lot sizes limit balanced evaluation.
+- Real-world bazaar photograph evaluation remains pending.
+
+### Future Improvements
+- Gradual backbone unfreezing.
+- Higher image resolution.
+- Class and lot-aware loss weighting.
+- Improved quality grading generalization.

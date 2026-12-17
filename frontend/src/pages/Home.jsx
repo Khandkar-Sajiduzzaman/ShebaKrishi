@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, LayoutDashboard, Sprout, Store, Warehouse } from "lucide-react";
+import { ArrowRight, LayoutDashboard, Sprout, Store, Truck, Warehouse } from "lucide-react";
 import AppShell from "../components/AppShell";
 import PriceLadder from "../components/PriceLadder";
 import { Button, Section } from "../components/ui";
@@ -7,27 +7,38 @@ import { useLang } from "../i18n";
 import { intent } from "../routes";
 
 const roleRows = [
-  { key: "farmer", to: "/farmer", icon: Sprout },
-  { key: "hub", to: "/hub", icon: Warehouse },
-  { key: "buyer", to: "/buyer", icon: Store },
-  { key: "admin", to: "/admin", icon: LayoutDashboard },
+  { key: "farmer", to: "/farmer", icon: Sprout, tile: "bg-leaf text-field" },
+  { key: "hub", to: "/hub", icon: Warehouse, tile: "bg-mustard-tint text-mustard-ink" },
+  { key: "buyer", to: "/buyer", icon: Store, tile: "bg-river-tint text-river" },
+  { key: "admin", to: "/admin", icon: LayoutDashboard, tile: "bg-paper-2 text-ink-2" },
 ];
 
 const steps = [
-  { key: "demo.step1", to: "/farmer" },
-  { key: "demo.step2", to: "/hub" },
-  { key: "demo.step3", to: "/buyer" },
-  { key: "demo.step4", to: "/buyer/orders/ORD-2291" },
+  { key: "demo.step1", to: "/farmer", icon: Sprout },
+  { key: "demo.step2", to: "/hub", icon: Warehouse },
+  { key: "demo.step3", to: "/buyer", icon: Store },
+  { key: "demo.step4", to: "/buyer/orders/ORD-2291", icon: Truck },
 ];
 
 export default function Home() {
-  const { t, num } = useLang();
+  const { t, num, lang } = useLang();
   return (
     <AppShell role={null}>
       <div className="grid items-center gap-10 py-4 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-10">
         <div>
-          <h1 className="max-w-[20ch] font-display text-4xl font-bold leading-[1.05] text-ink sm:text-5xl">
-            {t("home.title")}
+          <p className="reveal mb-5 inline-flex items-center gap-2 rounded-full border border-mustard/60 bg-mustard-tint px-3.5 py-1.5 text-[13px] font-medium text-mustard-ink" style={{ "--i": 0 }}>
+            <span className="h-2 w-2 rounded-full bg-mustard ring-4 ring-mustard/25" aria-hidden="true" />
+            {t("home.kicker")}
+          </p>
+          <h1
+            className={`font-display font-bold text-ink ${
+              lang === "bn" ? "text-4xl leading-[1.15] sm:text-5xl" : "text-4xl leading-[1.02] sm:text-6xl"
+            }`}
+          >
+            <span className="reveal block text-balance" style={{ "--i": 1 }}>{t("home.titleA")}</span>
+            <span className="reveal block text-balance" style={{ "--i": 2 }}>
+              <span className="hl">{t("home.titleB")}</span>
+            </span>
           </h1>
           <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-ink-2">{t("home.lede")}</p>
           <p className="mt-2 text-sm text-ink-3">{t("home.source")}</p>
@@ -51,11 +62,9 @@ export default function Home() {
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-field bg-paper font-display font-bold text-field group-hover:bg-field group-hover:text-white">
                   {num(i + 1)}
                 </span>
-                <span className="text-[15px] leading-snug text-ink group-hover:text-field sm:mt-2 sm:block">{t(s.key)}</span>
+                <span className="sr-only">{num(i + 1)}.</span>
+                <span className="text-[15px] leading-snug text-ink">{t(s.key)}</span>
               </Link>
-              {i < steps.length - 1 && (
-                <span className="absolute left-10 right-2 top-4 hidden h-px bg-line sm:block" aria-hidden="true" />
-              )}
             </li>
           ))}
         </ol>
@@ -69,9 +78,9 @@ export default function Home() {
                 <Icon size={22} className="text-field" aria-hidden="true" />
                 <span>
                   <span className="block font-display text-lg font-semibold text-ink">{t(`role.${key}`)}</span>
-                  <span className="block text-[15px] text-ink-2">{t(`role.${key}.desc`)}</span>
+                  <span className="block text-[15px] leading-snug text-ink-2">{t(`role.${key}.desc`)}</span>
                 </span>
-                <span className="flex items-center gap-1 text-sm text-field">
+                <span className="flex items-center gap-1 text-sm font-medium text-field">
                   <span className="hidden sm:inline">{t("role.open")}</span>
                   <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>

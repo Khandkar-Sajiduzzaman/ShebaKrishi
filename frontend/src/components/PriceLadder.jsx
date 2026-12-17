@@ -24,7 +24,7 @@ function Row({ title, total, children, labels }) {
 export default function PriceLadder() {
   const { t, money } = useLang();
   return (
-    <figure className="rounded-[10px] border border-line bg-white p-5 sm:p-6">
+    <figure className="rounded-3xl border border-line/80 bg-white p-5 shadow-lift sm:p-7">
       <div className="space-y-7">
         <Row
           title={t("ladder.today")}
@@ -78,7 +78,7 @@ export default function PriceLadder() {
           <span className="mr-2 inline-block h-3 w-3 translate-y-0.5 rounded-[3px] bg-mustard" aria-hidden="true" />
           {t("ladder.gain", { x: money(10), y: money(6) })}
         </p>
-        <p className="mt-1 text-xs text-ink-3">{t("ladder.note")}</p>
+        <p className="mt-1 text-xs text-mustard-ink/80">{t("ladder.note")}</p>
       </figcaption>
     </figure>
   );
