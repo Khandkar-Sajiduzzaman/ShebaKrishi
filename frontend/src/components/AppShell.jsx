@@ -78,7 +78,7 @@ export default function AppShell({ role, narrow = false, next, children }) {
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "bn" : "en")}
-            className="ml-auto inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink-2 shadow-sm transition-colors hover:border-field/40 hover:bg-leaf/50"
+            className="ml-auto inline-flex h-10 pointer-coarse:h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink-2 shadow-sm transition-colors hover:border-field/40 hover:bg-leaf/50"
             aria-label={lang === "en" ? "Switch to Bangla" : "Switch to English"}
           >
             <Languages size={15} aria-hidden="true" />

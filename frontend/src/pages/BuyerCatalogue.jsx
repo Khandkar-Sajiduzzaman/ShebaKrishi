@@ -137,7 +137,7 @@ export default function BuyerCatalogue() {
                   onChange={(e) => setQty({ ...qty, [o.id]: e.target.value })}
                   aria-invalid={notice?.id === o.id && notice.error}
                   aria-describedby={`note-${o.id}`}
-                  className="h-10 w-20 rounded-md border border-line bg-white px-2 text-right text-[15px] focus:outline-2 focus:outline-field"
+                  className="h-10 w-20 pointer-coarse:h-11 rounded-xl border border-line bg-white px-2 text-right text-[15px] focus:outline-2 focus:outline-field"
                 />
                 <span className="text-sm text-ink-3">kg</span>
                 <Button onClick={() => order(o)} disabled={o.price == null}>Order</Button>

@@ -7,7 +7,7 @@ const buttonVariants = {
   ghost: "text-ink-2 hover:bg-paper-2",
 };
 const buttonSizes = {
-  sm: "h-9 px-3.5 text-sm",
+  sm: "h-9 px-3.5 text-sm pointer-coarse:h-11",
   md: "h-11 px-5 text-[15px]",
   lg: "h-12 px-6 text-base",
 };
@@ -126,7 +126,7 @@ export function Segmented({ options, value, onChange, label, className }) {
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-8 cursor-pointer rounded-[5px] px-3 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-field",
+            "h-8 pointer-coarse:h-11 cursor-pointer rounded-[5px] px-3 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-field",
             value === o.value ? "bg-field text-white" : "text-ink-2 hover:bg-paper-2"
           )}
         >
