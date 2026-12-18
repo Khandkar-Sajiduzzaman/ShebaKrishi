@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { api, apiEnabled } from "./api";
+import { useDemo } from "./demo";
 import { useBuyerToken } from "./useBuyerToken";
-import market from "../mock/market.json";
+import market from "../demo/market.json";
 
 // GET /offers?crop=&grade= -> [{id, crop, grade, kg, farmers, hubs, price, gradedAt}].
 // price is null when no grade price is set; kg can be fractional. Mock offers also carry `harvested`.
 export function useOffers({ crop, grade } = {}) {
   const token = useBuyerToken();
-  const live = apiEnabled();
+  const live = !useDemo() && apiEnabled();
   const [state, setState] = useState({ status: "loading", offers: [], error: null });
   const [tries, setTries] = useState(0);
 

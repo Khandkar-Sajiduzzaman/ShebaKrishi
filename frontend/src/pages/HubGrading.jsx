@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { useNavigate } from "../lib/nav";
 import { CircleAlert, CircleCheck, RefreshCw, Send } from "lucide-react";
 import AppShell from "../components/AppShell";
 import { SamplePhoto } from "../components/ProduceArt";
 import { Button, GradeMark, Money, Section } from "../components/ui";
 import { useLang } from "../i18n";
-import crops from "../mock/crops.json";
-import market from "../mock/market.json";
+import crops from "../demo/crops.json";
+import market from "../demo/market.json";
 
 const probabilities = [
   { grade: "A", p: 92, bar: "bg-field" },
@@ -37,7 +38,7 @@ export default function HubGrading() {
   }, []);
 
   return (
-    <AppShell role="hub" narrow next={{ to: "/buyer", label: t("demo.step3") }}>
+    <AppShell role="hub" narrow sample next={{ to: "/buyer", label: t("demo.step3") }}>
       <h1 className="font-display text-2xl font-semibold text-ink">{t("grade.title")}</h1>
       <p className="text-sm text-ink-3">
         L-1048, {lang === "bn" ? farmer.bn : farmer.en}, {lang === "bn" ? crop.bn : crop.en}, {num(lot.kg)} {t("kg")}

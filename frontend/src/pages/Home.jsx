@@ -7,17 +7,17 @@ import { useLang } from "../i18n";
 import { intent } from "../routes";
 
 const roleRows = [
-  { key: "farmer", to: "/farmer", icon: Sprout, tile: "bg-leaf text-field" },
-  { key: "hub", to: "/hub", icon: Warehouse, tile: "bg-mustard-tint text-mustard-ink" },
-  { key: "buyer", to: "/buyer", icon: Store, tile: "bg-river-tint text-river" },
-  { key: "admin", to: "/admin", icon: LayoutDashboard, tile: "bg-paper-2 text-ink-2" },
+  { key: "farmer", to: "/demo/farmer", icon: Sprout, tile: "bg-leaf text-field" },
+  { key: "hub", to: "/demo/hub", icon: Warehouse, tile: "bg-mustard-tint text-mustard-ink" },
+  { key: "buyer", to: "/demo/buyer", icon: Store, tile: "bg-river-tint text-river" },
+  { key: "admin", to: "/demo/admin", icon: LayoutDashboard, tile: "bg-paper-2 text-ink-2" },
 ];
 
 const steps = [
-  { key: "demo.step1", to: "/farmer", icon: Sprout },
-  { key: "demo.step2", to: "/hub", icon: Warehouse },
-  { key: "demo.step3", to: "/buyer", icon: Store },
-  { key: "demo.step4", to: "/buyer/orders/ORD-2291", icon: Truck },
+  { key: "demo.step1", to: "/demo/farmer", icon: Sprout },
+  { key: "demo.step2", to: "/demo/hub", icon: Warehouse },
+  { key: "demo.step3", to: "/demo/buyer", icon: Store },
+  { key: "demo.step4", to: "/demo/buyer/orders/ORD-2291", icon: Truck },
 ];
 
 export default function Home() {
@@ -43,10 +43,13 @@ export default function Home() {
           <p className="mt-6 max-w-[58ch] text-lg leading-relaxed text-ink-2">{t("home.lede")}</p>
           <p className="mt-3 text-sm text-ink-3">{t("home.source")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button as={Link} to="/farmer" size="lg" {...intent("/farmer")}>
+            <Button as={Link} to="/login" size="lg">
+              {t("login.title")}
+            </Button>
+            <Button as={Link} to="/demo/farmer" size="lg" variant="secondary" {...intent("/farmer")}>
               {t("home.ctaFarmer")}
             </Button>
-            <Button as={Link} to="/buyer" size="lg" variant="secondary" {...intent("/buyer")}>
+            <Button as={Link} to="/demo/buyer" size="lg" variant="secondary" {...intent("/buyer")}>
               {t("home.ctaBuyer")}
             </Button>
           </div>
@@ -60,7 +63,7 @@ export default function Home() {
             <li key={s.key} className="reveal" style={{ "--i": i }}>
               <Link
                 to={s.to}
-                {...intent(s.to)}
+                {...intent(s.to.replace("/demo", ""))}
                 className="group relative flex h-full flex-col gap-4 overflow-hidden rounded-2xl border border-line/80 bg-white p-5 shadow-soft transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
               >
                 <span className="flex items-center justify-between">
@@ -85,7 +88,7 @@ export default function Home() {
             <li key={key} className="reveal" style={{ "--i": i }}>
               <Link
                 to={to}
-                {...intent(to)}
+                {...intent(to.replace("/demo", ""))}
                 className="group grid h-full grid-cols-[3rem_1fr_auto] items-center gap-4 rounded-2xl border border-line/80 bg-white p-4 shadow-soft transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
               >
                 <span className={`grid h-12 w-12 place-items-center rounded-xl ${tile}`}>

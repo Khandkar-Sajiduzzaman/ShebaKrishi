@@ -2,8 +2,8 @@ import AppShell from "../components/AppShell";
 import { CropIcon } from "../components/ProduceArt";
 import { GradeMark, Money, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
-import crops from "../mock/crops.json";
-import market from "../mock/market.json";
+import crops from "../demo/crops.json";
+import market from "../demo/market.json";
 
 const statusVariant = { paid: "field", inOrder: "river", graded: "mustard", waiting: "plain" };
 
@@ -18,7 +18,7 @@ export default function FarmerLots() {
   };
 
   return (
-    <AppShell role="farmer" narrow next={{ to: "/hub", label: t("demo.step2") }}>
+    <AppShell role="farmer" narrow sample next={{ to: "/hub", label: t("demo.step2") }}>
       <h1 className="font-display text-2xl font-semibold text-ink">{t("lots.title")}</h1>
 
       <div className="mt-5">

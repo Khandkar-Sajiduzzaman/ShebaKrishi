@@ -3,13 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import { renderAt } from "../test/render";
 
 vi.mock("../components/RouteMap", () => ({ default: () => <div data-testid="route-map" /> }));
-vi.mock("../lib/useBuyerToken", () => ({ useBuyerToken: () => null })); // flows run in mock mode: no login needed
 
 const h1 = (name) => screen.findByRole("heading", { level: 1, name });
 
 describe("farmer: prices", () => {
   it("switching crop changes the price, the gain and the advice", async () => {
-    const { user } = renderAt("/farmer");
+    const { user } = renderAt("/demo/farmer");
     await h1("Good morning, Rahim");
     const crop = screen.getByRole("group", { name: "Crop" });
     expect(within(crop).getByRole("button", { name: "Tomato" })).toHaveAttribute("aria-pressed", "true");
@@ -23,7 +22,7 @@ describe("farmer: prices", () => {
   });
 
   it("Directions opens the hub on a map in a new tab", async () => {
-    renderAt("/farmer");
+    renderAt("/demo/farmer");
     const link = await screen.findByRole("link", { name: /Directions/ });
     expect(link.getAttribute("href")).toMatch(/openstreetmap\.org.*23\.937.*90\.035/);
     expect(link).toHaveAttribute("target", "_blank");
@@ -32,7 +31,7 @@ describe("farmer: prices", () => {
 
 describe("farmer: my lots", () => {
   it("adds up 30-day earnings and the gain over paikar", async () => {
-    renderAt("/farmer/lots");
+    renderAt("/demo/farmer/lots");
     await h1("My lots");
     // 85×40 + 220×80 + 90×42 + 60×33
     expect(screen.getByText("26,760")).toBeInTheDocument();
@@ -44,7 +43,7 @@ describe("farmer: my lots", () => {
 
 describe("hub agent: record and grade a lot", () => {
   it("refuses a weight outside 1 to 2,000 kg and says how to fix it", async () => {
-    const { user } = renderAt("/hub");
+    const { user } = renderAt("/demo/hub");
     await h1("Saturia Hub");
     const kg = screen.getByRole("spinbutton", { name: "Weight (kg)" });
     for (const bad of ["0", "2500", ""]) {
@@ -59,7 +58,7 @@ describe("hub agent: record and grade a lot", () => {
   });
 
   it("carries farmer, crop and weight into the grade, then prices it", async () => {
-    const { user } = renderAt("/hub");
+    const { user } = renderAt("/demo/hub");
     await h1("Saturia Hub");
     await user.selectOptions(screen.getByRole("combobox", { name: "Farmer" }), "F-102");
     await user.click(within(screen.getByRole("group", { name: "Crop" })).getByRole("button", { name: "Mango" }));
@@ -80,7 +79,7 @@ describe("hub agent: record and grade a lot", () => {
   });
 
   it("Publish to buyers goes to the catalogue", async () => {
-    const { user } = renderAt("/hub/lots/L-1048");
+    const { user } = renderAt("/demo/hub/lots/L-1048");
     await user.click(await screen.findByRole("button", { name: /Publish to buyers/ }));
     expect(await h1("Fresh from Manikganj hubs")).toBeInTheDocument();
   });
@@ -90,7 +89,7 @@ describe("buyer: catalogue", () => {
   const rows = () => screen.getAllByRole("button", { name: "Order" }).length;
 
   it("filters by produce and grade, and explains an empty result", async () => {
-    const { user } = renderAt("/buyer");
+    const { user } = renderAt("/demo/buyer");
     await h1("Fresh from Manikganj hubs");
     expect(rows()).toBe(5);
     await user.click(within(screen.getByRole("group", { name: "Produce" })).getByRole("button", { name: "Mango" }));
@@ -103,7 +102,7 @@ describe("buyer: catalogue", () => {
   });
 
   it("the phone filter sheet changes the same filters and counts the lots", async () => {
-    const { user } = renderAt("/buyer");
+    const { user } = renderAt("/demo/buyer");
     await h1("Fresh from Manikganj hubs");
     await user.click(screen.getByRole("button", { name: "Filters" }));
     const sheet = await screen.findByRole("dialog", { name: "Filter lots" });
@@ -116,7 +115,7 @@ describe("buyer: catalogue", () => {
   });
 
   it("blocks a quantity that is not 10 kg steps within stock", async () => {
-    const { user } = renderAt("/buyer");
+    const { user } = renderAt("/demo/buyer");
     await h1("Fresh from Manikganj hubs");
     const qty = screen.getAllByRole("spinbutton", { name: "Quantity in kg" })[0];
     await user.clear(qty);
@@ -128,7 +127,7 @@ describe("buyer: catalogue", () => {
   });
 
   it("every lot can be ordered: Order opens the confirm page for that lot", async () => {
-    const { user } = renderAt("/buyer");
+    const { user } = renderAt("/demo/buyer");
     await h1("Fresh from Manikganj hubs");
     await user.click(screen.getAllByRole("button", { name: "Order" })[1]); // tomato B, 50 kg by default
     expect(await h1("Confirm your order")).toBeInTheDocument();
@@ -136,7 +135,7 @@ describe("buyer: catalogue", () => {
   });
 
   it("placing the demo order shows where the money goes, then tracks the delivery", async () => {
-    const { user } = renderAt("/buyer");
+    const { user } = renderAt("/demo/buyer");
     await h1("Fresh from Manikganj hubs");
     await user.click(screen.getAllByRole("button", { name: "Order" })[0]); // tomato A, 200 kg
     await h1("Confirm your order");
@@ -149,7 +148,7 @@ describe("buyer: catalogue", () => {
 
 describe("buyer: order and payout", () => {
   it("shows the bill and the farmers' share", async () => {
-    renderAt("/buyer/orders/ORD-2291");
+    renderAt("/demo/buyer/orders/ORD-2291");
     await h1("Order ORD-2291");
     expect(screen.getByText("৳9,200")).toBeInTheDocument(); // 200 kg × ৳46
     expect(screen.getByText("9,550")).toBeInTheDocument(); // + ৳350 delivery
@@ -158,7 +157,7 @@ describe("buyer: order and payout", () => {
   });
 
   it("confirming delivery completes the timeline and pays the farmers", async () => {
-    const { user } = renderAt("/buyer/orders/ORD-2291");
+    const { user } = renderAt("/demo/buyer/orders/ORD-2291");
     await h1("Order ORD-2291");
     expect(screen.getByText("Expected delivery in Banani")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Confirm delivery/ }));
@@ -172,7 +171,7 @@ describe("buyer: order and payout", () => {
   });
 
   it("cancelling the dialog pays nobody", async () => {
-    const { user } = renderAt("/buyer/orders/ORD-2291");
+    const { user } = renderAt("/demo/buyer/orders/ORD-2291");
     await h1("Order ORD-2291");
     await user.click(screen.getByRole("button", { name: /Confirm delivery/ }));
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
