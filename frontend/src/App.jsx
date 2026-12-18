@@ -1,7 +1,9 @@
-import { Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import { pages, prefetchWhenIdle } from "./routes";
+
+const Toaster = lazy(() => import("./components/Toaster"));
 
 // One chunk per page, so a farmer's phone never downloads the map or admin charts.
 // Home stays in the main bundle because it is the landing page.
@@ -24,8 +26,20 @@ function RouteFallback() {
   );
 }
 
+// Mount the toaster once the page has painted, so it is not part of the first download.
+function useAfterPaint() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 0));
+    const h = idle(() => setReady(true));
+    return () => (window.cancelIdleCallback ?? clearTimeout)(h);
+  }, []);
+  return ready;
+}
+
 export default function App() {
   useEffect(() => prefetchWhenIdle(), []);
+  const toasterReady = useAfterPaint();
   return (
     <>
       <ScrollToTop />

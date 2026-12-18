@@ -40,9 +40,9 @@ export default function Home() {
               <span className="hl">{t("home.titleB")}</span>
             </span>
           </h1>
-          <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-ink-2">{t("home.lede")}</p>
-          <p className="mt-2 text-sm text-ink-3">{t("home.source")}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <p className="mt-6 max-w-[58ch] text-lg leading-relaxed text-ink-2">{t("home.lede")}</p>
+          <p className="mt-3 text-sm text-ink-3">{t("home.source")}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
             <Button as={Link} to="/farmer" size="lg" {...intent("/farmer")}>
               {t("home.ctaFarmer")}
             </Button>
@@ -54,13 +54,22 @@ export default function Home() {
         <PriceLadder />
       </div>
 
-      <Section title={t("home.path")} className="defer-paint mt-12">
-        <ol className="grid gap-4 sm:grid-cols-4">
+      <Section title={t("home.path")} className="cv mt-12">
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
-            <li key={s.key} className="relative">
-              <Link to={s.to} {...intent(s.to)} className="group flex gap-3 sm:block">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-field bg-paper font-display font-bold text-field group-hover:bg-field group-hover:text-white">
-                  {num(i + 1)}
+            <li key={s.key} className="reveal" style={{ "--i": i }}>
+              <Link
+                to={s.to}
+                {...intent(s.to)}
+                className="group relative flex h-full flex-col gap-4 overflow-hidden rounded-2xl border border-line/80 bg-white p-5 shadow-soft transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+              >
+                <span className="flex items-center justify-between">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-leaf text-field transition-colors group-hover:bg-field group-hover:text-white">
+                    <s.icon size={22} aria-hidden="true" />
+                  </span>
+                  <span className="font-display text-4xl font-bold leading-none text-paper-2 transition-colors group-hover:text-mustard/70" aria-hidden="true">
+                    {num(i + 1)}
+                  </span>
                 </span>
                 <span className="sr-only">{num(i + 1)}.</span>
                 <span className="text-[15px] leading-snug text-ink">{t(s.key)}</span>
@@ -70,12 +79,18 @@ export default function Home() {
         </ol>
       </Section>
 
-      <Section title={t("home.try")}>
-        <ul className="divide-y divide-line">
-          {roleRows.map(({ key, to, icon: Icon }) => (
-            <li key={key}>
-              <Link to={to} {...intent(to)} className="group grid grid-cols-[2.25rem_1fr_auto] items-center gap-4 py-3.5">
-                <Icon size={22} className="text-field" aria-hidden="true" />
+      <Section title={t("home.try")} className="cv">
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {roleRows.map(({ key, to, icon: Icon, tile }, i) => (
+            <li key={key} className="reveal" style={{ "--i": i }}>
+              <Link
+                to={to}
+                {...intent(to)}
+                className="group grid h-full grid-cols-[3rem_1fr_auto] items-center gap-4 rounded-2xl border border-line/80 bg-white p-4 shadow-soft transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+              >
+                <span className={`grid h-12 w-12 place-items-center rounded-xl ${tile}`}>
+                  <Icon size={24} aria-hidden="true" />
+                </span>
                 <span>
                   <span className="block font-display text-lg font-semibold text-ink">{t(`role.${key}`)}</span>
                   <span className="block text-[15px] leading-snug text-ink-2">{t(`role.${key}.desc`)}</span>

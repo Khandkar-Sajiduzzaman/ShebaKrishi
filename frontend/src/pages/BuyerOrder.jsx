@@ -3,20 +3,22 @@ import { useParams } from "react-router-dom";
 import { CircleCheck } from "lucide-react";
 import { toast } from "../lib/toast";
 import AppShell from "../components/AppShell";
+import ConfirmDialog from "../components/ConfirmDialog";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
 import market from "../mock/market.json";
 import crops from "../mock/crops.json";
 
 // The map brings Leaflet and its CSS (the heaviest part of this page), and the order form is a
-// different screen, so neither is downloaded until it is shown.
+// different screen, so neither is downloaded until it is shown. The bill and timeline paint first.
 const RouteMap = lazy(() => import("../components/RouteMap"));
 const PlaceOrder = lazy(() => import("./PlaceOrder"));
 
 // Same box as the map, so the page does not jump when the map arrives.
-const MapPlaceholder = () => <div className="skeleton h-80 w-full rounded-[10px] border border-line" role="img" aria-label="Loading map" />;
+const MapPlaceholder = () => <div className="skeleton h-80 w-full rounded-2xl" role="img" aria-label="Loading map" />;
 
 function OrderTracking() {
+  const { t, lang, num, money, day, d, time } = useLang();
   const o = market.order;
   const [delivered, setDelivered] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -52,7 +54,7 @@ function OrderTracking() {
           <Suspense fallback={<MapPlaceholder />}>
             <RouteMap route={market.route} />
           </Suspense>
-          <Section title="Delivery run RUN-118" className="mt-6">
+          <Section title={t("order.runTitle", { id: "RUN-118" })} className="mt-6">
             <ol className="relative ml-2 border-l-2 border-line">
               {timeline.map((s) => (
                 <li key={s.label} className="reveal relative pb-4 pl-5 last:pb-0" style={{ "--i": 0 }}>

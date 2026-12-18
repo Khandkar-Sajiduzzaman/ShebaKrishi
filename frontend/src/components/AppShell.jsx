@@ -66,8 +66,8 @@ export default function AppShell({ role, narrow = false, next, children }) {
                 aria-current={role === r.key ? "page" : undefined}
                 {...intent(r.home)}
                 className={cn(
-                  "whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150",
-                  role === r.key ? "bg-ink text-white" : "text-ink-2 hover:bg-paper-2"
+                  "inline-flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-2 text-xs font-medium transition-colors sm:min-h-9 sm:flex-none sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm",
+                  role === r.key ? "bg-field text-white shadow-sm" : "text-ink-2 hover:bg-leaf/70"
                 )}
               >
                 <r.icon size={16} aria-hidden="true" />
@@ -96,7 +96,7 @@ export default function AppShell({ role, narrow = false, next, children }) {
                   {...intent(l.to)}
                   className={({ isActive }) =>
                     cn(
-                      "-mb-px border-b-2 py-2 text-sm transition-colors duration-150",
+                      "-mb-px border-b-2 py-2.5 text-sm",
                       isActive ? "border-field font-medium text-field" : "border-transparent text-ink-3 hover:text-ink"
                     )
                   }
@@ -115,7 +115,7 @@ export default function AppShell({ role, narrow = false, next, children }) {
           <Link
             to={next.to}
             {...intent(next.to)}
-            className="mt-10 flex items-center justify-between gap-3 border-y border-line py-3 text-[15px] text-ink hover:text-field"
+            className="mt-10 flex items-center justify-between gap-3 rounded-2xl border border-line/80 bg-white px-5 py-4 text-[15px] text-ink shadow-soft transition-shadow hover:text-field hover:shadow-lift"
           >
             <span>
               <span className="text-ink-3">{t("next")}: </span>

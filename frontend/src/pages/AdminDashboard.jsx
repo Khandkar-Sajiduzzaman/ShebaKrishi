@@ -24,7 +24,7 @@ export default function AdminDashboard() {
       <div className="grid gap-x-10 lg:grid-cols-[1.3fr_1fr]">
         <Section title={t("admin.chart")} aside={t("admin.weekly")}>
           <div className="h-64">
-            <Suspense fallback={<div className="skeleton h-full w-full rounded-md" role="img" aria-label="Loading chart" />}>
+            <Suspense fallback={<div className="skeleton h-full w-full rounded-2xl" role="img" aria-label="Loading chart" />}>
               <WeeklyBars data={admin.weekly} />
             </Suspense>
           </div>
@@ -52,7 +52,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="defer-paint grid gap-x-10 lg:grid-cols-2">
-        <Section title="Today's delivery runs">
+        <Section title={t("admin.runs")}>
           <table className="w-full text-[15px]">
             <thead>
               <tr className="text-left text-[13px] text-ink-3">

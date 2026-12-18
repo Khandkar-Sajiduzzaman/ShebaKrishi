@@ -14,12 +14,13 @@ const cropOf = (id) => crops.find((c) => c.id === id);
 const startQty = (o) => (o.demo ? 200 : Math.min(50, Math.floor(o.kg / 10) * 10));
 
 export default function BuyerCatalogue() {
-  const { t, num } = useLang();
+  const { t, lang, num, money, d } = useLang();
   const navigate = useNavigate();
   const [cropFilter, setCropFilter] = useState("all");
   const [gradeFilter, setGradeFilter] = useState("all");
   const [qty, setQty] = useState({}); // what the buyer typed, by offer id; untouched rows use startQty
   const [notice, setNotice] = useState(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const { offers, status, reload } = useOffers({
     crop: cropFilter === "all" ? undefined : cropFilter,
     grade: gradeFilter === "all" ? undefined : gradeFilter,
@@ -27,7 +28,7 @@ export default function BuyerCatalogue() {
   const qtyOf = (o) => qty[o.id] ?? startQty(o);
 
   const order = (o) => {
-    if (!qtyOk(qtyOf(o), o.kg)) setNotice({ id: o.id, text: `Enter 10 to ${o.kg} kg, in steps of 10.`, error: true });
+    if (!qtyOk(qtyOf(o), o.kg)) setNotice({ id: o.id, text: t("buyer.qtyErr", { max: num(o.kg) }), error: true });
     else navigate(`/buyer/orders/new?crop=${o.crop}&grade=${o.grade}&kg=${qtyOf(o)}`);
   };
 
@@ -101,14 +102,14 @@ export default function BuyerCatalogue() {
                 <CropIcon crop={o.crop} size={44} />
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-lg font-semibold text-ink">{c?.en ?? o.crop}</span>
+                    <span className="font-display text-lg font-semibold text-ink">{c ? cropName(c) : o.crop}</span>
                     <GradeMark grade={o.grade} />
                   </div>
-                  <div className="text-[13px] text-ink-3">{freshness(o, t, num)}</div>
+                  <div className="text-[13px] text-ink-3">{freshness(o, t, num, d)}</div>
                 </div>
               </div>
               <div className="text-[15px] text-ink">
-                {num(o.kg)} kg
+                {num(o.kg)} {t("kg")}
                 <div className="text-[13px] text-ink-3">
                   {t(o.hubs > 1 ? "buyer.from" : "buyer.fromOne", { f: num(o.farmers), h: num(o.hubs) })}
                 </div>
@@ -121,7 +122,7 @@ export default function BuyerCatalogue() {
                 )}
                 {save != null && (
                   <div className="text-[13px] text-river">
-                    ৳{save} below Dhaka wholesale (৳{c.dhakaWholesale})
+                    {t("buyer.below", { save: money(save), ws: money(c.dhakaWholesale) })}
                   </div>
                 )}
               </div>
@@ -139,8 +140,8 @@ export default function BuyerCatalogue() {
                   aria-describedby={`note-${o.id}`}
                   className="h-10 w-20 pointer-coarse:h-11 rounded-xl border border-line bg-white px-2 text-right text-[15px] focus:outline-2 focus:outline-field"
                 />
-                <span className="text-sm text-ink-3">kg</span>
-                <Button onClick={() => order(o)} disabled={o.price == null}>Order</Button>
+                <span className="text-sm text-ink-3">{t("kg")}</span>
+                <Button onClick={() => order(o)} disabled={o.price == null}>{t("buyer.orderBtn")}</Button>
               </div>
               <p
                 id={`note-${o.id}`}
@@ -154,7 +155,7 @@ export default function BuyerCatalogue() {
         })}
       </ul>
       {status === "ready" && offers.length === 0 && (
-        <p className="py-8 text-[15px] text-ink-2">No lots match these filters today. Try another grade or all produce.</p>
+        <p className="py-8 text-[15px] text-ink-2">{t("buyer.empty")}</p>
       )}
     </AppShell>
   );
