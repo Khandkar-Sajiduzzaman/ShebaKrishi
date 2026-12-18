@@ -9,7 +9,8 @@ const later = (h) => new Date(Date.now() + h * 3600_000).toISOString();
 // A tiny fake backend: answers POST /auth/otp/request and /auth/otp/verify the way the real one does.
 function fakeServer({ role = "farmer", request, verify } = {}) {
   const f = vi.fn(async (url, init) => {
-    if (!init?.body) return json(200, []); // the farmer page asks for /crops after login
+    // the farmer page asks for /farmers/me and /crops after login
+    if (!init?.body) return json(200, url.endsWith("/farmers/me") ? { id: "F-101", en: "Rahim Uddin", bn: "রহিম", village: "Saturia", hub: { id: "H-1", name: "Saturia Hub", opens: "07:00", closes: "13:00" } } : []);
     const body = JSON.parse(init.body);
     if (url.endsWith("/auth/otp/request")) return request ?? json(200, { sent: true, retryAfterSec: 60, demoCode: "123456" });
     if (body.code !== "123456") return err(400, "invalid_code");
@@ -64,7 +65,7 @@ describe("login page", () => {
     await askCode(user);
     await user.type(await screen.findByLabelText("6-digit code"), "123456");
     await user.click(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Good morning, Rahim" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Good morning, Rahim Uddin" })).toBeInTheDocument();
     expect(sent(f)[1]).toEqual(["/auth/otp/verify", { phone: "+8801711000101", code: "123456" }]);
     expect(localStorage.getItem("sk_token")).toBe("tok-1");
     expect(JSON.parse(localStorage.getItem("sk_user")).user.role).toBe("farmer");

@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderAt } from "../test/render";
 
 const later = (h) => new Date(Date.now() + h * 3600_000).toISOString();
@@ -8,6 +8,14 @@ const loginAs = (role, expiresAt = later(12)) => {
   localStorage.setItem("sk_token", "tok-1");
   localStorage.setItem("sk_user", JSON.stringify({ user: { id: "U-1", role, lang: "en", hubId: null }, expiresAt }));
 };
+const farmerApi = async (url) => ({
+  ok: true,
+  status: 200,
+  json: async () => (String(url).endsWith("/farmers/me") ? { id: "F-101", en: "Rahim Uddin", bn: "রহিম", village: "Saturia", hub: { id: "H-1", name: "Saturia Hub", opens: "07:00", closes: "13:00" } } : []),
+});
+// The farmer page asks the server for /farmers/me and /crops once it opens.
+beforeEach(() => vi.stubGlobal("fetch", farmerApi));
+afterEach(() => vi.unstubAllGlobals());
 const h1 = (name) => screen.findByRole("heading", { level: 1, name });
 
 describe("RequireRole", () => {
@@ -24,13 +32,13 @@ describe("RequireRole", () => {
   it("lets the right role in", async () => {
     loginAs("farmer");
     renderAt("/farmer");
-    expect(await h1("Good morning, Rahim")).toBeInTheDocument();
+    expect(await h1("Good morning, Rahim Uddin")).toBeInTheDocument();
   });
 
   it("sends a farmer who opens /hub back to /farmer", async () => {
     loginAs("farmer");
     renderAt("/hub");
-    expect(await h1("Good morning, Rahim")).toBeInTheDocument();
+    expect(await h1("Good morning, Rahim Uddin")).toBeInTheDocument();
   });
 
   it("sends a logged-in user who opens /login to their own page", async () => {
@@ -48,7 +56,7 @@ describe("RequireRole", () => {
   it("Log out clears the login and returns to /login", async () => {
     loginAs("farmer");
     const { user } = renderAt("/farmer");
-    await h1("Good morning, Rahim");
+    await h1("Good morning, Rahim Uddin");
     await user.click(screen.getByRole("button", { name: "Log out" }));
     expect(await h1("Log in")).toBeInTheDocument();
     expect(localStorage.getItem("sk_token")).toBeNull();

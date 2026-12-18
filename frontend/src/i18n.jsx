@@ -80,6 +80,10 @@ export const dict = {
     "farmer.source": "Forecast from Department of Agricultural Marketing daily prices",
     "farmer.nearestHub": "Nearest collection hub",
     "farmer.hubInfo": "Saturia Hub, 2.1 km away, open until 5 PM",
+    "farmer.helloName": "Good morning, {name}",
+    "farmer.hubLive": "{name}, open {opens} to {closes}",
+    "farmer.noPrice": "The hub has not set a price yet",
+    "farmer.noForecast": "No forecast yet for this crop.",
     "farmer.directions": "Directions",
 
     "lots.title": "My lots",
@@ -89,6 +93,12 @@ export const dict = {
     "lots.status.inOrder": "In an order",
     "lots.status.paid": "Paid by bKash",
     "lots.status.waiting": "Waiting for a buyer",
+    "lots.status.withdrawn": "Withdrawn",
+    "lots.pricePending": "Waiting for the hub's price",
+    "lots.empty": "No lots yet. Bring your harvest to the hub.",
+    "live.loading": "Loading...",
+    "live.error": "Could not reach the server. Check your connection and try again.",
+    "live.retry": "Try again",
 
     "hub.title": "Saturia Hub",
     "hub.agent": "Agent: Jamal Hossain",
@@ -349,6 +359,10 @@ export const dict = {
     "farmer.source": "কৃষি বিপণন অধিদপ্তরের দৈনিক দামের ভিত্তিতে পূর্বাভাস",
     "farmer.nearestHub": "নিকটতম সংগ্রহ হাব",
     "farmer.hubInfo": "সাটুরিয়া হাব, ২.১ কিমি দূরে, বিকেল ৫টা পর্যন্ত খোলা",
+    "farmer.helloName": "শুভ সকাল, {name}",
+    "farmer.hubLive": "{name}, খোলা {opens} থেকে {closes}",
+    "farmer.noPrice": "হাব এখনো দাম ঠিক করেনি",
+    "farmer.noForecast": "এই ফসলের পূর্বাভাস এখনো নেই।",
     "farmer.directions": "পথ দেখুন",
 
     "lots.title": "আমার লট",
@@ -358,6 +372,12 @@ export const dict = {
     "lots.status.inOrder": "অর্ডারে আছে",
     "lots.status.paid": "বিকাশে পরিশোধিত",
     "lots.status.waiting": "ক্রেতার অপেক্ষায়",
+    "lots.status.withdrawn": "প্রত্যাহার করা হয়েছে",
+    "lots.pricePending": "হাবের দাম এখনো আসেনি",
+    "lots.empty": "এখনো কোনো লট নেই। ফসল নিয়ে হাবে আসুন।",
+    "live.loading": "লোড হচ্ছে...",
+    "live.error": "সার্ভারে পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "live.retry": "আবার চেষ্টা করুন",
 
     "hub.title": "সাটুরিয়া হাব",
     "hub.agent": "এজেন্ট: জামাল হোসেন",
@@ -644,8 +664,10 @@ export function LangProvider({ children }) {
     return lang === "bn" ? toBnDigits(s) : s;
   };
   const money = (n) => "৳" + num(n);
-  // Mock dates are "Dec 3"; Bangla readers get "৩ ডিসে".
+  // Dates are "Dec 3" in the sample data and "2026-12-03" from the server; Bangla readers get "৩ ডিসে".
   const day = (s) => {
+    const iso = /^\d{4}-(\d\d)-(\d\d)$/.exec(s);
+    if (iso) s = `${Object.keys(bnMonths)[Number(iso[1]) - 1]} ${Number(iso[2])}`;
     if (lang !== "bn") return s;
     const [m, d] = s.split(" ");
     return `${num(d)} ${bnMonths[m] ?? m}`;
