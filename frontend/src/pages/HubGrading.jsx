@@ -1,3 +1,5 @@
+import { apiEnabled } from "../lib/api";
+import HubLiveGrading from "./HubLiveGrading";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CircleAlert, CircleCheck, RefreshCw, Send } from "lucide-react";
@@ -21,7 +23,7 @@ const checks = [
   { key: "grade.rot", ok: false },
 ];
 
-export default function HubGrading() {
+function DemoHubGrading() {
   const { t, lang, num, grade } = useLang();
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -123,4 +125,8 @@ export default function HubGrading() {
       </div>
     </AppShell>
   );
+}
+
+export default function HubGrading() {
+  return apiEnabled() ? <HubLiveGrading /> : <DemoHubGrading />;
 }

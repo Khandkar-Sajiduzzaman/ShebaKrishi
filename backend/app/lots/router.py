@@ -15,7 +15,7 @@ from ..audit import audit
 from ..deps import get_db, require_role
 from ..errors import ApiError
 from ..models import Crop, Farmer, GradeResult, HubAgent, Lot, User
-from . import grading
+from . import grading, gradcam
 from .state import move
 from .storage import store
 
@@ -154,17 +154,55 @@ def create_lot(response: Response,
     return _summary(db, lot)
 
 
+def _grade_result(gr: GradeResult | None) -> dict | None:
+    return gr and {"modelVersion": gr.model_version, "grade": gr.grade, "confidence": gr.confidence,
+                   "probabilities": gr.probabilities, "cropCheck": gr.crop_check,
+                   "photoQuality": gr.photo_quality, "checks": gr.checks,
+                   "decidedBy": gr.decided_by, "reason": gr.reason}
+
+
 @router.get("/{lot_id}")
 def get_lot(lot_id: str, user: User = Depends(require_role("hub_agent", "admin")), db: Session = Depends(get_db)):
     lot = _own_lot(db, user, lot_id)
     gr = _latest(db, lot.id)
+    # Keep the original AI evidence separate from the agent's final decision.
+    ai = gr
+    if gr and gr.decided_by == "agent":
+        ai = db.scalars(select(GradeResult).where(GradeResult.lot_id == lot.id, GradeResult.decided_by == "model")
+                        .order_by(GradeResult.id.desc()).limit(1)).first()
     return {**_summary(db, lot), "farmerId": lot.farmer_id, "hubId": lot.hub_id, "crop": lot.crop_id,
             "weightG": lot.weight_g, "grade": lot.grade, "farmerPricePoisha": lot.farmer_price_poisha,
             "photoUrl": store.url(lot.photo_key) if lot.photo_key else None,
-            "gradeResult": gr and {"modelVersion": gr.model_version, "grade": gr.grade, "confidence": gr.confidence,
-                                   "probabilities": gr.probabilities, "cropCheck": gr.crop_check,
-                                   "photoQuality": gr.photo_quality, "checks": gr.checks,
-                                   "decidedBy": gr.decided_by, "reason": gr.reason}}
+            "gradeResult": _grade_result(gr), "aiGradeResult": _grade_result(ai)}
+
+
+@router.get("/{lot_id}/photo")
+def get_photo(lot_id: str, user: User = Depends(require_role("hub_agent", "admin")), db: Session = Depends(get_db)):
+    lot = _own_lot(db, user, lot_id)
+    if not lot.photo_key:
+        raise ApiError(404, "photo_not_found")
+    try:
+        data = store.read(lot.photo_key)
+    except FileNotFoundError:
+        raise ApiError(404, "photo_not_found")
+    return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/{lot_id}/gradcam")
+def get_gradcam(lot_id: str, response: Response,
+                user: User = Depends(require_role("hub_agent", "admin")), db: Session = Depends(get_db)):
+    lot = _own_lot(db, user, lot_id)
+    gr = _latest(db, lot.id)
+    if (lot.state != "needs_review" or not gr or gr.model_version != grading.MODEL_VERSION
+            or not gr.probabilities or not lot.photo_key):
+        raise ApiError(409, "gradcam_not_available")
+    try:
+        result = gradcam.generate(store.read(lot.photo_key), gr.probabilities)
+    except Exception:
+        log.exception("Grad-CAM unavailable for %s", lot.id)
+        raise ApiError(503, "gradcam_unavailable")
+    response.headers["Cache-Control"] = "no-store"
+    return result
 
 
 class ReviewIn(BaseModel):
@@ -177,6 +215,8 @@ def review_lot(lot_id: str, body: ReviewIn, user: User = Depends(require_role("h
                db: Session = Depends(get_db)):
     lot = _own_lot(db, user, lot_id)
     prev = _latest(db, lot.id)
+    if not body.reason.strip():
+        raise ApiError(422, "validation_error", "Review reason is required")
     move(db, lot, "graded", user, "lot.review", grade=body.grade, reason=body.reason)  # 409 unless needs_review
     lot.grade, lot.graded_at = body.grade, datetime.now(timezone.utc)
     db.add(GradeResult(lot_id=lot.id, model_version=prev.model_version if prev else "agent", grade=body.grade,

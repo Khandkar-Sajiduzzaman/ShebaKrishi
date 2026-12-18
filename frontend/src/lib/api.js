@@ -13,21 +13,23 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = "GET", body, token, headers } = {}) {
+export async function api(path, { method = "GET", body, token, headers, responseType } = {}) {
+  const multipart = typeof FormData !== "undefined" && body instanceof FormData;
   let res;
   try {
     res = await fetch(`${BASE()}/api/v1${path}`, {
       method,
       headers: {
-        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(body && !multipart ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers, // extra headers, e.g. Idempotency-Key on POST /orders
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: multipart ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(0, "network_error"); // offline, DNS, CORS: the phone could not reach the server
   }
+  if (res.ok && responseType === "blob") return res.blob();
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const e = data?.error;

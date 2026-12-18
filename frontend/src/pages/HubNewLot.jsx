@@ -1,3 +1,5 @@
+import { apiEnabled } from "../lib/api";
+import HubLiveNewLot from "./HubLiveNewLot";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, ScanLine } from "lucide-react";
@@ -11,7 +13,7 @@ import market from "../mock/market.json";
 
 const field = "mt-1.5 h-12 w-full rounded-md border border-line bg-white px-3 text-base text-ink focus:outline-2 focus:outline-field";
 
-export default function HubNewLot() {
+function DemoHubNewLot() {
   const { t, lang, num } = useLang();
   const navigate = useNavigate();
   const [farmerId, setFarmerId] = useState("F-101");
@@ -117,4 +119,8 @@ export default function HubNewLot() {
       </Section>
     </AppShell>
   );
+}
+
+export default function HubNewLot() {
+  return apiEnabled() ? <HubLiveNewLot /> : <DemoHubNewLot />;
 }

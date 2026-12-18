@@ -15,6 +15,12 @@ class LocalStore:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
 
+    def read(self, key: str) -> bytes:
+        path = (self.root / key).resolve()
+        if self.root.resolve() not in path.parents:
+            raise ValueError("bad key")
+        return path.read_bytes()
+
     def url(self, key: str) -> str | None:
         return None  # shortcut: no public URL locally; the Supabase adapter returns a 15-minute signed URL
 
