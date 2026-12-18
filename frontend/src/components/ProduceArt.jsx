@@ -1,6 +1,6 @@
 // Simple drawn produce so the mockup needs no stock photos.
 import { useLang } from "../i18n";
-import crops from "../mock/crops.json";
+import crops from "../demo/crops.json";
 
 export function TomatoCrate({ className }) {
   const { t } = useLang();

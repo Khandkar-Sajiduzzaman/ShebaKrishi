@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../lib/nav";
 import { Camera, ScanLine } from "lucide-react";
 import { toast } from "../lib/toast";
 import AppShell from "../components/AppShell";
 import { SamplePhoto } from "../components/ProduceArt";
 import { Button, Figure, Section, Segmented } from "../components/ui";
 import { useLang } from "../i18n";
-import crops from "../mock/crops.json";
-import market from "../mock/market.json";
+import crops from "../demo/crops.json";
+import market from "../demo/market.json";
 
 const field = "mt-1.5 h-12 w-full rounded-md border border-line bg-white px-3 text-base text-ink focus:outline-2 focus:outline-field";
 
@@ -41,7 +41,7 @@ export default function HubNewLot() {
   };
 
   return (
-    <AppShell role="hub" narrow>
+    <AppShell role="hub" narrow sample>
       <h1 className="font-display text-2xl font-semibold text-ink">{t("hub.title")}</h1>
       <p className="text-sm text-ink-3">{t("hub.agent")}</p>
 

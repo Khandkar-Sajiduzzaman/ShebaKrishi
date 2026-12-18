@@ -1,37 +1,60 @@
 import AppShell from "../components/AppShell";
+import Pending from "../components/Pending";
 import { CropIcon } from "../components/ProduceArt";
 import { GradeMark, Money, Section, Stamp } from "../components/ui";
+import crops from "../demo/crops.json";
+import market from "../demo/market.json";
 import { useLang } from "../i18n";
-import crops from "../mock/crops.json";
-import market from "../mock/market.json";
+import { useDemo } from "../lib/demo";
+import { useLive } from "../lib/useLive";
 
-const statusVariant = { paid: "field", inOrder: "river", graded: "mustard", waiting: "plain" };
+const statusVariant = { paid: "field", inOrder: "river", graded: "mustard", waiting: "plain", withdrawn: "plain" };
 
 export default function FarmerLots() {
+  const { t } = useLang();
+  const demo = useDemo();
+  const live = useLive(demo ? null : "/farmers/me/lots");
+  const lots = demo ? market.farmerLots : live.data;
+  return (
+    <AppShell role="farmer" narrow next={{ to: "/hub", label: t("demo.step2") }}>
+      {lots ? <Lots lots={lots} /> : <Pending error={live.error} onRetry={live.reload} />}
+    </AppShell>
+  );
+}
+
+// From the server a lot has price and paikar = null until a price is set: those lots show "Price pending".
+function Lots({ lots }) {
   const { t, lang, num, money, day } = useLang();
-  const lots = market.farmerLots;
-  const earned = lots.reduce((s, l) => s + l.kg * l.price, 0);
-  const extra = lots.reduce((s, l) => s + l.kg * (l.price - l.paikar), 0);
+  const priced = lots.filter((l) => l.price != null);
+  const earned = priced.reduce((s, l) => s + l.kg * l.price, 0);
+  const extra = priced.filter((l) => l.paikar != null).reduce((s, l) => s + l.kg * (l.price - l.paikar), 0);
   const cropName = (id) => {
     const c = crops.find((x) => x.id === id);
-    return lang === "bn" ? c.bn : c.en;
+    return c ? (lang === "bn" ? c.bn : c.en) : id;
   };
 
   return (
-    <AppShell role="farmer" narrow next={{ to: "/hub", label: t("demo.step2") }}>
+    <>
       <h1 className="font-display text-2xl font-semibold text-ink">{t("lots.title")}</h1>
 
       <div className="mt-5">
         <div className="text-sm text-ink-3">{t("lots.month")}</div>
-        <Money value={earned} className="block text-6xl leading-none text-ink" />
-        <p className="mt-3">
-          <mark className="rounded-[3px] bg-mustard-tint px-1.5 py-0.5 text-[15px] font-medium text-ink">
-            {t("lots.extra", { x: money(extra) })}
-          </mark>
-        </p>
+        {priced.length ? (
+          <>
+            <Money value={earned} className="block text-6xl leading-none text-ink" />
+            <p className="mt-3">
+              <mark className="rounded-[3px] bg-mustard-tint px-1.5 py-0.5 text-[15px] font-medium text-ink">
+                {t("lots.extra", { x: money(extra) })}
+              </mark>
+            </p>
+          </>
+        ) : (
+          <p className="font-display text-3xl font-semibold text-ink-2">{t("lots.pricePending")}</p>
+        )}
       </div>
 
       <Section>
+        {lots.length === 0 && <p className="text-[15px] text-ink-3">{t("lots.empty")}</p>}
         <ul className="divide-y divide-line">
           {lots.map((l) => (
             <li key={l.id} className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 py-3">
@@ -42,20 +65,27 @@ export default function FarmerLots() {
                   <GradeMark grade={l.grade} />
                 </div>
                 <div className="text-[13px] text-ink-3">
-                  {day(l.date)}, {num(l.kg)} {t("kg")} × {money(l.price)}
+                  {day(l.date)}, {num(l.kg)} {t("kg")}
+                  {l.price != null && <> × {money(l.price)}</>}
                 </div>
-                <Stamp variant={statusVariant[l.status]} className="mt-1">
+                <Stamp variant={statusVariant[l.status] ?? "plain"} className="mt-1">
                   {t(`lots.status.${l.status}`)}
                 </Stamp>
               </div>
               <div className="text-right">
-                <Money value={l.kg * l.price} className="block text-xl text-ink" />
-                <span className="text-[13px] text-mustard-ink">+{money(l.kg * (l.price - l.paikar))}</span>
+                {l.price == null ? (
+                  <span className="text-[13px] text-ink-3">{t("lots.pricePending")}</span>
+                ) : (
+                  <>
+                    <Money value={l.kg * l.price} className="block text-xl text-ink" />
+                    {l.paikar != null && <span className="text-[13px] text-mustard-ink">+{money(l.kg * (l.price - l.paikar))}</span>}
+                  </>
+                )}
               </div>
             </li>
           ))}
         </ul>
       </Section>
-    </AppShell>
+    </>
   );
 }

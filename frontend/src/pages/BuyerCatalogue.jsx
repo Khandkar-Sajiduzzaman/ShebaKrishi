@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../lib/nav";
 import { SlidersHorizontal, TrendingUp } from "lucide-react";
 import AppShell from "../components/AppShell";
 import Sheet from "../components/Sheet";
@@ -8,7 +8,7 @@ import { Button, GradeMark, Money, Segmented } from "../components/ui";
 import { useLang } from "../i18n";
 import { freshness, useOffers } from "../lib/useOffers";
 import { qtyOk } from "../lib/utils";
-import crops from "../mock/crops.json";
+import crops from "../demo/crops.json";
 
 const cropOf = (id) => crops.find((c) => c.id === id);
 const startQty = (o) => (o.demo ? 200 : Math.min(50, Math.floor(o.kg / 10) * 10));

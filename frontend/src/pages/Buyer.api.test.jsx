@@ -34,7 +34,7 @@ afterEach(() => {
 describe("buyer catalogue from GET /offers", () => {
   it("lists the lots the API returns, sends the token, and blocks a lot with no price", async () => {
     const api = stubApi({ offers: [lot(), lot({ id: "mango-B", crop: "mango", grade: "B", kg: 123.5, price: null })] });
-    renderAt("/buyer");
+    renderAt("/buyer", { as: "buyer" });
     expect(await screen.findAllByText("Photo-graded just now")).toHaveLength(2);
     expect(api.f.mock.calls[0][0]).toBe("http://x.test/api/v1/offers");
     expect(api.f.mock.calls[0][1].headers.Authorization).toBe("Bearer tok-1");
@@ -47,7 +47,7 @@ describe("buyer catalogue from GET /offers", () => {
   it("shows an error with a retry button, then the lots once the retry works", async () => {
     let calls = 0;
     stubApi({ offers: () => (++calls === 1 ? json(500, { error: { code: "boom" } }) : json(200, [lot()])) });
-    const { user } = renderAt("/buyer");
+    const { user } = renderAt("/buyer", { as: "buyer" });
     expect(await screen.findByRole("alert")).toHaveTextContent("We could not load today's lots");
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("button", { name: "Order" })).toBeInTheDocument();
@@ -55,13 +55,13 @@ describe("buyer catalogue from GET /offers", () => {
 
   it("explains an empty answer", async () => {
     stubApi({ offers: [] });
-    renderAt("/buyer");
+    renderAt("/buyer", { as: "buyer" });
     expect(await screen.findByText(/No lots match these filters today/)).toBeInTheDocument();
   });
 });
 
 describe("place an order against POST /orders", () => {
-  const open = () => renderAt("/buyer/orders/new?crop=tomato&grade=A&kg=200");
+  const open = () => renderAt("/buyer/orders/new?crop=tomato&grade=A&kg=200", { as: "buyer" });
 
   it("blocks a quantity above the stock and keeps the button off", async () => {
     stubApi({ offers: [lot()] });

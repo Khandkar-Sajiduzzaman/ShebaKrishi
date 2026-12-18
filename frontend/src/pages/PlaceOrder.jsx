@@ -1,14 +1,16 @@
 import { useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import { CropIcon } from "../components/ProduceArt";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
+import { useDemo } from "../lib/demo";
+import { Link } from "../lib/nav";
 import { explainOrderError, newIdempotencyKey, placeOrder } from "../lib/orders";
 import { useBuyerToken } from "../lib/useBuyerToken";
 import { useOffers } from "../lib/useOffers";
 import { qtyOk } from "../lib/utils";
-import crops from "../mock/crops.json";
+import crops from "../demo/crops.json";
 
 const floor10 = (n) => Math.floor(n / 10) * 10;
 
@@ -19,6 +21,7 @@ export default function PlaceOrder() {
   const crop = params.get("crop") ?? "";
   const grade = params.get("grade") ?? "";
   const token = useBuyerToken();
+  const demo = useDemo();
   const { offers, status, reload } = useOffers({ crop, grade });
   const offer = offers.find((o) => o.crop === crop && o.grade === grade);
 
@@ -45,7 +48,7 @@ export default function PlaceOrder() {
     setBusy(true);
     setError(null);
     try {
-      setOrder(await placeOrder({ crop, grade, kg: Number(kg), token, idempotencyKey: keyRef.current }));
+      setOrder(await placeOrder({ crop, grade, kg: Number(kg), token, idempotencyKey: keyRef.current, demo }));
       keyRef.current = null;
     } catch (err) {
       setError(err);
