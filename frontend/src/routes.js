@@ -10,6 +10,7 @@ const loaders = {
   buyer: () => import("./pages/BuyerCatalogue"),
   buyerOrder: () => import("./pages/BuyerOrder"),
   admin: () => import("./pages/AdminDashboard"),
+  login: () => import("./pages/Login"),
 };
 
 export const pages = Object.fromEntries(Object.entries(loaders).map(([key, load]) => [key, lazy(load)]));
