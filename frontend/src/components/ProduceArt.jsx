@@ -44,6 +44,9 @@ const cropStyle = {
 };
 
 export function CropIcon({ crop, size = 56 }) {
+  const { lang } = useLang();
+  const named = crops.find((c) => c.id === crop);
+  const label = named ? (lang === "bn" ? named.bn : named.en) : crop;
   const s = cropStyle[crop] ?? cropStyle.tomato; // leftover ids from an old DB must not crash
   return (
     <svg viewBox="0 0 56 56" width={size} height={size} role="img" aria-label={label}>

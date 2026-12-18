@@ -44,7 +44,7 @@ export default function HubGrading() {
       </p>
 
       <div className="relative mt-4 overflow-hidden rounded-[10px] border border-line">
-        {lot.photo ? <img src={lot.photo} alt="Lot" width="448" height="192" loading="lazy" decoding="async" className="h-48 w-full object-cover" /> : <SamplePhoto crop={lot.crop} className="h-48 w-full" />}
+        {lot.photo ? <img src={lot.photo} alt={t("lot.alt")} width="448" height="192" loading="lazy" decoding="async" className="h-48 w-full object-cover" /> : <SamplePhoto crop={lot.crop} className="h-48 w-full" />}
         {analysing && (
           <div className="absolute inset-0 bg-ink/15">
             <div className="scan-line h-full border-b-2 border-field bg-gradient-to-b from-transparent to-leaf/60" />

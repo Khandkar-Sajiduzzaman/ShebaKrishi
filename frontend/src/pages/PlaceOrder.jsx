@@ -61,7 +61,7 @@ export default function PlaceOrder() {
   const left = floor10(error?.details?.availableKg ?? 0);
   return (
     <AppShell role="buyer" narrow>
-      <h1 className="font-display text-3xl font-semibold text-ink">{t("order.title")}</h1>
+      <h1 className="font-display text-3xl font-semibold text-ink">{t("order.confirmTitle")}</h1>
       <p className="text-[15px] text-ink-2">{t("order.intro")}</p>
 
       {!offer ? (

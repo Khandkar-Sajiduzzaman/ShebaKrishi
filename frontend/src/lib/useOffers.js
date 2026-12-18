@@ -37,8 +37,8 @@ export function useOffers({ crop, grade } = {}) {
 }
 
 // "Photo-graded 3 h ago" from gradedAt (real API); the mock lots say when they were harvested instead.
-export function freshness(o, t, num = String) {
-  if (!o.gradedAt) return t("offers.harvested", { when: String(o.harvested ?? "").toLowerCase() });
+export function freshness(o, t, num = String, d = String) {
+  if (!o.gradedAt) return t("offers.harvested", { when: d(o.harvested ?? "").toLowerCase() }); // d: demo text -> current language
   const mins = Math.max(0, Math.round((Date.now() - new Date(o.gradedAt).getTime()) / 60000));
   const when =
     mins < 1 ? t("ago.now")

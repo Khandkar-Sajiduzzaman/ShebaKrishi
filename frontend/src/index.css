@@ -181,8 +181,56 @@ a, button { -webkit-tap-highlight-color: transparent; }
   animation: route-load 1s ease-in-out infinite;
 }
 
+/* Staggered reveal for list items: set --i inline (0, 1, 2...) to delay each one. */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.reveal {
+  animation: reveal-up 380ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+
+/* Price ladder: each segment grows from the left, one after another. */
+@keyframes bar-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.bar-grow > * {
+  transform-origin: left center;
+  animation: bar-grow-x 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.bar-grow > :nth-child(2) { animation-delay: 60ms; }
+.bar-grow > :nth-child(3) { animation-delay: 120ms; }
+.bar-grow > :nth-child(4) { animation-delay: 180ms; }
+.bar-grow > :nth-child(5) { animation-delay: 240ms; }
+.bar-grow > :nth-child(6) { animation-delay: 300ms; }
+
+/* Headline highlight: a mustard marker that sweeps under the key figure. */
+@keyframes marker-in {
+  from { background-size: 0% 38%; }
+  to { background-size: 100% 38%; }
+}
+.hl {
+  background: linear-gradient(var(--color-mustard), var(--color-mustard)) no-repeat 0 88% / 100% 38%;
+  padding: 0 0.08em;
+  animation: marker-in 700ms 600ms ease-out both;
+}
+
+/* Cheap or constrained devices (few cores, little memory, Data Saver): no animation, shadows or
+   gradient wash. Set on <html> by main.jsx. Layout and colour are unchanged. */
+[data-lite] body { background-image: none; }
+[data-lite] *,
+[data-lite] *::before,
+[data-lite] *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+}
+
 /* Chunks that are off screen are skipped by the browser until needed. */
-.defer-paint {
+.defer-paint,
+.cv {
   content-visibility: auto;
   contain-intrinsic-size: auto 360px;
 }
@@ -194,6 +242,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .fade-in,
   .row-in,
   .pulse-ring::after,
+  .reveal,
+  .bar-grow > *,
+  .hl,
   .skeleton { animation: none; }
   .route-progress::before { animation: none; width: 100%; opacity: 0.5; }
   * { scroll-behavior: auto !important; }
