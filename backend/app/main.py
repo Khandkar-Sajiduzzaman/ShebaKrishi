@@ -5,6 +5,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from . import crops, farmers, hubs, identity, offers
+from .logistics.router import router as logistics_router
+from .market.router import router as market_router
 from .orders.router import router as orders_router
 from .lots.router import router as lots_router
 from .config import settings
@@ -30,7 +32,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","
 app.include_router(identity.router)
 app.include_router(lots_router)
 app.include_router(orders_router)
-for r in (offers.router, farmers.router, hubs.router, crops.router):
+for r in (offers.router, farmers.router, hubs.router, crops.router, market_router, logistics_router):
     app.include_router(r)
 
 
