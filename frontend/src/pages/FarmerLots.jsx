@@ -22,7 +22,7 @@ export default function FarmerLots() {
   );
 }
 
-// From the server a lot has price and paikar = null until a price is set: those lots show "Price pending".
+// From the server a lot has price and paikar = null until a price is set: those lots show "Waiting for the hub's price".
 function Lots({ lots }) {
   const { t, lang, num, money, day } = useLang();
   const priced = lots.filter((l) => l.price != null);
