@@ -35,6 +35,17 @@ describe("api", () => {
     });
   });
 
+  it("sends a FormData body as is, with no JSON content type", async () => {
+    vi.stubEnv("VITE_API_URL", "http://x.test");
+    const f = reply(201, { id: "L-1" });
+    vi.stubGlobal("fetch", f);
+    const form = new FormData();
+    form.append("kg", "85");
+    await api("/lots", { method: "POST", body: form, token: "abc" });
+    expect(f.mock.calls[0][1].body).toBe(form);
+    expect(f.mock.calls[0][1].headers).toEqual({ Authorization: "Bearer abc" });
+  });
+
   it("sends no extra headers when none are given", async () => {
     vi.stubEnv("VITE_API_URL", "http://x.test");
     const f = reply(200, []);

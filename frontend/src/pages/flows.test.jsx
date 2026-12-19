@@ -42,15 +42,15 @@ describe("farmer: my lots", () => {
 });
 
 describe("hub agent: record and grade a lot", () => {
-  it("refuses a weight outside 1 to 2,000 kg and says how to fix it", async () => {
+  it("refuses a weight outside 1 to 5,000 kg and says how to fix it", async () => {
     const { user } = renderAt("/demo/hub");
     await h1("Saturia Hub");
     const kg = screen.getByRole("spinbutton", { name: "Weight (kg)" });
-    for (const bad of ["0", "2500", ""]) {
+    for (const bad of ["0", "5500", ""]) {
       await user.clear(kg);
       if (bad) await user.type(kg, bad);
       await user.click(screen.getByRole("button", { name: /Grade this lot/ }));
-      expect(screen.getByText("Enter a weight from 1 to 2,000 kg.")).toBeInTheDocument();
+      expect(screen.getByText("Enter a weight from 1 to 5,000 kg.")).toBeInTheDocument();
       expect(kg).toHaveAttribute("aria-invalid", "true");
       expect(kg).toHaveFocus();
       expect(screen.getByRole("heading", { level: 1, name: "Saturia Hub" })).toBeInTheDocument();

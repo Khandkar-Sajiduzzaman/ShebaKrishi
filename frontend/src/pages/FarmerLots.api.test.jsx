@@ -14,7 +14,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("shows a lot that has no price yet as 'Price pending', not as 0 or NaN", async () => {
+it("shows a lot that has no price yet as 'Waiting for the hub's price', not as 0 or NaN", async () => {
   serve([lot]);
   renderAt("/farmer/lots", { as: "farmer" });
   expect(await screen.findByText("Tomato")).toBeInTheDocument();

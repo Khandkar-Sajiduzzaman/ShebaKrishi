@@ -11,9 +11,13 @@ const loginAs = (role, expiresAt = later(12)) => {
 const farmerApi = async (url) => ({
   ok: true,
   status: 200,
-  json: async () => (String(url).endsWith("/farmers/me") ? { id: "F-101", en: "Rahim Uddin", bn: "রহিম", village: "Saturia", hub: { id: "H-1", name: "Saturia Hub", opens: "07:00", closes: "13:00" } } : []),
+  json: async () => {
+    if (String(url).endsWith("/farmers/me")) return { id: "F-101", en: "Rahim Uddin", bn: "রহিম", village: "Saturia", hub: { id: "H-1", name: "Saturia Hub", opens: "07:00", closes: "13:00" } };
+    if (String(url).endsWith("/hubs/me/today")) return { lots: 0, kg: 0, farmers: 0 };
+    return [];
+  },
 });
-// The farmer page asks the server for /farmers/me and /crops once it opens.
+// The farmer page asks the server for /farmers/me and /crops once it opens; the hub page for /hubs/me/*.
 beforeEach(() => vi.stubGlobal("fetch", farmerApi));
 afterEach(() => vi.unstubAllGlobals());
 const h1 = (name) => screen.findByRole("heading", { level: 1, name });
@@ -44,7 +48,8 @@ describe("RequireRole", () => {
   it("sends a logged-in user who opens /login to their own page", async () => {
     loginAs("hub_agent");
     renderAt("/login");
-    expect(await h1("Saturia Hub")).toBeInTheDocument();
+    await screen.findByRole("button", { name: "Grade this lot" }); // the hub page has finished loading
+    expect(screen.getByRole("heading", { level: 1, name: "Hub desk" })).toBeInTheDocument();
   });
 
   it("treats an expired login as logged out", async () => {
