@@ -6,8 +6,8 @@ import AppShell from "../components/AppShell";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
-import market from "../mock/market.json";
-import crops from "../mock/crops.json";
+import market from "../demo/market.json";
+import crops from "../demo/crops.json";
 
 // The map brings Leaflet and its CSS (the heaviest part of this page), and the order form is a
 // different screen, so neither is downloaded until it is shown. The bill and timeline paint first.
@@ -42,7 +42,7 @@ function OrderTracking() {
   };
 
   return (
-    <AppShell role="buyer" next={{ to: "/admin", label: t("order.next") }}>
+    <AppShell role="buyer" sample next={{ to: "/admin", label: t("order.next") }}>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-semibold text-ink">{t("order.title", { id: o.id })}</h1>
         <Stamp variant={delivered ? "field" : "river"}>{delivered ? t("order.delivered") : t("order.onTheWay")}</Stamp>

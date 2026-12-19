@@ -1,13 +1,26 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
+import RequireRole from "./components/RequireRole";
+import { DemoProvider } from "./lib/demo";
 import { pages, prefetchWhenIdle } from "./routes";
 
 const Toaster = lazy(() => import("./components/Toaster"));
 
 // One chunk per page, so a farmer's phone never downloads the map or admin charts.
 // Home stays in the main bundle because it is the landing page.
-const { farmer: FarmerHome, farmerLots: FarmerLots, hub: HubNewLot, hubGrading: HubGrading, buyer: BuyerCatalogue, buyerOrder: BuyerOrder, admin: AdminDashboard } = pages;
+const { farmer: FarmerHome, farmerLots: FarmerLots, hub: HubNewLot, hubGrading: HubGrading, buyer: BuyerCatalogue, buyerOrder: BuyerOrder, admin: AdminDashboard, login: Login } = pages;
+
+// Every screen once: path, the role it belongs to, the page. Mapped twice below: logged in (guarded) and under /demo (sample data).
+const screens = [
+  ["/farmer", "farmer", <FarmerHome />],
+  ["/farmer/lots", "farmer", <FarmerLots />],
+  ["/hub", "hub_agent", <HubNewLot />],
+  ["/hub/lots/:lotId", "hub_agent", <HubGrading />],
+  ["/buyer", "buyer", <BuyerCatalogue />],
+  ["/buyer/orders/:orderId", "buyer", <BuyerOrder />],
+  ["/admin", "admin", <AdminDashboard />],
+];
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -46,13 +59,16 @@ export default function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/farmer" element={<FarmerHome />} />
-          <Route path="/farmer/lots" element={<FarmerLots />} />
-          <Route path="/hub" element={<HubNewLot />} />
-          <Route path="/hub/lots/:lotId" element={<HubGrading />} />
-          <Route path="/buyer" element={<BuyerCatalogue />} />
-          <Route path="/buyer/orders/:orderId" element={<BuyerOrder />} />
-          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/login" element={<Login />} />
+          {screens.map(([path, role, page]) => (
+            <Route key={path} path={path} element={<RequireRole role={role}>{page}</RequireRole>} />
+          ))}
+          <Route path="/demo" element={<DemoProvider><Outlet /></DemoProvider>}>
+            <Route index element={<Navigate to="/demo/farmer" replace />} />
+            {screens.map(([path, , page]) => (
+              <Route key={path} path={path.slice(1)} element={page} />
+            ))}
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

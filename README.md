@@ -30,7 +30,7 @@ UN Sustainable Development Goal target 2.3: double the agricultural productivity
 
 Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:00 PM. `backend/` holds the FastAPI skeleton (health check only so far). Run it with `cd backend`, `python -m venv .venv`, `.venv\Scripts\pip install -r requirements.txt`, `.venv\Scripts\pytest`.
 
-The screens still read hardcoded JSON in `frontend/src/mock`; no screen calls the API yet, and there is no AI model in this repo yet. Every name, price, grade, forecast and model figure shown in the mockup is sample data.
+The screens still read hardcoded JSON in `frontend/src/demo`; no screen calls the API yet, and there is no AI model in this repo yet. Every name, price, grade, forecast and model figure shown in the mockup is sample data.
 
 ## Screens
 

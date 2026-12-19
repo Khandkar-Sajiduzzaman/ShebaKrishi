@@ -1,6 +1,6 @@
 import { api, apiEnabled, ApiError } from "./api";
 import { taka } from "./utils";
-import market from "../mock/market.json";
+import market from "../demo/market.json";
 
 // One key per order attempt. The server uses it to turn a retry into the same order, not a second one.
 export function newIdempotencyKey() {
@@ -52,8 +52,8 @@ function mockOrder({ crop, grade, kg }) {
   };
 }
 
-export async function placeOrder({ crop, grade, kg, token, idempotencyKey }) {
-  if (!apiEnabled()) return mockOrder({ crop, grade, kg });
+export async function placeOrder({ crop, grade, kg, token, idempotencyKey, demo }) {
+  if (demo || !apiEnabled()) return mockOrder({ crop, grade, kg });
   return api("/orders", {
     method: "POST",
     body: { crop, grade, kg },

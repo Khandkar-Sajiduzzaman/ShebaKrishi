@@ -1,8 +1,11 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
+import { Link, NavLink } from "../lib/nav";
 import { ArrowRight, LayoutDashboard, Languages, Sprout, Store, Warehouse } from "lucide-react";
 import { useLang } from "../i18n";
 import { APP_NAME, APP_NAME_BN } from "../config";
 import { cn } from "../lib/utils";
+import { useDemo } from "../lib/demo";
+import { HOME, useSession } from "../lib/session";
 import { intent } from "../routes";
 
 export const roles = [
@@ -43,9 +46,14 @@ function Logo() {
   );
 }
 
-export default function AppShell({ role, narrow = false, next, children }) {
+// sample: this live screen still shows the demo data, and says so.
+export default function AppShell({ role, narrow = false, next, sample = false, children }) {
   const { t, lang, setLang } = useLang();
   const links = role ? roleNav[role] : [];
+  const { session, logout } = useSession();
+  const demo = useDemo();
+  // A logged-in user only sees their own role; the others would send them straight back. The demo shows all four.
+  const shownRoles = session && !demo ? roles.filter((r) => r.home === HOME[session.user.role]) : roles;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -59,7 +67,7 @@ export default function AppShell({ role, narrow = false, next, children }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:h-16 sm:flex-nowrap sm:py-0">
           <Logo />
           <nav aria-label={t("nav.roles")} className="order-last -mx-1 flex w-[calc(100%+0.5rem)] items-center gap-1 overflow-x-auto rounded-2xl border border-line bg-white/70 p-1 shadow-sm sm:order-none sm:mx-0 sm:ml-6 sm:w-auto">
-            {roles.map((r) => (
+            {shownRoles.map((r) => (
               <Link
                 key={r.key}
                 to={r.home}
@@ -84,6 +92,15 @@ export default function AppShell({ role, narrow = false, next, children }) {
             <Languages size={15} aria-hidden="true" />
             {lang === "en" ? "বাংলা" : "English"}
           </button>
+          {session && (
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink-2 shadow-sm transition-colors hover:border-field/40 hover:bg-leaf/50"
+            >
+              {t("nav.logout")}
+            </button>
+          )}
         </div>
         {links.length > 1 && (
           <div className="border-t border-line/60">
@@ -109,9 +126,21 @@ export default function AppShell({ role, narrow = false, next, children }) {
         )}
       </header>
 
+      {(demo || sample) && (
+        <p role="status" className="border-b border-mustard/40 bg-mustard-tint px-4 py-2 text-center text-sm text-mustard-ink">
+          {demo ? t("banner.demo") : t("banner.sample")}
+          {demo && !session && (
+            <>
+              {" "}
+              <RouterLink to="/login" className="font-medium underline">{t("login.title")}</RouterLink>
+            </>
+          )}
+        </p>
+      )}
+
       <main id="main" tabIndex={-1} className={cn("page-in mx-auto w-full flex-1 px-4 pb-10 pt-6", narrow ? "max-w-md" : "max-w-6xl")}>
         {children}
-        {next && (
+        {next && demo && (
           <Link
             to={next.to}
             {...intent(next.to)}

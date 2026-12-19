@@ -1,8 +1,8 @@
 import { act, render, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { bnData, dict, LangProvider, useLang } from "./i18n";
-import admin from "./mock/admin.json";
-import market from "./mock/market.json";
+import admin from "./demo/admin.json";
+import market from "./demo/market.json";
 
 const wrapper = ({ children }) => <LangProvider>{children}</LangProvider>;
 
@@ -41,6 +41,7 @@ describe("useLang", () => {
     const { result } = renderHook(() => useLang(), { wrapper });
     expect(result.current.lang).toBe("en");
     expect(result.current.day("Dec 3")).toBe("Dec 3");
+    expect(result.current.day("2026-12-03")).toBe("Dec 3"); // the server sends ISO dates
     expect(result.current.t("farmer.gain", { x: "৳8" })).toBe("৳8 more per kg than the paikar offer");
   });
 
@@ -65,6 +66,7 @@ describe("useLang", () => {
     expect(result.current.num(1250)).toBe("১,২৫০");
     expect(result.current.money(40)).toBe("৳৪০");
     expect(result.current.day("Dec 3")).toBe("৩ ডিসে");
+    expect(result.current.day("2026-12-03")).toBe("৩ ডিসে");
     expect(localStorage.getItem("lang")).toBe("bn");
     expect(document.documentElement.lang).toBe("bn");
   });
