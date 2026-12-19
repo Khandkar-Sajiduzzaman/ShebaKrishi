@@ -27,6 +27,12 @@ def create_order(body: OrderIn, response: Response,
     return service.view(db, order)
 
 
+@router.post("/{order_id}/deliver")
+def deliver_order(order_id: str, user: User = Depends(require_role("buyer", "hub_agent", "admin")),
+                  db: Session = Depends(get_db)):
+    return service.view(db, service.deliver(db, user, order_id))
+
+
 @router.get("/{order_id}")
 def get_order(order_id: str, user: User = Depends(require_role("buyer", "admin")), db: Session = Depends(get_db)):
     order = db.get(Order, order_id)
