@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     otp_demo_mode: bool = False  # true: code is returned in the response and logged (no SMS gateway)
     env: str = "development"  # set ENV=production on Render to forbid demo mode
     photo_dir: str = "photo_store"  # local dev photo folder; production uses Supabase Storage
+    job_token: str = ""  # X-Job-Token for /internal/jobs/*; empty = jobs refuse every call. Set a 32+ char secret on Render
     cors_origins: str = "http://localhost:5173"  # comma-separated; the Vercel URL in production
 
     @model_validator(mode="after")

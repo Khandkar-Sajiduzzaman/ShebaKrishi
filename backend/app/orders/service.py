@@ -15,7 +15,7 @@ from ..audit import audit
 from ..config import VAN_CAPACITY_G
 from ..errors import ApiError
 from ..lots.state import move
-from ..models import (Buyer, Crop, Farmer, Hub, LedgerEntry, Lot, Order, OrderAllocation, User)
+from ..models import (Buyer, Crop, Farmer, Hub, HubAgent, LedgerEntry, Lot, Order, OrderAllocation, User)
 from .pooling import InsufficientSupply, PoolLot, pool
 
 HUB_FEE_POISHA_PER_KG = 100  # margin lines: hub 100 + delivery 200 + platform 300 (models.GradePrice)
@@ -134,6 +134,31 @@ def place(db: Session, user: User, crop: str, grade: str, kg: float, key: str) -
             if old := _existing(db, buyer.id, key):
                 return old, False
     raise ApiError(503, "try_again")
+
+
+def deliver(db: Session, user: User, order_id: str) -> Order:
+    """Buyer, a hub agent of one of the order's hubs, or an admin confirms delivery. Same call again changes nothing."""
+    order = db.get(Order, order_id, with_for_update=True)  # row lock: two confirms at once run one after the other
+    if not order or (user.role == "buyer" and order.buyer_id != buyer_of(db, user).id):
+        raise ApiError(404, "order_not_found")  # 404 for someone else's order, as get_order does
+    lots = db.scalars(select(Lot).join(OrderAllocation, OrderAllocation.lot_id == Lot.id)
+                      .where(OrderAllocation.order_id == order.id).order_by(Lot.id)).all()
+    if user.role == "hub_agent":
+        agent = db.get(HubAgent, user.id)
+        if not agent or agent.hub_id not in {lot.hub_id for lot in lots}:
+            raise ApiError(403, "forbidden")
+    if order.state == "delivered":
+        return order
+    if order.state == "cancelled":
+        raise ApiError(409, "order_cancelled")
+    for lot in lots:
+        if lot.state == "allocated":  # a lot a hub agent already picked skips this step
+            move(db, lot, "picked", user, "lot.pick", order=order.id)
+        move(db, lot, "delivered", user, "lot.deliver", order=order.id)
+    audit(db, user, "order.deliver", "order", order.id, {"state": order.state}, {"state": "delivered"})
+    order.state = "delivered"
+    db.commit()
+    return order
 
 
 def view(db: Session, order: Order) -> dict:
