@@ -124,3 +124,40 @@ def test_farmer_without_a_phone_is_flagged_not_paid():
         assert bad.state == "needs_attention" and bad.last_error
         assert s.scalar(select(func.count()).select_from(LedgerEntry).where(LedgerEntry.payout_id == bad.id)) == 0
         assert {l.state for l in s.scalars(select(Lot).where(Lot.id == "L-9003"))} == {"delivered"}
+
+
+def test_flagged_payout_is_retried_once_the_farmer_has_a_number():
+    o = placed()
+    with app_db.SessionLocal() as s:
+        s.get(Farmer, "F-117").user_id = None
+        s.commit()
+    deliver(o["id"], login(BUYER))
+    job()
+    with app_db.SessionLocal() as s:
+        s.get(Farmer, "F-117").bkash_number = "01711111111"
+        s.commit()
+    job()
+    with app_db.SessionLocal() as s:
+        p = s.scalars(select(Payout).where(Payout.farmer_id == "F-117")).one()  # same row, not a second payout
+        assert p.state == "succeeded" and p.last_error is None and p.bkash_number == "01711111111"
+        assert {l.state for l in s.scalars(select(Lot).where(Lot.id == "L-9003"))} == {"paid"}
+        assert sum(e.amount_poisha for e in s.scalars(select(LedgerEntry).where(LedgerEntry.txn_id == p.idempotency_key))) == 0
+
+
+def test_one_failing_order_does_not_break_the_job(monkeypatch):
+    from app.payouts import service as payouts
+    o = placed()
+    deliver(o["id"], login(BUYER))
+    real = payouts._pay_order
+    monkeypatch.setattr(payouts, "_pay_order", lambda db, order: 1 / 0)
+    assert job().json()["paid"] == 0  # 200, not a 500
+    assert not rows(Payout)  # the failed attempt rolled back
+    monkeypatch.setattr(payouts, "_pay_order", real)
+    assert job().json()["paid"] >= 2
+
+
+def test_short_job_token_is_refused_at_startup():
+    from app.config import Settings
+    with pytest.raises(ValueError):
+        Settings(jwt_secret="j" * 32, job_token="too-short")
+    assert Settings(jwt_secret="j" * 32, job_token="").job_token == ""
