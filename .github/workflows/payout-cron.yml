@@ -1,0 +1,25 @@
+name: payout-cron
+
+# ADR-7: scheduled jobs hit the API (Render has no worker process). This pays farmers for delivered orders.
+# Needs repo secret JOB_TOKEN (same value as Render) and repo variable API_URL (https://<app>.onrender.com).
+# Scheduled runs only fire from the default branch. For the demo, trigger it by hand: Actions -> payout-cron -> Run workflow.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {} # the job only calls the API; give GITHUB_TOKEN nothing
+
+jobs:
+  payout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: POST /internal/jobs/payout
+        env:
+          API_URL: ${{ vars.API_URL }}
+          JOB_TOKEN: ${{ secrets.JOB_TOKEN }}
+        run: |
+          test -n "$API_URL" || { echo "variable API_URL is not set"; exit 1; }
+          test -n "$JOB_TOKEN" || { echo "secret JOB_TOKEN is not set"; exit 1; }
+          curl -fsS -X POST "$API_URL/internal/jobs/payout" -H "X-Job-Token: $JOB_TOKEN"

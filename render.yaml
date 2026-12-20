@@ -1,0 +1,30 @@
+# Render Blueprint: deploys the FastAPI API as one Docker web service.
+# The database stays on Supabase (already migrated + seeded). Render only runs the Python app.
+#
+# Deploy: Render Dashboard -> New + -> Blueprint -> pick the ShebaKrishi repo. Render reads this file.
+# The three secrets below have sync: false, so Render asks for them in the dashboard; they are never committed.
+# Full walkthrough: notes/deploy-render.md (in the Aethermind workspace).
+services:
+  - type: web
+    name: sebakrishi-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Supabase session pooler, port 5432, ?sslmode=require. P1 has the value. Secret.
+      - key: JWT_SECRET
+        sync: false # 32+ chars. Generate: python -c "import secrets;print(secrets.token_urlsafe(32))"
+      - key: JOB_TOKEN
+        sync: false # 32+ chars. The payout cron sends it as X-Job-Token. Same generator as JWT_SECRET.
+      - key: ENV
+        value: staging # NOT production: demo OTP mode is allowed (there is no SMS gateway yet).
+      - key: OTP_DEMO_MODE
+        value: "true" # login code is returned in the API response. Needed for the demo (no SMS).
+      - key: CORS_ORIGINS
+        value: https://sheba-krishi.vercel.app # the Vercel frontend. Add preview URLs here if needed.
+      - key: PHOTO_DIR
+        value: photo_store # free tier disk is wiped on restart; grading photos do not persist (see notes).
