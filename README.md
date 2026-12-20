@@ -49,7 +49,7 @@ Farmer and hub screens are in English and Bangla; use the language switch in the
 
 ## Planned architecture (final round)
 
-On `main` today: the price forecast, order pooling, delivery routing and the API. Not on `main` today: the photo-grading model and farmer payouts through bKash (the demo uses a payment simulator). Check this line against `main` before every release.
+On `main` today: the price forecast, photo grading, order pooling, delivery routing and the API. Not on `main` today: real farmer payouts through bKash (the demo uses a payment simulator). Check this line against `main` before every release.
 
 - Price forecast: LightGBM trained on daily price data from the Department of Agricultural Marketing (DAM), compared against a seasonal-naive baseline.
 - Photo grading: MobileNetV3 with transfer learning, grading lots A, B or C from a hub photo.
