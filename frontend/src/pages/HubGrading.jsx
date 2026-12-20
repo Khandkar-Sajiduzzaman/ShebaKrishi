@@ -1,14 +1,13 @@
+import HubLiveGrading from "./HubLiveGrading";
 import { useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useNavigate } from "../lib/nav";
 import { CircleAlert, CircleCheck, RefreshCw, Send } from "lucide-react";
 import AppShell from "../components/AppShell";
-import Pending from "../components/Pending";
 import { SamplePhoto } from "../components/ProduceArt";
 import { Button, GradeMark, Money, Section } from "../components/ui";
 import { useLang } from "../i18n";
 import { useDemo } from "../lib/demo";
-import { useLive } from "../lib/useLive";
 import crops from "../demo/crops.json";
 import market from "../demo/market.json";
 
@@ -26,97 +25,11 @@ const checks = [
 ];
 
 export default function HubGrading() {
-  return useDemo() ? <DemoGrading /> : <LiveGrading />;
+  return useDemo() ? <DemoGrading /> : <HubLiveGrading />;
 }
 
 const barTone = { A: "bg-field", B: "bg-mustard", C: "bg-khata" };
 const photoIssues = ["photo_too_blurry", "photo_too_dark_or_bright"];
-
-// Logged in: show what the server decided for this lot (GET /lots/{id}). Nothing here is made up.
-function LiveGrading() {
-  const { t, lang, num, grade } = useLang();
-  const navigate = useNavigate();
-  const { lotId } = useParams();
-  const { state } = useLocation();
-  const { data: lot, error, reload } = useLive(`/lots/${lotId}`);
-  const crop = crops.find((c) => c.id === lot?.crop);
-  const r = lot?.gradeResult;
-  const issue = lot?.photoIssue ?? r?.photoQuality?.issue;
-
-  return (
-    <AppShell role="hub" narrow>
-      <h1 className="font-display text-2xl font-semibold text-ink">{t("grade.title")}</h1>
-      {!lot ? (
-        <Pending error={error} onRetry={reload} />
-      ) : (
-        <>
-          <p className="text-sm text-ink-3">
-            {lot.id}, {lot.farmerId}, {crop ? (lang === "bn" ? crop.bn : crop.en) : lot.crop}, {num(lot.weightG / 1000)} {t("kg")}
-          </p>
-          {state?.photo && <img src={state.photo} alt={t("lot.alt")} width="448" height="192" decoding="async" className="mt-4 h-48 w-full rounded-[10px] border border-line object-cover" />}
-
-          <div aria-live="polite" className="mt-6">
-            {lot.state === "recorded" ? (
-              <p role="alert" className="text-khata">
-                {t("grade.photoIssue", { why: t(`grade.issue.${photoIssues.includes(issue) ? issue : "photo_unreadable"}`) })}
-              </p>
-            ) : lot.state === "needs_review" ? (
-              <p role="alert" className="text-khata">
-                {t("grade.review", { why: t(`grade.reason.${r?.reason === "crop_mismatch" ? "crop_mismatch" : "low_confidence"}`) })}
-              </p>
-            ) : lot.grade ? (
-              <div className="flex items-center gap-4">
-                <GradeMark grade={lot.grade} size="lg" />
-                <div>
-                  <div className="font-display text-2xl font-semibold text-ink">
-                    {t("grade.label")} {grade(lot.grade)}
-                  </div>
-                  <div className="text-[15px] text-ink-2">
-                    {t("grade.confidence")} {num(Math.round((r?.confidence ?? 0) * 100))}%
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {r?.probabilities && (
-              <div className="mt-4 space-y-1.5">
-                {["A", "B", "C"].map((g) => {
-                  const p = Math.round((r.probabilities[g] ?? 0) * 100);
-                  return (
-                    <div key={g} className="grid grid-cols-[1.5rem_1fr_2.5rem] items-center gap-2 text-[13px] text-ink-3">
-                      <span className="font-display font-semibold text-ink">{grade(g)}</span>
-                      <div className="h-2 rounded-full bg-paper-2">
-                        <div className={`h-2 rounded-full ${barTone[g]}`} style={{ width: `${p}%` }} />
-                      </div>
-                      <span className="text-right">{num(p)}%</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {lot.state === "graded" && (
-              <Section>
-                <div className="text-sm text-ink-3">{t("grade.farmerGets")}</div>
-                {lot.farmerPricePoisha == null ? (
-                  <p className="text-ink-2">{t("lots.pricePending")}</p>
-                ) : (
-                  <Money value={(lot.farmerPricePoisha / 100) * (lot.weightG / 1000)} className="text-4xl text-field" />
-                )}
-              </Section>
-            )}
-          </div>
-
-          {r && <p className="mt-4 text-xs text-ink-3">{t("grade.model", { v: r.modelVersion })}</p>}
-          <p className="mt-2 text-xs text-ink-3">{t("grade.liveNote")}</p>
-          <Button variant="secondary" className="mt-4 w-full" onClick={() => navigate("/hub")}>
-            <RefreshCw size={16} aria-hidden="true" /> {t("grade.another")}
-          </Button>
-        </>
-      )}
-    </AppShell>
-  );
-}
 
 function DemoGrading() {
   const { t, lang, num, grade } = useLang();

@@ -65,7 +65,7 @@ describe("hub: record a lot (logged in)", () => {
     await user.upload(await screen.findByLabelText(/Take or upload a photo/), jpeg());
     await user.click(screen.getByRole("button", { name: "Grade this lot" }));
 
-    expect(await screen.findByText("Grade B")).toBeInTheDocument();
+    expect(await screen.findByText(/Final grade/)).toBeInTheDocument();
     const { init } = post();
     expect(init.body).toBeInstanceOf(FormData);
     expect(init.headers["Content-Type"]).toBeUndefined();
@@ -73,8 +73,7 @@ describe("hub: record a lot (logged in)", () => {
     expect(init.body.get("clientLotId")).toMatch(/^[A-Za-z0-9-]{8,40}$/);
     expect([init.body.get("farmerId"), init.body.get("crop"), init.body.get("kg")]).toEqual(["F-101", "tomato", "85"]);
     expect(init.body.get("photo").name).toBe("lot.jpg");
-    expect(screen.getByText(/Model confidence 75%/)).toBeInTheDocument(); // 0.75 from the server, shown as a percent
-    expect(screen.getByText("Waiting for the hub's price")).toBeInTheDocument();
+    expect(screen.getByText(/Model confidence:/)).toHaveTextContent("75%"); // 0.75 from the server, shown as a percent
     expect(document.body.textContent).not.toMatch(/NaN/);
   });
 
@@ -111,7 +110,7 @@ describe("hub: lot result (logged in)", () => {
   it("explains a lot that needs a second look", async () => {
     serve({ "/lots/L-1002": { ...lot, id: "L-1002", state: "needs_review", status: "needs_review", grade: null, gradeResult: { ...lot.gradeResult, grade: null, reason: "crop_mismatch" } } });
     renderAt("/hub/lots/L-1002", { as: "hub_agent" });
-    expect(await screen.findByText(/does not look like the crop you chose/)).toBeInTheDocument();
+    expect(await screen.findByText(/AI detected a different or unknown crop/)).toBeInTheDocument();
   });
 
   it("asks for another photo when the photo is blurry", async () => {

@@ -15,3 +15,8 @@ ml/grading/out/
 *.pt
 *.pth
 backend/photo_store/
+
+# Grading model artifact (deliver privately, not through Git)
+*.onnx
+*.onnx.data
+backend/models/
