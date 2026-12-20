@@ -320,6 +320,8 @@ export const dict = {
     "admin.models": "Models",
     "admin.modelsAside": "targets for the build round",
     "admin.target": "Target {x}",
+    "admin.live": "Live: {lgbm} of {total} price series on LightGBM; routes save {saved}% km over {runs} runs.",
+    "admin.noRuns": "No delivery runs planned yet.",
     "admin.measured": "{method}. Measured as {metric}.",
     "admin.runs": "Today's delivery runs",
     "admin.col.run": "Run",
@@ -650,6 +652,8 @@ export const dict = {
     "admin.models": "মডেল",
     "admin.modelsAside": "বিল্ড রাউন্ডের লক্ষ্য",
     "admin.target": "লক্ষ্য {x}",
+    "admin.live": "সরাসরি: {total}টি দামের সিরিজের {lgbm}টি LightGBM-এ; {runs}টি রানে রুটে {saved}% কিমি সাশ্রয়।",
+    "admin.noRuns": "এখনও কোনো ডেলিভারি রান পরিকল্পনা করা হয়নি।",
     "admin.measured": "{method}। পরিমাপ: {metric}।",
     "admin.runs": "আজকের ডেলিভারি রান",
     "admin.col.run": "রান",
@@ -722,6 +726,7 @@ export const bnData = {
   "over 30%": "৩০%-এর বেশি",
   "On the way": "পথে আছে",
   "Loading": "লোড হচ্ছে",
+  "Planned": "পরিকল্পিত",
   "Delivered": "পৌঁছেছে",
 };
 

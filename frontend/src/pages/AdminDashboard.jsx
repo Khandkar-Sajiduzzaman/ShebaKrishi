@@ -3,13 +3,23 @@ import AppShell from "../components/AppShell";
 import { Figure, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
 import admin from "../demo/admin.json";
+import { useDemo } from "../lib/demo";
+import { useLive } from "../lib/useLive";
+import Pending from "../components/Pending";
 
 const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
 
-const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field" };
+const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field", Planned: "plain" };
 
 export default function AdminDashboard() {
   const { t, lang, num, money, day, d } = useLang();
+  const demo = useDemo();
+  // Runs and model numbers are live; KPIs, weekly bars and the hubs table still read demo JSON (banner says so).
+  const liveRuns = useLive(demo ? null : "/admin/runs");
+  const liveModels = useLive(demo ? null : "/admin/models/metrics");
+  const runs = demo ? admin.runs : liveRuns.data?.runs;
+  const fc = liveModels.data?.forecast;
+  const rt = liveModels.data?.routing;
   return (
     <AppShell role="admin" sample next={{ to: "/", label: t("admin.next") }}>
       <h1 className="font-display text-3xl font-semibold text-ink">{t("admin.title")}</h1>
@@ -48,6 +58,11 @@ export default function AdminDashboard() {
               </li>
             ))}
           </ul>
+          {fc && rt && (
+            <p className="mt-3 text-[13px] text-ink-3">
+              {t("admin.live", { lgbm: num(fc.lgbmSeries), total: num(fc.seriesCount), saved: num(rt.kmSavedPct), runs: num(rt.runCount) })}
+            </p>
+          )}
         </Section>
       </div>
 
@@ -64,7 +79,7 @@ export default function AdminDashboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {admin.runs.map((r) => (
+              {(runs ?? []).map((r) => (
                 <tr key={r.id}>
                   <td className="py-2 text-ink">{r.id}</td>
                   <td className="py-2 text-ink-2">{d(r.hubs)}</td>
@@ -77,6 +92,8 @@ export default function AdminDashboard() {
               ))}
             </tbody>
           </table>
+          {!runs && <Pending error={liveRuns.error} onRetry={liveRuns.reload} />}
+          {runs?.length === 0 && <p className="mt-3 text-ink-3">{t("admin.noRuns")}</p>}
         </Section>
 
         <Section title={t("admin.hubs")} aside={t("admin.thisWeek")}>
