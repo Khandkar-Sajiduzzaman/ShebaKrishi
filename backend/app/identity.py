@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from .config import settings
@@ -52,8 +52,8 @@ def _throttle(phone: str) -> None:
     if len(_hits) > 10_000:  # bound memory against floods of made-up numbers
         for k in [k for k, v in _hits.items() if now - v[-1] > 3600]:
             del _hits[k]
-        if len(_hits) > 10_000:  # still flooded: forget everything rather than grow
-            _hits.clear()
+        if len(_hits) > 10_000 and phone not in _hits:  # still flooded: refuse new numbers, never wipe existing limits
+            raise ApiError(429, "otp_rate_limited", details={"retryAfterSec": RESEND_SEC})
     hits = [t for t in _hits.get(phone, []) if now - t < 3600]
     if (hits and now - hits[-1] < RESEND_SEC) or len(hits) >= MAX_PER_HOUR:
         raise ApiError(429, "otp_rate_limited", details={"retryAfterSec": RESEND_SEC})
@@ -67,6 +67,7 @@ def request_otp(body: PhoneIn, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.phone == body.phone, User.active))
     if not user:  # same answer for unknown phones: no account probing
         return out
+    db.execute(delete(OtpCode).where(OtpCode.phone == body.phone, OtpCode.expires_at < _now()))  # purge expired rows
     code = f"{secrets.randbelow(10**6):06d}"
     db.add(OtpCode(phone=body.phone, code_hash=_hash(body.phone, code), expires_at=_now() + OTP_TTL))
     db.commit()

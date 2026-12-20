@@ -16,8 +16,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _no_demo_in_production(self):
-        if self.env == "production" and self.otp_demo_mode:
-            raise ValueError("OTP_DEMO_MODE must be false when ENV=production")
+        if self.otp_demo_mode and self.env not in {"development", "staging"}:  # fail closed: a typo'd ENV must not leak codes
+            raise ValueError("OTP_DEMO_MODE is only allowed when ENV is development or staging")
         if self.job_token and len(self.job_token) < 32:  # empty is fine (jobs off); a short token is guessable
             raise ValueError("JOB_TOKEN must be at least 32 characters (or empty to disable jobs)")
         return self

@@ -143,3 +143,10 @@ def test_a_buyer_reads_only_their_own_order_and_admin_reads_all():
     assert client.get("/api/v1/orders/ORD-0", headers=login(BUYER)).status_code == 404
     # the same key from another buyer is a different order, never the first buyer's
     assert order(login(BUYER2)).status_code == 201 and order(login(BUYER2)).json()["id"] != oid
+
+
+def test_grams_of_rounds_half_up_not_half_even():
+    from app.orders.service import grams_of
+    assert grams_of(1.0005) == 1001  # 1000.5 g: half-up -> 1001, half-even -> 1000
+    assert grams_of(1.0025) == 1003  # 1002.5 g: half-up -> 1003, half-even -> 1002
+    assert grams_of(0.0005) == 1  # 0.5 g: half-up -> 1; half-even -> 0 would raise invalid_kg

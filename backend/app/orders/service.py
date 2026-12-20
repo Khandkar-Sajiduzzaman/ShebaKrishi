@@ -4,7 +4,7 @@ Money is integer poisha, weight integer grams. Rounding is half up on every line
 """
 import uuid
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -28,7 +28,7 @@ def rhu(grams: int, poisha_per_kg: int) -> int:
 
 
 def grams_of(kg: float) -> int:
-    g = (Decimal(str(kg)) * 1000).to_integral_value()
+    g = (Decimal(str(kg)) * 1000).to_integral_value(rounding=ROUND_HALF_UP)
     if not 0 < g <= 10**9:  # 1,000 t: stops absurd values before they reach the pool
         raise ApiError(422, "invalid_kg")
     return int(g)
