@@ -35,6 +35,7 @@ describe("placeOrder in mock mode (no VITE_API_URL)", () => {
     expect(s.totalPoisha).toBe(920000); // 200 kg x 46 taka
     expect(s.farmersPoisha).toBe(800000); // 200 kg x 40 taka
     expect(s.farmersPoisha + s.hubPoisha + s.deliveryPoisha + s.platformPoisha).toBe(s.totalPoisha);
+    expect(o.deliveryFee).toBe(s.deliveryPoisha / 100); // headline fee matches the split, not a stale 0
   });
 
   it("spreads a smaller order over the same farmers without losing a kg", async () => {

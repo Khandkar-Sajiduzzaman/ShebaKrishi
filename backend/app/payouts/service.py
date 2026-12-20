@@ -69,7 +69,10 @@ def run(db: Session) -> dict:
                                                Order.id.notin_(done)).order_by(Order.id).limit(1)
                            .with_for_update(skip_locked=True)).first()
         if not order:
-            return {"paid": paid}
+            stuck = db.scalar(select(func.count()).select_from(Payout).where(Payout.state == "needs_attention"))
+            if stuck:
+                log.warning("%s payout(s) need attention: no bKash number or phone", stuck)
+            return {"paid": paid, "needsAttention": stuck}
         oid = order.id
         done.add(oid)
         try:

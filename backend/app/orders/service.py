@@ -6,13 +6,14 @@ import uuid
 from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import clock, pricing
 from ..audit import audit
 from ..config import VAN_CAPACITY_G
+from ..db import next_id
 from ..errors import ApiError
 from ..lots.state import move
 from ..models import (Buyer, Crop, Farmer, Hub, HubAgent, LedgerEntry, Lot, Order, OrderAllocation, User)
@@ -41,21 +42,13 @@ def buyer_of(db: Session, user: User) -> Buyer:
     return b
 
 
-def _next_order_id(db: Session) -> str:
-    return f"ORD-{2291 + db.scalar(select(func.count()).select_from(Order))}"  # ids are strings: never max() them
-
-
-def _next_lot_id(db: Session) -> str:
-    return f"L-{1001 + db.scalar(select(func.count()).select_from(Lot))}"  # same scheme as lots/router.py
-
-
 def _existing(db: Session, buyer_id: str, key: str) -> Order | None:
     return db.scalars(select(Order).where(Order.buyer_id == buyer_id, Order.idempotency_key == key)).first()
 
 
 def _split_lot(db: Session, lot: Lot, take_g: int, user: User) -> None:
     """Keep take_g in `lot` and put the rest back on the shelf as a new listed lot with the same grade and price."""
-    rest = Lot(id=_next_lot_id(db), client_lot_id="split-" + uuid.uuid4().hex, hub_id=lot.hub_id,
+    rest = Lot(id=next_id(db, Lot, "L", 1001), client_lot_id="split-" + uuid.uuid4().hex, hub_id=lot.hub_id,
                farmer_id=lot.farmer_id, crop_id=lot.crop_id, weight_g=lot.weight_g - take_g, photo_key=lot.photo_key,
                state="listed", grade=lot.grade, farmer_price_poisha=lot.farmer_price_poisha,
                graded_at=lot.graded_at, parent_lot_id=lot.id)
@@ -92,7 +85,7 @@ def _try_place(db: Session, user: User, buyer: Buyer, crop: str, grade: str, gra
     if platform < 0:  # lots locked at a higher farmer price than today's margin allows: ask the buyer to look again
         raise ApiError(409, "price_changed", "price moved", {"price": gp.buyer_price_poisha / 100})
 
-    order = Order(id=_next_order_id(db), buyer_id=buyer.id, crop_id=crop, grade=grade, weight_g=grams,
+    order = Order(id=next_id(db, Order, "ORD", 2291), buyer_id=buyer.id, crop_id=crop, grade=grade, weight_g=grams,
                   buyer_price_poisha=gp.buyer_price_poisha, farmer_price_poisha=gp.farmer_price_poisha,
                   delivery_fee_poisha=0, state="placed", idempotency_key=key)
     db.add(order)
@@ -184,7 +177,7 @@ def view(db: Session, order: Order) -> dict:
     van = hub_pos[0]  # shortcut: no live van yet; the planner (P2) and delivery runs replace this on Dec 17+
     return {"id": order.id, "buyer": buyer.business_name, "crop": crop, "grade": order.grade,
             "kg": order.weight_g / 1000, "price": order.buyer_price_poisha / 100,
-            "farmerPrice": order.farmer_price_poisha / 100, "deliveryFee": order.delivery_fee_poisha / 100,
+            "farmerPrice": order.farmer_price_poisha / 100, "deliveryFee": delivery / 100,
             "state": order.state, "pool": pool_rows,
             "split": {"totalPoisha": total, "farmersPoisha": farmer_p, "hubPoisha": hub_p,
                       "deliveryPoisha": delivery, "platformPoisha": total - farmer_p - hub_p - delivery},

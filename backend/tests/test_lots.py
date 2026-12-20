@@ -56,6 +56,16 @@ def test_second_lot_gets_next_id():
     assert post_lot(h, cid=CID[:-1] + "2").json()["id"] == "L-1002"
 
 
+def test_next_id_skips_a_gap_never_collides():
+    from app.db import next_id
+    with app_db.SessionLocal() as s:
+        for lid in ("L-1001", "L-1003"):  # L-1002 deleted: a count would reuse it and collide with L-1003
+            s.add(Lot(id=lid, client_lot_id="gap-" + lid, hub_id="H-1", farmer_id="F-101",
+                      crop_id="tomato", weight_g=1000, state="listed"))
+        s.commit()
+        assert next_id(s, Lot, "L", 1001) == "L-1004"
+
+
 def test_key_must_equal_client_lot_id():
     assert post_lot(hdr(AGENT1), key="other-key-12345").json()["error"]["code"] == "idempotency_key_mismatch"
 

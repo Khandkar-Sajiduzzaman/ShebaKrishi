@@ -84,7 +84,7 @@ def test_job_endpoint_needs_the_token(monkeypatch):
     assert job(token="").status_code == 401
     monkeypatch.setattr(settings, "job_token", TOKEN)
     assert job("nope").status_code == 404
-    assert job().json() == {"job": "payout", "paid": 0}
+    assert job().json() == {"job": "payout", "paid": 0, "needsAttention": 0}
 
 
 def test_payout_pays_each_farmer_once_and_ledger_stays_zero():
@@ -118,7 +118,7 @@ def test_farmer_without_a_phone_is_flagged_not_paid():
         f.user_id = None
         s.commit()
     deliver(o["id"], login(BUYER))
-    job()
+    assert job().json()["needsAttention"] == 1  # the stuck payout is surfaced, not silently skipped
     with app_db.SessionLocal() as s:
         bad = s.scalars(select(Payout).where(Payout.farmer_id == "F-117")).one()
         assert bad.state == "needs_attention" and bad.last_error

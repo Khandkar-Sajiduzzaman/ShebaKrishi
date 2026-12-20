@@ -37,7 +37,7 @@ function mockOrder({ crop, grade, kg }) {
     kg,
     price: offer.price,
     farmerPrice,
-    deliveryFee: 0,
+    deliveryFee: delivery / 100,
     state: "placed",
     pool: pool.filter((p) => p.kg > 0),
     split: {

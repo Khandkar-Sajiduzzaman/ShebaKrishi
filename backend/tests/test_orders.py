@@ -52,6 +52,7 @@ def test_order_splits_to_the_poisha_and_ledger_sums_to_zero():
     sp = o["split"]
     assert sp["farmersPoisha"] + sp["hubPoisha"] + sp["deliveryPoisha"] + sp["platformPoisha"] == sp["totalPoisha"]
     assert sp["platformPoisha"] >= 0 and o["kg"] == 33.333 and o["price"] == 41 and o["farmerPrice"] == 35
+    assert o["deliveryFee"] == sp["deliveryPoisha"] / 100  # the headline fee matches the locked split, not a stale 0
     assert round(sum(p["kg"] for p in o["pool"]), 3) == 33.333
     assert max(p["kg"] for p in o["pool"]) <= 33.333 * 0.5 + 0.001  # no farmer above half the order
     with app_db.SessionLocal() as s:

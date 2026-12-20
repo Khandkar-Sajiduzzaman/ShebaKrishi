@@ -6,12 +6,13 @@ from decimal import Decimal
 
 from fastapi import APIRouter, Depends, File, Form, Header, Response, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import pricing
 from ..audit import audit
+from ..db import next_id
 from ..deps import get_db, require_role
 from ..errors import ApiError
 from ..models import Crop, Farmer, GradeResult, HubAgent, Lot, User
@@ -52,10 +53,6 @@ def _summary(db: Session, lot: Lot) -> dict:
     if issue:
         out["photoIssue"] = issue
     return out
-
-
-def _next_id(db: Session) -> str:
-    return f"L-{1001 + db.scalar(select(func.count()).select_from(Lot))}"  # ids are strings: never sort or max() them
 
 
 def _grams(kg: str) -> int:
@@ -132,7 +129,7 @@ def create_lot(response: Response,
         raise ApiError(422, "unknown_farmer")
 
     for _ in range(5):
-        lot = Lot(id=_next_id(db), client_lot_id=client_lot_id, hub_id=hub_id, farmer_id=farmer_id,
+        lot = Lot(id=next_id(db, Lot, "L", 1001), client_lot_id=client_lot_id, hub_id=hub_id, farmer_id=farmer_id,
                   crop_id=crop, weight_g=grams, state="recorded")
         db.add(lot)
         try:
