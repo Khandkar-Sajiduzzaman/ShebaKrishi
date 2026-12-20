@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from app.logistics.routing import haversine_km as routing_haversine_km
 from app.orders import pooling
 from app.orders.pooling import InsufficientSupply, PoolLot, haversine_km, pool
 
@@ -131,12 +132,27 @@ def test_farmer_cap_is_relaxed_in_pass_2_when_it_cannot_be_kept():
     assert plan == [("L-1", 500 * KG)]
 
 
+# ---- the distance helper is shared with routing, unchanged -------------------------
+def test_distance_is_unchanged_after_sharing_the_routing_helper():
+    # pinned outputs of the old pooling formula (Dec 15 pack worked example): same km to 9 significant figures
+    assert haversine_km(HUBS["H-1"], BUYER) == pytest.approx(40.846472286760225, rel=1e-9)
+    assert haversine_km(HUBS["H-2"], BUYER) == pytest.approx(25.844780207665398, rel=1e-9)
+    assert haversine_km(HUBS["H-1"], HUBS["H-2"]) == pytest.approx(18.043206752661078, rel=1e-9)
+    assert haversine_km(BUYER, BUYER) == 0.0
+    # the tuple helper is exactly the routing one, not a second copy of the formula
+    assert haversine_km(HUBS["H-2"], BUYER) == routing_haversine_km(*HUBS["H-2"], *BUYER)
+
+
 # ---- the module stays pure ----------------------------------------------------------
 def test_module_imports_no_database_or_web_code():
     tree = ast.parse(Path(pooling.__file__).read_text(encoding="utf-8"))
     names = {n.names[0].name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)}
     names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-    assert not names & {"sqlalchemy", "fastapi", "app", "pydantic"}
+    assert not names & {"sqlalchemy", "fastapi", "pydantic"}
+    # the shared distance helper is the one allowed app import; nothing else from the web/DB stack
+    full = {n.names[0].name for n in ast.walk(tree) if isinstance(n, ast.Import)}
+    full |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+    assert {m for m in full if m.split(".")[0] == "app"} <= {"app.logistics.routing"}
 
 
 # ---- 200 random cases: the rules must hold for every one ------------------------------

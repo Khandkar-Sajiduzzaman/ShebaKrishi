@@ -8,6 +8,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
+from app.logistics.routing import haversine_km as _haversine_km
+
 FARMER_CAP = 0.5  # no farmer supplies more than this share of one order, if it can be avoided
 
 
@@ -27,11 +29,11 @@ class InsufficientSupply(Exception):
 
 
 def haversine_km(a: tuple[float, float], b: tuple[float, float]) -> float:
-    """Straight-line distance in km between two (lat, lng) points on the Earth."""
-    (lat1, lng1), (lat2, lng2) = a, b
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lng2 - lng1) / 2) ** 2
-    return 2 * 6371.0088 * math.asin(math.sqrt(h))
+    """Straight-line distance in km between two (lat, lng) points on the Earth.
+
+    The formula lives in app/logistics/routing.py (P2); this tuple wrapper keeps the pooling call shape.
+    """
+    return _haversine_km(*a, *b)
 
 
 def _utc(ts: datetime) -> datetime:
