@@ -257,7 +257,7 @@ def _load_order_specs(db: Session, order_ids: list[str] | None = None) -> list[O
     q = select(Order).where(Order.state == "placed")
     if order_ids:
         q = select(Order).where(Order.id.in_(order_ids), Order.state == "placed")
-    orders = db.scalars(q.order_by(Order.id)).all()
+    orders = db.scalars(q.order_by(Order.id).with_for_update(skip_locked=True)).all()  # no-op on SQLite
     if not orders:
         return []
 
