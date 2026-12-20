@@ -29,6 +29,15 @@ def test_baselines_ignore_everything_after_the_origin():
     assert last_value(p, 100, 5) == last_value(q, 100, 5)
 
 
+def test_seasonal_naive_short_history_never_wraps_to_the_future():
+    p = np.arange(20, dtype=float) * 100 + 4000  # rising, so a wrap to the array tail is obvious
+    q = p.copy()
+    q[3:] = 1.0  # wreck everything after origin 2
+    for h in range(1, 8):
+        assert seasonal_naive(p, 2, h) == seasonal_naive(q, 2, h)
+    assert seasonal_naive(p, 2, 1) == p[2]  # no same weekday last week yet -> today's price, not prices[-4]
+
+
 def test_fill_gaps_carries_short_gaps_but_not_long_ones():
     d = pd.date_range("2026-01-01", periods=10)
     df = pd.DataFrame({"market_id": "dhaka", "crop_id": "tomato", "date": d, "price": np.arange(1.0, 11)})
