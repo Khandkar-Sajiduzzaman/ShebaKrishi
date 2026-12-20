@@ -7,7 +7,7 @@ A hub-assisted B2B marketplace that connects small farmers in Bangladesh directl
 - Code: https://github.com/Khandkar-Sajiduzzaman/ShebaKrishi
 - Live mockup: https://sheba-krishi.vercel.app/
 - Pitch deck (PDF): https://drive.google.com/file/d/1Erpl_blr6Igu5UYL_SX6rCB1UAu56CsQ/view?usp=sharing
-- Demo video (YouTube, unlisted): [link to be added]
+- Demo video (YouTube, unlisted): https://youtu.be/0oxzKfSxO0U
 
 ## The problem
 
