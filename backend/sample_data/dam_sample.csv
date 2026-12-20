@@ -1,0 +1,6 @@
+date,market,commodity,price_type,min,max
+2026-12-10,Dhaka,Tomato,wholesale,38,42
+2026-12-10,Dhaka,Tomato,retail,50,56
+2026-12-10,Dhaka,Potato,wholesale,28,30
+2026-12-10,Dhaka,Onion-local,wholesale,70,74
+2026-12-10,Dhaka,Brinjal,wholesale,40,44
