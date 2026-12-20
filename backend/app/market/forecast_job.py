@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app import clock
 from app.db import SessionLocal
+from app.market.accuracy import realized_accuracy
 from app.models import Crop, Forecast, MarketPrice
 
 log = logging.getLogger("market.forecast_job")
@@ -297,6 +298,7 @@ def forecast_metrics_summary(db: Session, run_date: date | None = None) -> dict:
             "lgbmSeries": 0,
             "fallbackSeries": 0,
             "staleData": latest_dam is None,
+            "accuracy": realized_accuracy(db),
         }
 
     rows = db.scalars(select(Forecast).where(Forecast.run_date == latest_run, Forecast.horizon == 1)).all()
@@ -311,6 +313,7 @@ def forecast_metrics_summary(db: Session, run_date: date | None = None) -> dict:
         "seriesCount": len(rows),
         "lgbmSeries": lgbm_count,
         "fallbackSeries": fallback_count,
+        "accuracy": realized_accuracy(db),
     }
 
 
