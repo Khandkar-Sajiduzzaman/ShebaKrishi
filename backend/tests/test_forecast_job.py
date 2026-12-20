@@ -72,6 +72,30 @@ def test_short_history_falls_back_cleanly():
     assert res["rows_written"] == 7
 
 
+def test_forecast_fills_long_gaps_forward_without_splicing_weekdays():
+    run_d = date(2026, 12, 12)
+    weekly = [0, 120, 260, 180, -80, -220, -140]
+    start = run_d - timedelta(days=59)
+    with db.SessionLocal() as s:
+        for i in range(60):
+            if 53 <= i <= 57:  # 5-day gap > MAX_GAP_DAYS, so fill_gaps leaves NaNs the job must fill
+                continue
+            s.add(MarketPrice(market_id="manikganj", crop_id="tomato", date=start + timedelta(days=i),
+                              wholesale_poisha=4000 + weekly[i % 7], source="dam"))
+        s.commit()
+        res = forecast_series(s, "manikganj", "tomato", run_date=run_d)
+        rows = {r.horizon: r for r in s.query(Forecast).filter_by(
+            market_id="manikganj", crop_id="tomato", run_date=run_d).all()}
+    assert res["model"] == "seasonal_naive" and res["fallback_reason"] == "long_price_gap"
+    assert res["rows_written"] == 7 and len(rows) == 7
+    # Days 53-57 carry forward from day 52; lag 7 must stay on the same weekday, not a spliced one.
+    p52, p58, p59 = (4000 + weekly[i % 7] for i in (52, 58, 59))
+    expected = {1: p52, 2: p52, 3: p52, 4: p52, 5: p52, 6: p58, 7: p59}
+    for h, want in expected.items():
+        assert rows[h].price_poisha == want, (h, rows[h].price_poisha, want)
+        assert rows[h].low_poisha <= rows[h].price_poisha <= rows[h].high_poisha
+
+
 def test_advice_rule_respects_crop_freshness_window():
     forecasts = [
         {"horizon": 1, "price_poisha": 4050, "low_poisha": 3950, "high_poisha": 4150},

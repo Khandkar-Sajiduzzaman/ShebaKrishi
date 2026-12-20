@@ -208,12 +208,13 @@ def forecast_series(
     points = None
 
     has_recent_nan = len(series) >= 35 and bool(np.isnan(series[-35:]).any())
+    # Carry long gaps forward (past-only): dropping NaNs misaligns lag 7; interpolating leaks future prices.
+    series = pd.Series(series).ffill().to_numpy(dtype=float)
     if not is_stale and ml_available and len(series) >= MIN_LGBM_HISTORY and not has_recent_nan:
-        # Run rolling-origin evaluation on the non-NaN tail to verify LightGBM beats seasonal-naive.
-        clean_tail = series[~np.isnan(series)]
-        eval_days = min(FULL_EVAL_DAYS, len(clean_tail) - 35 - 7)
+        # Run rolling-origin evaluation on the gap-filled series to verify LightGBM beats seasonal-naive.
+        eval_days = min(FULL_EVAL_DAYS, len(series) - 35 - 7)
         if eval_days >= 7:
-            scores = report_all(clean_tail, days=eval_days, refit_every=14)
+            scores = report_all(series, days=eval_days, refit_every=14)
             lgbm_mape = round(scores["lgbm"]["mean"], 3)
             baseline_mape = round(scores["seasonal_naive"]["mean"], 3)
             beats = scores["beats_seasonal_naive"]
@@ -243,14 +244,13 @@ def forecast_series(
             fallback_reason = "ml_package_unavailable"
 
     # Build 7 horizons using either LightGBM or honest seasonal-naive fallback.
-    clean_series = series[~np.isnan(series)]
     if points is None:
         for h in range(1, 8):
             if ml_available:
-                pt = seasonal_naive_band(clean_series, h)
+                pt = seasonal_naive_band(series, h)
                 lo_p, mid_p, hi_p = pt.low_poisha, pt.price_poisha, pt.high_poisha
             else:
-                lo_p, mid_p, hi_p = _pure_seasonal_naive_band(clean_series, h)
+                lo_p, mid_p, hi_p = _pure_seasonal_naive_band(series, h)
             _upsert_forecast_row(db, market_id, crop_id, run_date, h, lo_p, mid_p, hi_p, chosen_model, model_version)
     else:
         for pt in points:
