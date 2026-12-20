@@ -26,11 +26,11 @@ With ShebaKrishi the same kilo of tomatoes pays the farmer ৳40 and costs the b
 
 UN Sustainable Development Goal target 2.3: double the agricultural productivity and incomes of small-scale food producers.
 
-## Round 1 status
+## Build status
 
-Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:00 PM. `backend/` holds the FastAPI skeleton (health check only so far). Run it with `cd backend`, `python -m venv .venv`, `.venv\Scripts\pip install -r requirements.txt`, `.venv\Scripts\pytest`.
+Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:00 PM. `backend/` holds the FastAPI API (login, lots, offers, orders, price forecast, delivery routing) and its tests. Run it with `cd backend`, `python -m venv .venv`, `.venv\Scripts\pip install -r requirements.txt`, `.venv\Scripts\pytest`.
 
-The screens still read hardcoded JSON in `frontend/src/demo`; no screen calls the API yet, and there is no AI model in this repo yet. Every name, price, grade, forecast and model figure shown in the mockup is sample data.
+With `VITE_REQUIRE_LOGIN` on, the login, farmer and buyer-ordering screens read the live API. The rest of each screen, and the whole `/demo` route, still read the sample JSON in `frontend/src/demo`. Every name, price, grade, forecast and model figure that comes from that JSON is sample data.
 
 ## Screens
 
@@ -49,13 +49,13 @@ Farmer and hub screens are in English and Bangla; use the language switch in the
 
 ## Planned architecture (final round)
 
-None of this is built yet. It is the plan for the build round.
+On `main` today: the price forecast, order pooling, delivery routing and the API. Not on `main` today: the photo-grading model and farmer payouts through bKash (the demo uses a payment simulator). Check this line against `main` before every release.
 
 - Price forecast: LightGBM trained on daily price data from the Department of Agricultural Marketing (DAM), compared against a seasonal-naive baseline.
 - Photo grading: MobileNetV3 with transfer learning, grading lots A, B or C from a hub photo.
 - Order pooling and routing: an assignment step that pools farmer lots into buyer orders, and vehicle routing with Google OR-Tools.
 - Farmer payouts through bKash.
-- A backend API and database behind the existing screens, replacing the mock JSON.
+- A backend API and database behind the screens, replacing the sample JSON screen by screen.
 
 ## Run locally
 
@@ -105,10 +105,13 @@ They cover every route, the demo path links, the language switch, each role's in
 Claude Code (Anthropic) was used to help write the mockup code and copy, and the backend skeleton in `backend/` (started Dec 11). The team reviewed and edited everything.
 
 - Maliha (P2): used Claude to draft the price importer and forecast baseline, and Antigravity to help complete LightGBM forecasting, OR-Tools routing, and tests; I ran, tested and reviewed everything myself.
+- Arfa (P4): used Claude Code to help write the frontend (login, role guard, live farmer and hub screens, Bangla translation, touch and focus polish); I ran, tested and reviewed it myself.
 
-Open-source libraries used (see `frontend/package.json` and `backend/requirements.txt`):
+Open-source libraries used (see `frontend/package.json`, `backend/requirements.txt` and `ml/requirements.txt`):
 
-- FastAPI, Uvicorn, SQLAlchemy, Alembic, psycopg, pydantic-settings (backend)
+- FastAPI, Uvicorn, SQLAlchemy, Alembic, psycopg, pydantic-settings, PyJWT, python-multipart (backend)
+- Google OR-Tools (delivery routing); LightGBM, pandas, scikit-learn, NumPy, Pillow (price forecast and photo checks)
+- pytest and httpx (backend tests)
 
 - React and React DOM
 - React Router
