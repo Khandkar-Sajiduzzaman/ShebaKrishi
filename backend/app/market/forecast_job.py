@@ -12,11 +12,10 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app import clock
 from app.db import SessionLocal
 from app.models import Crop, Forecast, MarketPrice
 
@@ -36,6 +35,8 @@ def _ensure_ml_path() -> None:
 
 def _pure_seasonal_naive_band(prices: np.ndarray, h: int) -> tuple[int, int, int]:
     """Zero-dependency fallback matching ml.forecast.model.seasonal_naive_band."""
+    import numpy as np  # lazy: the web app imports this module on Render, which has no numpy
+
     n = len(prices)
     point = float(prices[n - 1 + h - 7]) if n >= 7 else float(prices[-1])
     if n >= 14:
@@ -171,6 +172,9 @@ def forecast_series(
     stale_days = (run_date - latest_date).days
     is_stale = stale_days > max_stale_days
 
+    import numpy as np  # lazy: see _pure_seasonal_naive_band
+    import pandas as pd
+
     df_raw = pd.DataFrame(
         {
             "market_id": market_id,
@@ -271,7 +275,7 @@ def forecast_series(
 
 def run_all_forecasts(db: Session, run_date: date | None = None) -> list[dict]:
     """Run forecasts for every (market_id, crop_id) present in MarketPrice."""
-    run_date = run_date or date.today()
+    run_date = run_date or clock.today()
     pairs = db.execute(
         select(MarketPrice.market_id, MarketPrice.crop_id)
         .where(MarketPrice.source == "dam")
