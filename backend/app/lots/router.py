@@ -228,7 +228,7 @@ def publish_lot(lot_id: str, user: User = Depends(require_role("hub_agent")), db
     if lot.state == "graded":  # any other state fails in move() with 409 illegal_transition
         gp = pricing.grade_price(db, lot.crop_id, lot.grade)
         if not gp:
-            raise ApiError(409, "no_price", f"no {lot.crop_id} grade {lot.grade} price entered in the last 3 days")
+            raise ApiError(409, "no_price", f"no {lot.crop_id} grade {lot.grade} price has been entered yet")
         lot.farmer_price_poisha = gp.farmer_price_poisha  # locked here: later price changes do not touch this lot
     move(db, lot, "listed", user, "lot.publish", farmerPricePoisha=lot.farmer_price_poisha)
     db.commit()

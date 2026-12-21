@@ -67,6 +67,20 @@ def test_publish_without_any_price_is_409_no_price():
     assert rows(Lot)[0].state == "graded"
 
 
+def test_old_price_is_still_used_when_it_is_the_latest_in_the_db():
+    h = hdr(AGENT1)
+    lot = graded_lot(h)
+    with app_db.SessionLocal() as s:
+        s.execute(delete(GradePrice))
+        s.add(GradePrice(crop_id="tomato", grade="B", date=clock.today() - timedelta(days=10),
+                         farmer_price_poisha=3100, buyer_price_poisha=3700))
+        s.commit()
+    r = publish(h, lot)
+    assert r.status_code == 200 and r.json()["farmerPricePoisha"] == 3100
+    offers = client.get("/api/v1/offers?crop=tomato", headers=hdr(BUYER)).json()
+    assert len(offers) == 1 and offers[0]["price"] == 37.0
+
+
 def test_publish_uses_latest_price_up_to_today_not_future():
     h = hdr(AGENT1)
     lot = graded_lot(h)

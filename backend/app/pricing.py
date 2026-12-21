@@ -11,11 +11,11 @@ MAX_AGE_DAYS = 3  # architecture.md section 6: older prices are stale
 
 
 def grade_price(db: Session, crop_id: str, grade: str) -> GradePrice | None:
-    """Today's GradePrice, or the latest from the last 3 days if today's was not entered yet."""
+    """The newest GradePrice on or before today, however old it is. Buyers and publish always see the latest
+    price in the database; crops.py still marks it stale when it is older than MAX_AGE_DAYS."""
     today = clock.today()
     return db.scalars(select(GradePrice).where(
-        GradePrice.crop_id == crop_id, GradePrice.grade == grade,
-        GradePrice.date <= today, GradePrice.date >= today - timedelta(days=MAX_AGE_DAYS)
+        GradePrice.crop_id == crop_id, GradePrice.grade == grade, GradePrice.date <= today
     ).order_by(GradePrice.date.desc()).limit(1)).first()
 
 
