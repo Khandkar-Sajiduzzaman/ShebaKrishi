@@ -62,7 +62,7 @@ def _split_lot(db: Session, lot: Lot, take_g: int, user: User) -> None:
 def _try_place(db: Session, user: User, buyer: Buyer, crop: str, grade: str, grams: int, key: str) -> Order:
     gp = pricing.grade_price(db, crop, grade)
     if not gp:
-        raise ApiError(409, "no_price", f"no {crop} grade {grade} price entered in the last 3 days")
+        raise ApiError(409, "no_price", f"no {crop} grade {grade} price has been entered yet")
     lots = db.scalars(select(Lot).where(Lot.state == "listed", Lot.crop_id == crop, Lot.grade == grade)
                       .order_by(Lot.id).with_for_update(skip_locked=True)).all()  # no-op on SQLite
     by_id = {lot.id: lot for lot in lots}

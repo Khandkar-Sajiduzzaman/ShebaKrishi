@@ -4,18 +4,16 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import clock
 from .models import GradePrice, PaikarQuote
 
 MAX_AGE_DAYS = 3  # architecture.md section 6: older prices are stale
 
 
 def grade_price(db: Session, crop_id: str, grade: str) -> GradePrice | None:
-    """Today's GradePrice, or the latest from the last 3 days if today's was not entered yet."""
-    today = clock.today()
+    """The newest GradePrice in the database, whatever its date (demo: no date matching). Buyers and publish
+    always see the latest price; crops.py still marks it stale when it is older than MAX_AGE_DAYS."""
     return db.scalars(select(GradePrice).where(
-        GradePrice.crop_id == crop_id, GradePrice.grade == grade,
-        GradePrice.date <= today, GradePrice.date >= today - timedelta(days=MAX_AGE_DAYS)
+        GradePrice.crop_id == crop_id, GradePrice.grade == grade
     ).order_by(GradePrice.date.desc()).limit(1)).first()
 
 
