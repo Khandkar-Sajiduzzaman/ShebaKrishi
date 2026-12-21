@@ -43,6 +43,12 @@ describe("login page", () => {
     expect(screen.getByRole("button", { name: /Send a new code in 60 s/ })).toBeDisabled();
   });
 
+  it("hints the demo number of the page the visitor was headed to", async () => {
+    fakeServer();
+    renderAt("/buyer");
+    expect(await screen.findByText("Example: 01700000004")).toBeInTheDocument();
+  });
+
   it("shows no demo code when the server sends none", async () => {
     fakeServer({ request: json(200, { sent: true, retryAfterSec: 60 }) });
     const { user } = renderAt("/login");

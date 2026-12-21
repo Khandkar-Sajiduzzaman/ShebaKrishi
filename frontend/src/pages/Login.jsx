@@ -13,6 +13,8 @@ const toE164 = (raw) => {
   const d = raw.replace(/[\s-]/g, "").replace(/^\+/, "");
   return "+" + (d.startsWith("01") ? "88" + d : d);
 };
+// Demo number shown as the hint, by the page the visitor was headed to (seed.py); farmer is the default.
+const HINT = { "/buyer": "01700000004", "/hub": "01700000002", "/admin": "01700000001" };
 const phoneOk = (p) => /^\+8801\d{9}$/.test(p);
 
 export default function Login() {
@@ -97,7 +99,7 @@ export default function Login() {
               aria-describedby="login-hint login-error"
               className={field}
             />
-            <span id="login-hint" className="mt-1 block text-[13px] text-ink-3">{t("login.phoneHint")}</span>
+            <span id="login-hint" className="mt-1 block text-[13px] text-ink-3">{t("login.phoneHint", { n: num(HINT[Object.keys(HINT).find((p) => from?.startsWith(p))] ?? "01711000101") })}</span>
           </div>
           <p id="login-error" role="alert" className="text-sm text-khata">{error}</p>
           <Button type="submit" size="lg" className="w-full" disabled={busy}>{t("login.send")}</Button>
