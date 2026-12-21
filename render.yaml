@@ -26,5 +26,5 @@ services:
         value: "true" # login code is returned in the API response. Needed for the demo (no SMS).
       - key: CORS_ORIGINS
         value: https://sheba-krishi.vercel.app # the Vercel frontend. Add preview URLs here if needed.
-      - key: PHOTO_DIR
-        value: photo_store # free tier disk is wiped on restart; grading photos do not persist (see notes).
+      - key: GRADER_MODEL_URL
+        sync: false # Direct link to grader.onnx (the V1 model, not in git). Render fetches it at start and checks its SHA-256. Unset = lots go to manual review.

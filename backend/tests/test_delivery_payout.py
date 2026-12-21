@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from app import db as app_db
 from app.config import settings
 from app.models import AuditLog, Buyer, Farmer, LedgerEntry, Lot, Order, Payout, User
-from tests.test_lots import ADMIN, AGENT1, AGENT2, FARMER, client, local_store, rows  # noqa: F401
+from tests.test_lots import ADMIN, AGENT1, AGENT2, FARMER, client, rows
 from tests.test_orders import BUYER, BUYER2, STOCK, login, order, stock, _tokens  # noqa: F401
 
 TOKEN = "job-token-" + "x" * 32

@@ -4,6 +4,6 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
     && useradd --system --no-create-home app
 COPY . .
-RUN mkdir -p /srv/photo_store && chown app:app /srv/photo_store
+RUN mkdir -p /srv/models && chown app:app /srv/models
 USER app
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "python scripts/fetch_grader.py && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

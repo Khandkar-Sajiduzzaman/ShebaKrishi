@@ -6,7 +6,7 @@ from PIL import Image
 
 from app.lots import grading, quality
 from tests.photos import fruit_jpeg
-from tests.test_lots import AGENT1, client, hdr, local_store, post_lot  # noqa: F401  (local_store is an autouse fixture)
+from tests.test_lots import AGENT1, client, hdr, post_lot
 
 pytestmark = pytest.mark.real_grader
 

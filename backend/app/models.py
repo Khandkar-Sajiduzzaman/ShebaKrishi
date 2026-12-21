@@ -183,6 +183,14 @@ class Lot(Base, Stamped):
                       Index("ix_lot_hub_state", "hub_id", "state"))  # hub agent's queue
 
 
+class LotPhoto(Base):
+    """The JPEG the hub agent took. Kept in the database: the server's disk is wiped on every deploy,
+    so a photo stored there would vanish while its lot row stayed."""
+    __tablename__ = "lot_photos"
+    lot_id: Mapped[str] = mapped_column(ForeignKey("lots.id"), primary_key=True)
+    data: Mapped[bytes] = mapped_column(sa.LargeBinary)  # Postgres bytea; at most 5 MB, see MAX_PHOTO in lots/router.py
+
+
 class GradeResult(Base, Stamped):
     """One row per grading attempt; the latest row decides."""
     __tablename__ = "grade_results"

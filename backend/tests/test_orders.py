@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from app import db as app_db
 from app.models import Buyer, LedgerEntry, Lot, Order, OrderAllocation, User
 from app.orders.service import rhu
-from tests.test_lots import ADMIN, AGENT1, FARMER, client, hdr, local_store, rows  # noqa: F401
+from tests.test_lots import ADMIN, AGENT1, FARMER, client, hdr, rows
 
 BUYER, BUYER2 = "+8801700000004", "+8801700000099"
 KEY = "order-key-0001"
