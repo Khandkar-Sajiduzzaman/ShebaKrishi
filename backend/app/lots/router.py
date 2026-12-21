@@ -18,7 +18,7 @@ from ..errors import ApiError
 from ..models import Crop, Farmer, GradeResult, HubAgent, Lot, User
 from . import grading, gradcam
 from .state import move
-from .storage import store
+from .storage import put as put_photo, read as read_photo
 
 router = APIRouter(prefix="/api/v1/lots", tags=["lots"])
 log = logging.getLogger("lots")
@@ -144,7 +144,7 @@ def create_lot(response: Response,
     else:
         raise ApiError(503, "try_again")
     lot.photo_key = f"lots/{lot.id}/{uuid.uuid4().hex}.jpg"
-    store.put(lot.photo_key, data)
+    put_photo(db, lot.id, data)
     audit(db, user, "lot.create", "lot", lot.id, None, {"state": "recorded", "crop": crop, "weightG": grams})
     _apply_grading(db, lot, user, data)
     db.commit()
@@ -169,7 +169,7 @@ def get_lot(lot_id: str, user: User = Depends(require_role("hub_agent", "admin")
                         .order_by(GradeResult.id.desc()).limit(1)).first()
     return {**_summary(db, lot), "farmerId": lot.farmer_id, "hubId": lot.hub_id, "crop": lot.crop_id,
             "weightG": lot.weight_g, "grade": lot.grade, "farmerPricePoisha": lot.farmer_price_poisha,
-            "photoUrl": store.url(lot.photo_key) if lot.photo_key else None,
+            "photoUrl": None,  # photos need the login token, so the screen fetches /photo itself
             "gradeResult": _grade_result(gr), "aiGradeResult": _grade_result(ai)}
 
 
@@ -179,7 +179,7 @@ def get_photo(lot_id: str, user: User = Depends(require_role("hub_agent", "admin
     if not lot.photo_key:
         raise ApiError(404, "photo_not_found")
     try:
-        data = store.read(lot.photo_key)
+        data = read_photo(db, lot.id)
     except FileNotFoundError:
         raise ApiError(404, "photo_not_found")
     return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
@@ -194,7 +194,7 @@ def get_gradcam(lot_id: str, response: Response,
             or not gr.probabilities or not lot.photo_key):
         raise ApiError(409, "gradcam_not_available")
     try:
-        result = gradcam.generate(store.read(lot.photo_key), gr.probabilities)
+        result = gradcam.generate(read_photo(db, lot.id), gr.probabilities)
     except Exception:
         log.exception("Grad-CAM unavailable for %s", lot.id)
         raise ApiError(503, "gradcam_unavailable")
@@ -246,7 +246,7 @@ def retake_photo(lot_id: str, photo: UploadFile = File(), user: User = Depends(r
         move(db, lot, "recorded", user, "lot.photo_retake")  # graded only; 409 for every other state
         lot.grade = lot.graded_at = None
     lot.photo_key = f"lots/{lot.id}/{uuid.uuid4().hex}.jpg"
-    store.put(lot.photo_key, data)  # shortcut: the old photo stays in the store, delete it when storage costs matter
+    put_photo(db, lot.id, data)  # replaces the earlier photo of this lot
     _apply_grading(db, lot, user, data)
     db.commit()
     return _summary(db, lot)

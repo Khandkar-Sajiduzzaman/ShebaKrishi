@@ -1,28 +1,20 @@
-"""Photo store. Local folder for dev and tests; Supabase Storage adapter comes next (Render disk is ephemeral)."""
-from pathlib import Path
+"""Lot photos, kept in the database (table lot_photos). Render's disk is wiped on every deploy, so a file on disk
+would disappear while the lot row that points at it stayed. One photo per lot; a retake replaces it."""
+from sqlalchemy.orm import Session
 
-from ..config import settings
-
-
-class LocalStore:
-    def __init__(self, root: str):
-        self.root = Path(root)
-
-    def put(self, key: str, data: bytes) -> None:
-        path = (self.root / key).resolve()
-        if self.root.resolve() not in path.parents:  # keys are server-made; belt and braces against traversal
-            raise ValueError("bad key")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-
-    def read(self, key: str) -> bytes:
-        path = (self.root / key).resolve()
-        if self.root.resolve() not in path.parents:
-            raise ValueError("bad key")
-        return path.read_bytes()
-
-    def url(self, key: str) -> str | None:
-        return None  # shortcut: no public URL locally; the Supabase adapter returns a 15-minute signed URL
+from ..models import LotPhoto
 
 
-store = LocalStore(settings.photo_dir)
+def put(db: Session, lot_id: str, data: bytes) -> None:
+    row = db.get(LotPhoto, lot_id)
+    if row:
+        row.data = data
+    else:
+        db.add(LotPhoto(lot_id=lot_id, data=data))
+
+
+def read(db: Session, lot_id: str) -> bytes:
+    row = db.get(LotPhoto, lot_id)
+    if row is None:
+        raise FileNotFoundError(lot_id)
+    return row.data

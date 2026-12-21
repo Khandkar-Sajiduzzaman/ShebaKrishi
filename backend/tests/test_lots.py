@@ -15,12 +15,6 @@ JPEG = b"\xff\xd8\xff\xe0" + b"0" * 100
 CID = "11111111-aaaa-4bbb-8ccc-000000000001"
 
 
-@pytest.fixture(autouse=True)
-def local_store(tmp_path, monkeypatch):
-    from app.lots import storage
-    monkeypatch.setattr(storage.store, "root", tmp_path)
-
-
 def hdr(phone):
     code = client.post("/api/v1/auth/otp/request", json={"phone": phone}).json()["demoCode"]
     tok = client.post("/api/v1/auth/otp/verify", json={"phone": phone, "code": code}).json()["token"]
@@ -204,3 +198,26 @@ def test_grader_crash_keeps_lot_recorded_not_500(monkeypatch):
     assert r.status_code == 201
     assert r.json() == {"id": "L-1001", "state": "recorded", "status": "waiting", "photoIssue": "photo_unreadable"}
     assert len(rows(Lot)) == 1
+
+
+def test_photo_is_kept_in_the_database_and_comes_back_unchanged():
+    from app.models import LotPhoto
+    h = hdr(AGENT1)
+    photo = JPEG + b"A" * 50
+    r = post_lot(h, photo=photo)
+    assert r.status_code == 201
+    got = client.get(f"/api/v1/lots/{r.json()['id']}/photo", headers=h)
+    assert got.status_code == 200 and got.content == photo
+    assert got.headers["content-type"] == "image/jpeg"
+    assert len(rows(LotPhoto)) == 1
+
+
+def test_retake_replaces_the_photo_in_the_database():
+    from app.models import LotPhoto
+    h = hdr(AGENT1)
+    lot_id = post_lot(h).json()["id"]
+    new = JPEG + b"B" * 50
+    r = client.post(f"/api/v1/lots/{lot_id}/photo", headers=h, files={"photo": ("p.jpg", new, "image/jpeg")})
+    assert r.status_code == 200
+    assert client.get(f"/api/v1/lots/{lot_id}/photo", headers=h).content == new
+    assert len(rows(LotPhoto)) == 1

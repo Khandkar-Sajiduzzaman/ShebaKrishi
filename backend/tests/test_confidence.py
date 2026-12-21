@@ -95,7 +95,6 @@ def test_model_failure_is_not_a_fake_grade(monkeypatch):
 
 
 def test_human_review_blocks_publish_and_retains_ai_evidence(tmp_path, monkeypatch):
-    monkeypatch.setattr(storage.store, "root", tmp_path)
     monkeypatch.setattr(grading, "_predict", lambda img: ([.48,.46,.06], APPLE))
     photo = jpeg()
     h = hdr()
@@ -168,7 +167,6 @@ def test_actual_v1_gradcam_api_if_installed(tmp_path, monkeypatch):
     from pathlib import Path
     if not Path(grading.model_path()).is_file():
         pytest.skip("V1 binary is intentionally not committed")
-    monkeypatch.setattr(storage.store, "root", tmp_path)
     photo = jpeg()
     _, cp = grading._predict(quality.load(photo))
     predicted = grading.CROPS[int(cp.argmax())]
@@ -192,7 +190,6 @@ def test_actual_v1_gradcam_api_if_installed(tmp_path, monkeypatch):
     ([.03,.48,.49], "C"), ([.49,.03,.48], "A"),
 ])
 def test_auto_grade_does_not_require_review(tmp_path, monkeypatch, gp, accepted):
-    monkeypatch.setattr(storage.store, "root", tmp_path)
     monkeypatch.setattr(grading, "_predict", lambda img: (gp, APPLE))
     h=hdr()
     r=create(h,jpeg())

@@ -6,7 +6,7 @@ from sqlalchemy import delete, select
 
 from app import clock
 from app.lots import grading
-from tests.test_lots import ADMIN, AGENT1, AGENT2, FARMER, JPEG, client, hdr, local_store, post_lot, rows  # noqa: F401
+from tests.test_lots import ADMIN, AGENT1, AGENT2, FARMER, JPEG, client, hdr, post_lot, rows
 from app import db as app_db
 from app.models import (AuditLog, Farmer, Forecast, GradePrice, GradeResult, Lot, MarketPrice, PaikarQuote)
 
