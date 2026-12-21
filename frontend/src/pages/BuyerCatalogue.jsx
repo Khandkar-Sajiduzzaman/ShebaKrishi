@@ -8,13 +8,16 @@ import { Button, GradeMark, Money, Segmented } from "../components/ui";
 import { useLang } from "../i18n";
 import { freshness, useOffers } from "../lib/useOffers";
 import { qtyOk } from "../lib/utils";
+import { useDemo } from "../lib/demo";
 import crops from "../demo/crops.json";
 
 const cropOf = (id) => crops.find((c) => c.id === id);
 const startQty = (o) => (o.demo ? 200 : Math.min(50, Math.floor(o.kg / 10) * 10));
+const floor10 = (n) => Math.floor(n / 10) * 10;
 
 export default function BuyerCatalogue() {
   const { t, lang, num, money, d } = useLang();
+  const demo = useDemo();
   const navigate = useNavigate();
   const [cropFilter, setCropFilter] = useState("all");
   const [gradeFilter, setGradeFilter] = useState("all");
@@ -28,7 +31,8 @@ export default function BuyerCatalogue() {
   const qtyOf = (o) => qty[o.id] ?? startQty(o);
 
   const order = (o) => {
-    if (!qtyOk(qtyOf(o), o.kg)) setNotice({ id: o.id, text: t("buyer.qtyErr", { max: num(o.kg) }), error: true });
+    const max = floor10(o.kg);
+    if (!qtyOk(qtyOf(o), max)) setNotice({ id: o.id, text: t("buyer.qtyErr", { max: num(max) }), error: true });
     else navigate(`/buyer/orders/new?crop=${o.crop}&grade=${o.grade}&kg=${qtyOf(o)}`);
   };
 
@@ -73,10 +77,13 @@ export default function BuyerCatalogue() {
         </Button>
       </Sheet>
 
-      <p className="mt-5 flex items-start gap-2 rounded-md border-l-4 border-river bg-river-tint px-4 py-3 text-[15px] text-ink">
-        <TrendingUp size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>{t("buyer.forecast")}</span>
-      </p>
+      {/* Fixed demo narrative; on live the forecast is the farmer screen's chart, not a stale callout. */}
+      {demo && (
+        <p className="mt-5 flex items-start gap-2 rounded-md border-l-4 border-river bg-river-tint px-4 py-3 text-[15px] text-ink">
+          <TrendingUp size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <span>{t("buyer.forecast")}</span>
+        </p>
+      )}
 
       <div className="mt-6 hidden grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] gap-4 border-b border-line pb-2 text-[13px] text-ink-3 md:grid">
         <span>{t("buyer.produce")}</span>
@@ -95,7 +102,7 @@ export default function BuyerCatalogue() {
       <ul className="divide-y divide-line border-b border-line">
         {status === "ready" && offers.map((o, i) => {
           const c = cropOf(o.crop);
-          const save = c && o.price != null ? c.dhakaWholesale - o.price : null;
+          const save = demo && c && o.price != null ? c.dhakaWholesale - o.price : null;
           return (
             <li key={o.id} style={{ "--i": i }} className="row-in grid gap-3 py-4 md:grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] md:items-center md:gap-4">
               <div className="flex items-center gap-3">
@@ -132,7 +139,7 @@ export default function BuyerCatalogue() {
                   id={`qty-${o.id}`}
                   type="number"
                   min="10"
-                  max={o.kg}
+                  max={floor10(o.kg)}
                   step="10"
                   value={qtyOf(o)}
                   onChange={(e) => setQty({ ...qty, [o.id]: e.target.value })}

@@ -42,6 +42,9 @@ describe("buyer catalogue from GET /offers", () => {
     expect(a).toBeEnabled();
     expect(b).toBeDisabled();
     expect(screen.getByText("Price not set yet")).toBeInTheDocument();
+    // The fixed demo forecast callout and buyer name stay off the live catalogue.
+    expect(screen.queryByText(/Tomato prices are forecast to rise/)).not.toBeInTheDocument();
+    expect(screen.getByText("Verified produce at a fair price, delivered across Dhaka.")).toBeInTheDocument();
   });
 
   it("shows an error with a retry button, then the lots once the retry works", async () => {

@@ -36,7 +36,7 @@ def _ensure_ml_path() -> None:
 
 def _pure_seasonal_naive_band(prices: np.ndarray, h: int) -> tuple[int, int, int]:
     """Zero-dependency fallback matching ml.forecast.model.seasonal_naive_band."""
-    import numpy as np  # lazy: the web app imports this module on Render, which has no numpy
+    import numpy as np  # lazy: numpy/pandas are heavy; the web app imports this module without running forecasts
 
     n = len(prices)
     point = float(prices[n - 1 + h - 7]) if n >= 7 else float(prices[-1])

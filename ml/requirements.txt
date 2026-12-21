@@ -3,7 +3,7 @@
 pandas==3.1.2
 numpy==2.5.5
 pillow==13.0.0
-# P2 adds this when the model code starts (pack 2.2, "next step"):
+# LightGBM price forecaster (P2):
 lightgbm==4.7.0
 # lightgbm's LGBMRegressor refuses to run without it (found Dec 16: 2 forecast tests failed on a fresh venv).
 scikit-learn==1.10.0

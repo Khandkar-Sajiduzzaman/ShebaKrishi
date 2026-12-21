@@ -334,6 +334,23 @@ def test_crops_advice_sell_when_forecast_does_not_beat_price():
     assert by_id(client.get("/api/v1/crops").json())["tomato"]["advice"] == "sell"
 
 
+def test_crops_advice_waits_only_as_long_as_the_crop_keeps():
+    today = clock.today()
+    seed_market(today)  # tomato keeps 48h, apple 168h
+    with app_db.SessionLocal() as s:
+        s.add(MarketPrice(market_id="manikganj", crop_id="apple", date=today, wholesale_poisha=4000))
+        for crop in ("tomato", "apple"):
+            for h in range(1, 8):
+                s.add(Forecast(market_id="manikganj", crop_id=crop, run_date=today,
+                               target_date=today + timedelta(days=h), horizon=h,
+                               price_poisha=5000 if h == 5 else 4000, low_poisha=3900, high_poisha=5200,
+                               model="lgbm", model_version="v"))
+        s.commit()
+    crops = by_id(client.get("/api/v1/crops").json())
+    assert crops["tomato"]["advice"] == "sell"  # the peak is day 5; the tomatoes are gone by then
+    assert crops["apple"]["advice"] == "hold"
+
+
 def test_crops_manual_correction_beats_dam_row_and_old_data_is_stale():
     today = clock.today()
     seed_market(today, stale=True)

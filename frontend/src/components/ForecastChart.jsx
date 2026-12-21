@@ -15,6 +15,7 @@ export default function ForecastChart({ crop }) {
   const { t, money, num, day } = useLang();
   const history = crop.history;
   const forecast = crop.forecast;
+  if (!history.length || !forecast.length) return null; // no price series yet: nothing to plot
   const todayI = history.length - 1;
   const last = history[todayI];
   const total = history.length + forecast.length;

@@ -1,5 +1,6 @@
 """Dec 15: place and read orders. Tests check rules (sums, replay, errors), not which lots the pool picks."""
 import pytest
+import re
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
@@ -71,6 +72,23 @@ def test_order_moves_lots_and_puts_the_rest_of_a_split_lot_back():
         assert sum(l.weight_g for l in s.scalars(select(Lot)) if l.state == "listed") == 140_000  # 240 - 100 kg
         assert all(l.parent_lot_id for l in s.scalars(select(Lot)) if l.id not in {f"L-9{n:03d}" for n in range(1, 5)})
     assert o["state"] == "placed" and [t["label"] for t in o["timeline"]][0] == "Order placed"
+
+
+def test_timeline_marks_the_last_step_current_so_the_live_tracker_pulses():
+    stock()
+    o = order(kg=100).json()
+    assert [t.get("current", False) for t in o["timeline"]] == [False, True]
+
+
+def test_delivery_carries_a_real_clock_time_so_the_last_event_is_not_blank():
+    stock()
+    o = order(kg=100).json()
+    assert o["deliveredAt"] is None
+    r = client.post(f"/api/v1/orders/{o['id']}/deliver", headers=login(BUYER))
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["state"] == "delivered"
+    assert re.fullmatch(r"(1[0-2]|[1-9]):[0-5][0-9] (AM|PM)", d["deliveredAt"]), d["deliveredAt"]
 
 
 def test_same_key_returns_same_order_and_takes_stock_once():

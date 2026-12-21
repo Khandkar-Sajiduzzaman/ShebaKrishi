@@ -16,7 +16,7 @@ const floor10 = (n) => Math.floor(n / 10) * 10;
 
 // /buyer/orders/new?crop=tomato&grade=A&kg=200 : check the lot, place the order, see where the money goes.
 export default function PlaceOrder() {
-  const { t, num } = useLang();
+  const { t, num, lang } = useLang();
   const [params] = useSearchParams();
   const crop = params.get("crop") ?? "";
   const grade = params.get("grade") ?? "";
@@ -89,7 +89,7 @@ export default function PlaceOrder() {
               <CropIcon crop={offer.crop} size={44} />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-display text-lg font-semibold text-ink">{c?.en ?? offer.crop}</span>
+                  <span className="font-display text-lg font-semibold text-ink">{c ? (lang === "bn" ? c.bn : c.en) : offer.crop}</span>
                   <GradeMark grade={offer.grade} />
                 </div>
                 <div className="text-[13px] text-ink-3">{t("order.available", { kg: num(offer.kg) })}</div>
@@ -171,7 +171,8 @@ export default function PlaceOrder() {
 const fromPoisha = (poisha) => poisha / 100;
 
 function Placed({ order }) {
-  const { t, num } = useLang();
+  const { t, num, lang, d, grade } = useLang();
+  const c = crops.find((x) => x.id === order.crop);
   const s = order.split;
   const pool = order.pool ?? [];
   const rows = [
@@ -187,7 +188,7 @@ function Placed({ order }) {
         <Stamp variant="river">{t(`order.state.${order.state}`)}</Stamp>
       </div>
       <p className="text-[15px] text-ink-2">
-        {num(order.kg)} {t("kg")} · {order.crop} {order.grade}
+        {num(order.kg)} {t("kg")} · {c ? (lang === "bn" ? c.bn : c.en) : order.crop} {grade(order.grade)}
       </p>
 
       <Card className="mt-6 p-5" aria-live="polite">
@@ -223,8 +224,8 @@ function Placed({ order }) {
           <tbody className="divide-y divide-line">
             {pool.map((p, i) => (
               <tr key={p.lot ?? i}>
-                <td className="py-2 text-ink">{p.farmer}</td>
-                <td className="py-2 text-ink-2">{(p.hub ?? "").replace(" Hub", "")}</td>
+                <td className="py-2 text-ink">{d(p.farmer)}</td>
+                <td className="py-2 text-ink-2">{d((p.hub ?? "").replace(" Hub", ""))}</td>
                 <td className="py-2 text-right tabular-nums">{num(p.kg)}</td>
                 <td className="py-2 text-right text-ink-3">{p.lot}</td>
               </tr>

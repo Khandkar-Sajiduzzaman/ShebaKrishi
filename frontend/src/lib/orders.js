@@ -1,5 +1,4 @@
 import { api, apiEnabled, ApiError } from "./api";
-import { taka } from "./utils";
 import market from "../demo/market.json";
 
 // One key per order attempt. The server uses it to turn a retry into the same order, not a second one.
@@ -47,7 +46,7 @@ function mockOrder({ crop, grade, kg }) {
       deliveryPoisha: delivery,
       platformPoisha: total - farmers - hubs - delivery,
     },
-    timeline: [{ time: "Now", label: "order.placed", done: true }],
+    timeline: [{ time: "Now", label: "Order placed", done: true }],
     route: market.route,
   };
 }
@@ -69,7 +68,7 @@ export function explainOrderError(err, t, num = String) {
     case "insufficient_supply":
       return t("order.err.supply", { kg: num(d.availableKg ?? 0) });
     case "price_changed":
-      return t("order.err.price", { price: taka(d.price) });
+      return t("order.err.price", { price: "৳" + num(d.price) });
     case "over_capacity":
       return t("order.err.capacity");
     case "network_error":

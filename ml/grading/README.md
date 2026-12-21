@@ -1,7 +1,7 @@
 # Photo grading (P3)
 
 Goal: a model that looks at one lot photo and says grade A, B or C plus which crop it is, with a confidence.
-Below the confidence threshold (0.70) the app does not guess; it asks the hub agent to retake the photo or grade by hand.
+When the crop confidence is below 0.70, or the top two grades are an A/B pair closer than 0.25, the app does not guess; it asks the hub agent to retake the photo or grade by hand.
 
 ## Folder layout (the data is NOT committed; see `.gitignore`)
 

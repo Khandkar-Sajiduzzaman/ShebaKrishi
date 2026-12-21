@@ -144,6 +144,17 @@ def test_other_hub_and_wrong_roles_are_blocked(monkeypatch):
     assert rows(Lot)[0].state == "needs_review"  # untouched
 
 
+def test_kg_rounds_half_up_to_grams():
+    assert post_lot(hdr(AGENT1), kg="10.0005").status_code == 201
+    assert rows(Lot)[0].weight_g == 10001  # 10000.5 g rounds up, matching orders (ADR-2)
+
+
+def test_unknown_route_uses_the_error_shape():
+    r = client.get("/api/v1/does-not-exist")
+    assert r.status_code == 404
+    assert r.json()["error"]["code"] == "not_found"
+
+
 def test_same_client_id_in_two_hubs_makes_two_lots():
     post_lot(hdr(AGENT1))
     assert post_lot(hdr(AGENT2), farmer="F-117").status_code == 201

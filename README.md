@@ -30,7 +30,7 @@ UN Sustainable Development Goal target 2.3: double the agricultural productivity
 
 Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:00 PM. `backend/` holds the FastAPI API (login, lots, offers, orders, price forecast, delivery routing) and its tests. Run it with `cd backend`, `python -m venv .venv`, `.venv\Scripts\pip install -r requirements.txt`, `.venv\Scripts\pytest`.
 
-With `VITE_REQUIRE_LOGIN` on, the login, farmer and buyer-ordering screens read the live API. The rest of each screen, and the whole `/demo` route, still read the sample JSON in `frontend/src/demo`. Every name, price, grade, forecast and model figure that comes from that JSON is sample data.
+With `VITE_API_URL` set, the login, farmer and buyer-ordering screens read the live API once you log in. The whole `/demo` route, and any screen with no backend URL, still reads the sample JSON in `frontend/src/demo`. Every name, price, grade, forecast and model figure that comes from that JSON is sample data.
 
 ## Screens
 
@@ -111,6 +111,7 @@ Open-source libraries used (see `frontend/package.json`, `backend/requirements.t
 
 - FastAPI, Uvicorn, SQLAlchemy, Alembic, psycopg, pydantic-settings, PyJWT, python-multipart (backend)
 - Google OR-Tools (delivery routing); LightGBM, pandas, scikit-learn, NumPy, Pillow (price forecast and photo checks)
+- ONNX Runtime and onnx (photo-grade inference and Grad-CAM explanations); MobileNetV3-Small from torchvision, trained on Google Colab
 - pytest and httpx (backend tests)
 
 - React and React DOM
@@ -123,6 +124,12 @@ Open-source libraries used (see `frontend/package.json`, `backend/requirements.t
 - clsx
 - tailwind-merge
 - Vitest, Testing Library and jsdom (tests only)
+
+Training datasets, with licences and photo counts per source, are listed in `ml/grading/DATA_SOURCES.md`:
+
+- AFruitDB, "A Dataset of Common Asian Fruits for Quality Grading and Biodiversity Research" (Mendeley Data), Mojumdar et al. — CC BY 4.0. Apple, mango, papaya and tomato, 1st/2nd/3rd grade mapped to A/B/C.
+- Kaggle "Fruit Images for Object Detection", Muhammed Buyukkinaci — CC0. Banana and orange, used as an "other" class.
+- Price history: DAM daily wholesale bulletins (market.dam.gov.bd), imported with `python -m app.market.dam`. Only tomato has a DAM series today; mango, papaya and apple prices are estimates from news reports. The demo database is filled with synthetic DAM-style prices, not market data.
 
 Map tiles © OpenStreetMap contributors. Fonts: Anek Bangla and Hind Siliguri, from Google Fonts.
 

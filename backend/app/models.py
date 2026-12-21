@@ -48,7 +48,7 @@ class OtpCode(Base):
     __tablename__ = "otp_codes"
     id: Mapped[int] = mapped_column(primary_key=True)
     phone: Mapped[str] = mapped_column(sa.String(16), index=True)
-    code_hash: Mapped[str] = mapped_column(sa.String(64))  # sha256 of code; never store the code
+    code_hash: Mapped[str] = mapped_column(sa.String(64))  # HMAC-SHA256 keyed hash; never store the code
     expires_at: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True))
     attempts: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = _ts()

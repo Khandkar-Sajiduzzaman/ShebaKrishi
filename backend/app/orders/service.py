@@ -2,6 +2,7 @@
 
 Money is integer poisha, weight integer grams. Rounding is half up on every line, then the platform takes the rest.
 """
+import time
 import uuid
 from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
@@ -100,7 +101,8 @@ def _try_place(db: Session, user: User, buyer: Buyer, crop: str, grade: str, gra
     entries += [("farmer:" + f, a, "farmer_share") for f, _, a in farmers]
     entries += [("hub:" + h, a, "hub_fee") for h, a in hub_lines.items()]
     entries += [("delivery", delivery, "delivery_fee"), ("platform", platform, "platform_fee")]
-    assert sum(a for _, a, _ in entries) == 0
+    if sum(a for _, a, _ in entries) != 0:  # not an assert: python -O strips those and would commit bad money
+        raise ApiError(500, "ledger_unbalanced")
     for account, amount, kind in entries:
         db.add(LedgerEntry(txn_id=order.id, account=account, amount_poisha=amount, order_id=order.id, kind=kind))
     audit(db, user, "order.place", "order", order.id, None,
@@ -119,6 +121,7 @@ def place(db: Session, user: User, crop: str, grade: str, kg: float, key: str) -
     grams = grams_of(kg)
     if grams > VAN_CAPACITY_G:
         raise ApiError(409, "over_capacity", "order is heavier than one van", {"maxKg": VAN_CAPACITY_G / 1000})
+    empty = None
     for _ in range(5):
         try:
             return _try_place(db, user, buyer, crop, grade, grams, key), True
@@ -126,7 +129,15 @@ def place(db: Session, user: User, crop: str, grade: str, kg: float, key: str) -
             db.rollback()
             if old := _existing(db, buyer.id, key):
                 return old, False
-    raise ApiError(503, "try_again")
+        except ApiError as e:
+            # SKIP LOCKED hides lots another order is holding, so a racing buyer sees "no stock" while stock
+            # exists. Roll back for a fresh snapshot and look again; real emptiness still ends in a 409.
+            if e.code != "insufficient_supply":
+                raise
+            db.rollback()
+            empty = e
+            time.sleep(0.05)
+    raise empty or ApiError(503, "try_again")
 
 
 def deliver(db: Session, user: User, order_id: str) -> Order:
@@ -154,8 +165,13 @@ def deliver(db: Session, user: User, order_id: str) -> Order:
     return order
 
 
+def _stamp(dt: datetime) -> str:
+    t = (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(clock.DHAKA)
+    return f"{t.hour % 12 or 12}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}"
+
+
 def view(db: Session, order: Order) -> dict:
-    """The shape of frontend/src/mock/market.json `order` plus split and route (dec15-contracts.md)."""
+    """The shape of frontend/src/demo/market.json `order` plus split and route (dec15-contracts.md)."""
     buyer, crop = db.get(Buyer, order.buyer_id), order.crop_id
     allocs = db.scalars(select(OrderAllocation).where(OrderAllocation.order_id == order.id)
                         .order_by(OrderAllocation.id)).all()
@@ -170,20 +186,19 @@ def view(db: Session, order: Order) -> dict:
             hubs_used.append(h)
     total, delivery = rhu(order.weight_g, order.buyer_price_poisha), rhu(order.weight_g, DELIVERY_POISHA_PER_KG)
     hub_p = sum(rhu(g, HUB_FEE_POISHA_PER_KG) for g in hub_g.values())
-    t = (order.created_at if order.created_at.tzinfo else order.created_at.replace(tzinfo=timezone.utc)
-         ).astimezone(clock.DHAKA)
-    stamp = f"{t.hour % 12 or 12}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}"
+    stamp = _stamp(order.created_at)
     hub_pos = [[h.lat, h.lng] for h in hubs_used]
     van = hub_pos[0]  # shortcut: no live van yet; the planner (P2) and delivery runs replace this on Dec 17+
     return {"id": order.id, "buyer": buyer.business_name, "crop": crop, "grade": order.grade,
             "kg": order.weight_g / 1000, "price": order.buyer_price_poisha / 100,
             "farmerPrice": order.farmer_price_poisha / 100, "deliveryFee": delivery / 100,
             "state": order.state, "pool": pool_rows,
+            "deliveredAt": _stamp(order.updated_at) if order.state == "delivered" else None,
             "split": {"totalPoisha": total, "farmersPoisha": farmer_p, "hubPoisha": hub_p,
                       "deliveryPoisha": delivery, "platformPoisha": total - farmer_p - hub_p - delivery},
             "timeline": [{"time": stamp, "label": "Order placed", "done": True},
                          {"time": stamp, "label": f"Pooled from {len(allocs)} lots at {len(hubs_used)} hubs",
-                          "done": True}],
+                          "done": True, "current": True}],
             "route": {"done": [van], "todo": [van, *hub_pos[1:], [buyer.lat, buyer.lng]],
                       "hubs": [{"name": h.name, "pos": [h.lat, h.lng]} for h in hubs_used], "van": van,
                       "buyer": {"name": buyer.business_name, "pos": [buyer.lat, buyer.lng]}}}

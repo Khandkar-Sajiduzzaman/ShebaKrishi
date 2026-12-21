@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { api, apiEnabled } from "./api";
 import { useDemo } from "./demo";
 import { useBuyerToken } from "./useBuyerToken";
+import { useSession } from "./session";
 import market from "../demo/market.json";
 
 // GET /offers?crop=&grade= -> [{id, crop, grade, kg, farmers, hubs, price, gradedAt}].
 // price is null when no grade price is set; kg can be fractional. Mock offers also carry `harvested`.
 export function useOffers({ crop, grade } = {}) {
   const token = useBuyerToken();
+  const { logout } = useSession();
   const live = !useDemo() && apiEnabled();
   const [state, setState] = useState({ status: "loading", offers: [], error: null });
   const [tries, setTries] = useState(0);
@@ -22,12 +24,16 @@ export function useOffers({ crop, grade } = {}) {
     const qs = q.toString();
     api(`/offers${qs ? `?${qs}` : ""}`, { token }).then(
       (offers) => current && setState({ status: "ready", offers, error: null }),
-      (error) => current && setState((s) => ({ ...s, status: "error", error }))
+      (error) => {
+        if (!current) return;
+        if (error.status === 401) logout();
+        setState((s) => ({ ...s, status: "error", error }));
+      }
     );
     return () => {
       current = false;
     };
-  }, [live, crop, grade, token, tries]);
+  }, [live, crop, grade, token, tries, logout]);
 
   const reload = () => setTries((n) => n + 1);
   if (!live) {

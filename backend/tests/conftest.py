@@ -1,6 +1,6 @@
 import os
 
-# shortcut: SQLite for quick tests; pooling, payout and concurrency tests need real Postgres (test-plan.md).
+# shortcut: SQLite for quick tests; the Postgres row-lock proof lives in scripts/pg_money_proof.py.
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["OTP_DEMO_MODE"] = "true"
 os.environ["JWT_SECRET"] = "test-secret-" + "x" * 32

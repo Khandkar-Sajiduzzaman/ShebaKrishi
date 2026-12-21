@@ -12,7 +12,7 @@ describe("farmer: prices", () => {
     await h1("Good morning, Rahim");
     const crop = screen.getByRole("group", { name: "Crop" });
     expect(within(crop).getByRole("button", { name: "Tomato" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("Hold 3 days")).toBeInTheDocument();
+    expect(screen.getByText("Hold for a better price")).toBeInTheDocument();
     expect(screen.getByText("৳8 more per kg than the paikar offer")).toBeInTheDocument();
 
     await user.click(within(crop).getByRole("button", { name: "Mango" }));
@@ -30,7 +30,7 @@ describe("farmer: prices", () => {
 });
 
 describe("farmer: my lots", () => {
-  it("adds up 30-day earnings and the gain over paikar", async () => {
+  it("adds up earnings and the gain over paikar", async () => {
     renderAt("/demo/farmer/lots");
     await h1("My lots");
     // 85×40 + 220×80 + 90×42 + 60×33
@@ -144,30 +144,43 @@ describe("buyer: catalogue", () => {
     await user.click(screen.getByRole("link", { name: "Track this order" }));
     expect(await h1("Order ORD-2291")).toBeInTheDocument();
   });
+
+  it("the order flow reads in Bangla: confirm header and placed receipt", async () => {
+    const { user } = renderAt("/demo/buyer/orders/new?crop=tomato&grade=A&kg=200");
+    await user.click(await screen.findByRole("button", { name: "Switch to Bangla" }));
+    // confirm header crop name is localized, not the English "Tomato"
+    expect(await screen.findByText("টমেটো")).toBeInTheDocument();
+    expect(screen.queryByText("Tomato")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "অর্ডার দিন" }));
+    // receipt: crop, grade letter and farmer names all in Bangla, not "tomato A" / English
+    expect(await screen.findByText(/টমেটো এ/)).toBeInTheDocument();
+    expect(screen.getByText("রহিম উদ্দিন")).toBeInTheDocument();
+    expect(screen.queryByText(/tomato A/)).not.toBeInTheDocument();
+  });
 });
 
 describe("buyer: order and payout", () => {
   it("shows the bill and the farmers' share", async () => {
     renderAt("/demo/buyer/orders/ORD-2291");
     await h1("Order ORD-2291");
-    expect(screen.getByText("৳9,200")).toBeInTheDocument(); // 200 kg × ৳46
-    expect(screen.getByText("9,550")).toBeInTheDocument(); // + ৳350 delivery
-    expect(screen.getByText("Farmers receive ৳8,000, 84% of your bill.")).toBeInTheDocument();
+    expect(screen.getByText("9,200")).toBeInTheDocument(); // you pay: 200 kg × ৳46, all-in
+    expect(screen.getByText("400")).toBeInTheDocument(); // delivery ৳2/kg, inside the total
+    expect(screen.getByText("Farmers receive ৳8,000, 87% of your bill.")).toBeInTheDocument();
     expect(screen.getByText("৳1,200 less than Dhaka wholesale at ৳52/kg.")).toBeInTheDocument();
   });
 
-  it("confirming delivery completes the timeline and pays the farmers", async () => {
+  it("confirming delivery completes the timeline and authorises the payout", async () => {
     const { user } = renderAt("/demo/buyer/orders/ORD-2291");
     await h1("Order ORD-2291");
     expect(screen.getByText("Expected delivery in Banani")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Confirm delivery/ }));
-    // Releasing money cannot be undone, so a dialog asks first.
+    // Confirming receipt cannot be undone, so a dialog asks first.
     const dialog = await screen.findByRole("alertdialog", { name: "Confirm delivery?" });
-    await user.click(within(dialog).getByRole("button", { name: "Release ৳8,000" }));
-    expect(await screen.findByText("Delivered. ৳8,000 paid to 4 farmers by bKash")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Confirm receipt" }));
+    expect(await screen.findByText("Delivered. ৳8,000 due to 4 farmers")).toBeInTheDocument();
     expect(screen.queryByText("Expected delivery in Banani")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Delivery confirmed/ })).toBeDisabled();
-    expect(await screen.findByText("Payment released: ৳8,000 to 4 farmers")).toBeInTheDocument();
+    expect(await screen.findByText("Delivery confirmed: ৳8,000 due to 4 farmers")).toBeInTheDocument();
   });
 
   it("cancelling the dialog pays nobody", async () => {

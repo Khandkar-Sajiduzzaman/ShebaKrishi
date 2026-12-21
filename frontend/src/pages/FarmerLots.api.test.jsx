@@ -27,7 +27,7 @@ it("shows a lot that has no price yet as 'Waiting for the hub's price', not as 0
 it("adds up only the lots that have a price", async () => {
   serve([lot, { ...lot, id: "L-1002", kg: 100, price: 40, paikar: 30, status: "paid" }]);
   renderAt("/farmer/lots", { as: "farmer" });
-  expect(await screen.findByText("Paid by bKash")).toBeInTheDocument();
+  expect(await screen.findByText("Paid")).toBeInTheDocument();
   expect(screen.getAllByText(/4,000/)).not.toHaveLength(0); // 100 kg x 40, the unpriced 85 kg adds nothing
 });
 

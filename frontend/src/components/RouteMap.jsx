@@ -2,13 +2,13 @@ import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from "react-
 import "leaflet/dist/leaflet.css";
 import { useLang } from "../i18n";
 
-// Static route for the mockup: fixed points, no live data.
-export default function RouteMap({ route }) {
+// Route points and van load come from the order: demo JSON in the demo, live data otherwise.
+export default function RouteMap({ route, kg }) {
   const { t, d, num } = useLang();
   return (
     <div className="h-80 w-full overflow-hidden rounded-2xl border border-line">
       <MapContainer
-        bounds={[route.hubs[0].pos, route.buyer.pos]}
+        bounds={[...route.hubs.map((h) => h.pos), route.buyer.pos]}
         boundsOptions={{ padding: [56, 64] }}
         scrollWheelZoom={false}
         style={{ height: "100%", width: "100%" }}
@@ -25,10 +25,10 @@ export default function RouteMap({ route }) {
           </CircleMarker>
         ))}
         <CircleMarker center={route.buyer.pos} radius={8} pathOptions={{ color: "#fff", weight: 3, fillColor: "#2b5f93", fillOpacity: 1 }}>
-          <Tooltip permanent direction="top" offset={[0, -8]}>{t("map.buyer")}</Tooltip>
+          <Tooltip permanent direction="top" offset={[0, -8]}>{d(route.buyer.name)}</Tooltip>
         </CircleMarker>
         <CircleMarker center={route.van} radius={10} pathOptions={{ color: "#fff", weight: 3, fillColor: "#16251b", fillOpacity: 1 }}>
-          <Tooltip permanent direction="bottom" offset={[0, 10]}>{t("map.van", { kg: num(200) })}</Tooltip>
+          <Tooltip permanent direction="bottom" offset={[0, 10]}>{t("map.van", { kg: num(kg) })}</Tooltip>
         </CircleMarker>
       </MapContainer>
     </div>

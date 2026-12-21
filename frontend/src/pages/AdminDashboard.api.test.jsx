@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderAt } from "../test/render";
 
@@ -36,4 +36,23 @@ it("says so when no run is planned yet", async () => {
   serve({ "/admin/runs": { count: 0, runs: [] }, "/admin/models/metrics": models });
   renderAt("/admin", { as: "admin" });
   expect(await screen.findByText("No delivery runs planned yet.")).toBeInTheDocument();
+});
+
+it("does not call the live screen disconnected, and names the figures that are still sample", async () => {
+  serve({ "/admin/runs": runs, "/admin/models/metrics": models });
+  renderAt("/admin", { as: "admin" });
+  expect(await screen.findByText("RUN-7")).toBeInTheDocument();
+  expect(screen.queryByText(/not connected to the server/)).not.toBeInTheDocument();
+  expect(screen.getByText(/KPIs, the weekly chart and the hubs table are sample figures/)).toBeInTheDocument();
+});
+
+it("plans today's runs from the dashboard, then shows the server's run", async () => {
+  serve({ "/admin/runs/plan": { count: 1, runs: [] }, "/admin/runs": runs, "/admin/models/metrics": models });
+  const { user } = renderAt("/admin", { as: "admin" });
+  await user.click(await screen.findByRole("button", { name: "Plan today's runs" }));
+  await waitFor(() => {
+    const posted = fetch.mock.calls.some(([u, o]) => String(u).endsWith("/admin/runs/plan") && o?.method === "POST");
+    expect(posted).toBe(true);
+  });
+  expect(await screen.findByText("RUN-7")).toBeInTheDocument();
 });

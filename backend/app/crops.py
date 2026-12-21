@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from . import clock, pricing
 from .deps import get_db
 from .errors import ApiError
+from .market.forecast_job import compute_advice
 from .models import Crop, Forecast, Hub, MarketPrice
 
 router = APIRouter(prefix="/api/v1/crops", tags=["crops"])
@@ -45,9 +46,8 @@ def list_crops(response: Response, hub: str = Query("H-1", max_length=16), db: S
         if fair and today - fair.date > timedelta(days=NO_FORECAST_DAYS):
             fc = []  # prices this old make any forecast misleading
         paikar = pricing.paikar_poisha(db, h.id, c.id, today)
-        # integer maths: hold when the best forecast day is at least 3% above today's price
-        advice = None if not (fair and fc) else (
-            "hold" if max(f.price_poisha for f in fc) * 100 >= fair.wholesale_poisha * 103 else "sell")
+        # same rule as the market screen, so the two never disagree, and it respects the crop's freshness window
+        advice = None if not (fair and fc) else compute_advice(fair.wholesale_poisha, fc, c.freshness_hours)["advice"]
         out.append({
             "id": c.id, "en": c.name_en, "bn": c.name_bn, "color": c.color,
             "fairPrice": fair and fair.wholesale_poisha / 100,

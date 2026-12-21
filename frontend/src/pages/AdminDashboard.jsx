@@ -1,10 +1,13 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import AppShell from "../components/AppShell";
-import { Figure, Section, Stamp } from "../components/ui";
+import { Button, Figure, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
 import admin from "../demo/admin.json";
 import { useDemo } from "../lib/demo";
 import { useLive } from "../lib/useLive";
+import { useSession } from "../lib/session";
+import { api } from "../lib/api";
+import { toast } from "../lib/toast";
 import Pending from "../components/Pending";
 
 const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
@@ -14,14 +17,31 @@ const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field",
 export default function AdminDashboard() {
   const { t, lang, num, money, day, d } = useLang();
   const demo = useDemo();
+  const { session, logout } = useSession();
+  const [planning, setPlanning] = useState(false);
   // Runs and model numbers are live; KPIs, weekly bars and the hubs table still read demo JSON (banner says so).
   const liveRuns = useLive(demo ? null : "/admin/runs");
   const liveModels = useLive(demo ? null : "/admin/models/metrics");
   const runs = demo ? admin.runs : liveRuns.data?.runs;
   const fc = liveModels.data?.forecast;
   const rt = liveModels.data?.routing;
+
+  const planRuns = async () => {
+    setPlanning(true);
+    try {
+      const r = await api("/admin/runs/plan", { method: "POST", token: session?.token });
+      liveRuns.reload();
+      liveModels.reload(); // the km-saved line is the point of planning a run
+      toast.success(t(r.count ? "admin.planned" : "admin.nothingToPlan", { n: num(r.count) }));
+    } catch (err) {
+      if (err.status === 401) return logout();
+      toast.error(err.message);
+    } finally {
+      setPlanning(false);
+    }
+  };
   return (
-    <AppShell role="admin" sample next={{ to: "/", label: t("admin.next") }}>
+    <AppShell role="admin" sample={demo} next={{ to: "/", label: t("admin.next") }}>
       <h1 className="font-display text-3xl font-semibold text-ink">{t("admin.title")}</h1>
       <p className="text-[15px] text-ink-2">{t("admin.sub")}</p>
 
@@ -30,6 +50,7 @@ export default function AdminDashboard() {
           <Figure key={k.label} label={d(k.label)} value={d(k.value)} note={d(k.note)} className={i > 0 ? "lg:pl-5" : ""} />
         ))}
       </div>
+      {!demo && session && <p className="mt-2 text-[13px] text-ink-3">{t("admin.sampleNote")}</p>}
 
       <div className="grid gap-x-10 lg:grid-cols-[1.3fr_1fr]">
         <Section title={t("admin.chart")} aside={t("admin.weekly")}>
@@ -67,7 +88,10 @@ export default function AdminDashboard() {
       </div>
 
       <div className="defer-paint grid gap-x-10 lg:grid-cols-2">
-        <Section title={t("admin.runs")}>
+        <Section title={t("admin.runs")} aside={!demo && session && (
+          <Button size="sm" onClick={planRuns} disabled={planning}>{t("admin.planRuns")}</Button>
+        )}>
+          <div className="overflow-x-auto">
           <table className="w-full text-[15px]">
             <thead>
               <tr className="text-left text-[13px] text-ink-3">
@@ -92,11 +116,13 @@ export default function AdminDashboard() {
               ))}
             </tbody>
           </table>
+          </div>
           {!runs && <Pending error={liveRuns.error} onRetry={liveRuns.reload} />}
           {runs?.length === 0 && <p className="mt-3 text-ink-3">{t("admin.noRuns")}</p>}
         </Section>
 
         <Section title={t("admin.hubs")} aside={t("admin.thisWeek")}>
+          <div className="overflow-x-auto">
           <table className="w-full text-[15px]">
             <thead>
               <tr className="text-left text-[13px] text-ink-3">
@@ -117,6 +143,7 @@ export default function AdminDashboard() {
               ))}
             </tbody>
           </table>
+          </div>
         </Section>
       </div>
     </AppShell>

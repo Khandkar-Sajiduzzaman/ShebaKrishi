@@ -1,5 +1,4 @@
-// Minimal login state for the buyer token. The OTP login screen (POST /auth/otp/request, /verify) is not built yet;
-// until it is, a token saved under "sk_token" in localStorage is used, and no token means mock mode.
+// Minimal login state from localStorage. Login.jsx saves "sk_token"; no token means mock mode.
 const KEY = "sk_token";
 
 export function useAuth() {

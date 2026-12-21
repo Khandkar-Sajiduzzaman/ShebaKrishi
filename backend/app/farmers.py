@@ -42,5 +42,5 @@ def my_lots(user: User = Depends(require_role("farmer")), db: Session = Depends(
         out.append({"id": lot.id, "crop": lot.crop_id, "grade": lot.grade, "kg": lot.weight_g / 1000,
                     "price": lot.farmer_price_poisha and lot.farmer_price_poisha / 100,
                     "paikar": paikar and paikar / 100, "status": STATUS[lot.state], "date": day.isoformat(),
-                    "payout": None})  # shortcut: payout stays null until the payout flow lands (Dec 16)
+                    "payout": None})  # shortcut: per-lot payout is not wired here; the payout job settles delivered orders
     return out

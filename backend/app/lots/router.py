@@ -2,7 +2,7 @@
 import logging
 import uuid
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import APIRouter, Depends, File, Form, Header, Response, UploadFile
 from pydantic import BaseModel, Field
@@ -57,7 +57,7 @@ def _summary(db: Session, lot: Lot) -> dict:
 
 def _grams(kg: str) -> int:
     try:
-        g = (Decimal(kg) * 1000).to_integral_value()
+        g = (Decimal(kg) * 1000).to_integral_value(rounding=ROUND_HALF_UP)
     except ArithmeticError:  # InvalidOperation and Overflow (kg="1e999999")
         raise ApiError(422, "invalid_kg")
     if not g.is_finite() or not 0 < g <= MAX_KG * 1000:

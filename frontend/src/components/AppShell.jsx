@@ -31,7 +31,7 @@ const roleNav = {
   admin: [{ to: "/admin", key: "nav.dashboard" }],
 };
 
-function Logo({ live }) {
+function Logo({ live, sampleMode }) {
   const { lang, t } = useLang();
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={t("nav.home")}>
@@ -41,7 +41,7 @@ function Logo({ live }) {
         <path d="M7 20h18M7 25h12" stroke="#F6F4EC" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
       <span className="font-display text-xl font-bold text-field">{lang === "bn" ? APP_NAME_BN : APP_NAME}</span>
-      <span className="hidden rounded-full border border-line bg-white px-2 py-0.5 text-[11px] font-medium text-ink-3 sm:inline">{t(live ? "hub.live" : "mockup")}</span>
+      <span className="hidden rounded-full border border-line bg-white px-2 py-0.5 text-[11px] font-medium text-ink-3 sm:inline">{t(sampleMode ? "badge.demo" : live ? "hub.live" : "badge.live")}</span>
     </Link>
   );
 }
@@ -49,9 +49,10 @@ function Logo({ live }) {
 // sample: this live screen still shows the demo data, and says so.
 export default function AppShell({ role, narrow = false, next, sample = false, live = false, children }) {
   const { t, lang, setLang } = useLang();
-  const links = role ? roleNav[role].filter((l) => !live || l.key !== "nav.lastGrade") : []; // live: that sample-lot link would 404
   const { session, logout } = useSession();
   const demo = useDemo();
+  const sampleMode = demo || !session; // public landing + /demo show sample data; the logged-in app is live
+  const links = role ? roleNav[role].filter((l) => demo || (l.key !== "nav.lastGrade" && l.key !== "nav.orders")) : []; // live: the sample-lot and sample-order links would 404
   // A logged-in user only sees their own role; the others would send them straight back. The demo shows all four.
   const shownRoles = session && !demo ? roles.filter((r) => r.home === HOME[session.user.role]) : roles;
 
@@ -65,7 +66,7 @@ export default function AppShell({ role, narrow = false, next, sample = false, l
       </a>
       <header className="sticky top-0 z-[1000] border-b border-line/70 bg-paper/95">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:h-16 sm:flex-nowrap sm:py-0">
-          <Logo live={live} />
+          <Logo live={live} sampleMode={sampleMode} />
           <nav aria-label={t("nav.roles")} className="order-last -mx-1 flex w-[calc(100%+0.5rem)] items-center gap-1 overflow-x-auto rounded-2xl border border-line bg-white/70 p-1 shadow-sm sm:order-none sm:mx-0 sm:ml-6 sm:w-auto">
             {shownRoles.map((r) => (
               <Link
@@ -157,7 +158,7 @@ export default function AppShell({ role, narrow = false, next, sample = false, l
 
       <footer className="mt-6 border-t border-line/70 bg-paper-2/60">
         <div className="mx-auto max-w-6xl px-4 py-5 text-[13px] leading-relaxed text-ink-3">
-          <p>{t(live ? "hub.liveFooter" : "footer.sample")}</p>
+          <p>{t(sampleMode ? "footer.sample" : live ? "hub.liveFooter" : "footer.live")}</p>
           <p>{t("footer.sdg")}</p>
         </div>
       </footer>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "./api";
+import { api, apiEnabled } from "./api";
 import { useSession } from "./session";
 
 // GET `path` with the login token. path = null waits (use it while the path depends on an earlier answer).
@@ -12,7 +12,7 @@ export function useLive(path) {
   const [res, setRes] = useState({ key: null });
 
   useEffect(() => {
-    if (!path || !token) return;
+    if (!path || !token || !apiEnabled()) return;
     let stale = false;
     api(path, { token })
       .then((data) => !stale && setRes({ key, data }))

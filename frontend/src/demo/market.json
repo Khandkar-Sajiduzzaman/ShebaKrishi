@@ -32,7 +32,14 @@
     "kg": 200,
     "price": 46,
     "farmerPrice": 40,
-    "deliveryFee": 350,
+    "deliveryFee": 400,
+    "split": {
+      "totalPoisha": 920000,
+      "farmersPoisha": 800000,
+      "hubPoisha": 20000,
+      "deliveryPoisha": 40000,
+      "platformPoisha": 60000
+    },
     "pool": [
       { "farmer": "Rahim Uddin", "hub": "Saturia Hub", "kg": 85, "lot": "L-1042" },
       { "farmer": "Amena Begum", "hub": "Saturia Hub", "kg": 25, "lot": "L-1045" },

@@ -28,7 +28,7 @@ function LiveNewLot() {
   const { t } = useLang();
   if (!farmers.data || !today.data) {
     return (
-      <AppShell role="hub" narrow>
+      <AppShell role="hub" narrow live>
         <h1 className="font-display text-2xl font-semibold text-ink">{t("hub.liveTitle")}</h1>
         <Pending error={farmers.error || today.error} onRetry={() => (farmers.error ? farmers.reload() : today.reload())} />
       </AppShell>
@@ -90,7 +90,7 @@ function NewLot({ farmers, today, live }) {
   };
 
   return (
-    <AppShell role="hub" narrow sample={!live}>
+    <AppShell role="hub" narrow sample={!live} live={live}>
       <h1 className="font-display text-2xl font-semibold text-ink">{live ? t("hub.liveTitle") : t("hub.title")}</h1>
       {!live && <p className="text-sm text-ink-3">{t("hub.agent")}</p>}
 
@@ -156,7 +156,7 @@ function NewLot({ farmers, today, live }) {
             </div>
             <label className="mt-2 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-ink-3/60 text-[15px] text-ink-2 hover:bg-paper-2 focus-within:outline-2 focus-within:outline-field">
               <Camera size={17} aria-hidden="true" /> {t("hub.takePhoto")}
-              <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onPhoto} />
+              <input type="file" accept={live ? "image/jpeg" : "image/*"} capture="environment" className="sr-only" onChange={onPhoto} />
             </label>
           </div>
 

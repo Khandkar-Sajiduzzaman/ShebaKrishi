@@ -3,6 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import crops, farmers, hubs, identity, offers
 from .logistics.router import router as logistics_router
@@ -28,6 +29,15 @@ async def validation_handler(_, exc: RequestValidationError):
                                                             "details": {"fields": fields}}})
 
 
+@app.exception_handler(StarletteHTTPException)
+async def http_handler(_, exc: StarletteHTTPException):
+    # framework 404/405 etc. use the same error shape as ApiError
+    code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "http_error")
+    return JSONResponse(status_code=exc.status_code,
+                        content={"error": {"code": code, "message": str(exc.detail), "details": {}}},
+                        headers=exc.headers)
+
+
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","),
                    allow_methods=["*"], allow_headers=["*"])
 app.include_router(identity.router)
@@ -40,7 +50,7 @@ for r in (offers.router, farmers.router, hubs.router, crops.router, market_route
 
 @app.get("/healthz")
 def healthz(response: Response):
-    # Models (ONNX, LightGBM) are not loaded yet; add their checks when they exist.
+    # DB check only; the ONNX/LightGBM models load lazily elsewhere and are not verified here.
     try:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))

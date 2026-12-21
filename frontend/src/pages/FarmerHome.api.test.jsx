@@ -40,6 +40,15 @@ describe("live farmer home", () => {
     expect(screen.queryByRole("link", { name: "Directions" })).not.toBeInTheDocument();
   });
 
+  it("shows hold advice from the live crop, without a fixed day count or percentage", async () => {
+    server({ "/farmers/me": [200, me], "/crops?hub=H-1": [200, [priced]] });
+    renderAt("/farmer", { as: "farmer" });
+    expect(await screen.findByText("Hold for a better price")).toBeInTheDocument();
+    expect(screen.getByText("Tomatoes keep 3 to 4 days in shade.")).toBeInTheDocument();
+    expect(screen.queryByText(/11%/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hold 3 days/)).not.toBeInTheDocument();
+  });
+
   it("says 'No price yet' instead of crashing when the seeded database has no prices", async () => {
     server({ "/farmers/me": [200, me], "/crops?hub=H-1": [200, seeded] });
     renderAt("/farmer", { as: "farmer" });

@@ -1,7 +1,7 @@
 """First training run: MobileNetV3-Small, two heads (grade A/B/C and crop), then ONNX export.
 
-NOT YET RUN by anyone. Written from the torch/torchvision docs. Expect to fix small errors on the first
-Colab run; that is part of the task. Run it on Google Colab (free GPU), not on a laptop.
+V1 was trained on Google Colab (free GPU); results are in ml/grading/README.md. Re-run there for a new
+version, not on a laptop.
 
 Colab:  !pip -q install onnx onnxruntime scikit-learn
         !python -m ml.grading.train --splits splits.csv --images data/raw --out out/

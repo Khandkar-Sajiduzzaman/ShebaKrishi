@@ -1,4 +1,3 @@
-// ADAPTER: the one place that knows how to read the buyer's login token.
-// If your login hook has another name or shape, change ONLY the next two lines.
-import { useAuth } from "./auth";
-export const useBuyerToken = () => useAuth()?.token ?? null;
+// ADAPTER: the one place that reads the buyer's login token. Session-aware, so an expired login reads as signed out.
+import { useSession } from "./session";
+export const useBuyerToken = () => useSession().session?.token ?? null;

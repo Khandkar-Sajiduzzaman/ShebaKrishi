@@ -10,6 +10,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import clock
 from app.models import Crop, Forecast, MarketPrice
 
 from .forecast_job import MAX_STALE_DAYS, compute_advice, forecast_metrics_summary
@@ -41,7 +42,7 @@ def get_crop_forecast_and_advice(
 
     latest_price = get_latest_price(db, market_id, crop_id)
     today_poisha = latest_price.wholesale_poisha if latest_price else 0
-    ref_date = as_of or date.today()
+    ref_date = as_of or clock.today()
     stale_days = (ref_date - latest_price.date).days if latest_price else None
 
     latest_run = db.scalar(
