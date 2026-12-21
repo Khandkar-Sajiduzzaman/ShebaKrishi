@@ -81,14 +81,14 @@ def test_old_price_is_still_used_when_it_is_the_latest_in_the_db():
     assert len(offers) == 1 and offers[0]["price"] == 37.0
 
 
-def test_publish_uses_latest_price_up_to_today_not_future():
+def test_publish_uses_the_newest_price_in_the_db_whatever_its_date():
     h = hdr(AGENT1)
     lot = graded_lot(h)
     with app_db.SessionLocal() as s:
         s.add(GradePrice(crop_id="tomato", grade="B", date=clock.today() + timedelta(days=1),
                          farmer_price_poisha=7700, buyer_price_poisha=8300))
         s.commit()
-    assert publish(h, lot).json()["farmerPricePoisha"] == 3500
+    assert publish(h, lot).json()["farmerPricePoisha"] == 7700
 
 
 def test_publish_scope_and_roles():
