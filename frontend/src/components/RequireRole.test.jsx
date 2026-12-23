@@ -18,8 +18,14 @@ const farmerApi = async (url) => ({
   },
 });
 // The farmer page asks the server for /farmers/me and /crops once it opens; the hub page for /hubs/me/*.
-beforeEach(() => vi.stubGlobal("fetch", farmerApi));
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  vi.stubEnv("VITE_API_URL", "http://api.test"); // unset, useLive never fetches
+  vi.stubGlobal("fetch", farmerApi);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 const h1 = (name) => screen.findByRole("heading", { level: 1, name });
 
 describe("RequireRole", () => {
