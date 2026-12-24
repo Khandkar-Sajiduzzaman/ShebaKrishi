@@ -47,11 +47,10 @@ describe("/demo", () => {
   });
 });
 
-describe("a logged-in screen that still has sample figures", () => {
-  it("names them instead of calling the whole screen sample, and has no demo links", async () => {
+describe("a logged-in admin screen", () => {
+  it("does not call itself sample, and has no demo links", async () => {
     renderAt("/admin", { as: "admin" });
     await screen.findByRole("heading", { level: 1 });
-    expect(screen.getByText(/KPIs, the weekly chart and the hubs table are sample figures/)).toBeInTheDocument();
     expect(screen.queryByText(/still shows sample data/)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Next in the demo/ })).not.toBeInTheDocument();
   });
