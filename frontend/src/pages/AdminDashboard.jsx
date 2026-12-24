@@ -21,11 +21,24 @@ export default function AdminDashboard() {
   const { session, logout } = useSession();
   const [planning, setPlanning] = useState(false);
   const [paying, setPaying] = useState(false);
-  // Runs and model numbers are live; KPIs, weekly bars and the hubs table still read demo JSON (banner says so).
+  // Everything is live except the model targets list, which is fixed text.
   const liveRuns = useLive(demo ? null : "/admin/runs");
   const liveModels = useLive(demo ? null : "/admin/models/metrics");
   const runs = demo ? admin.runs : liveRuns.data?.runs;
   const livePayouts = useLive(demo ? null : "/admin/payouts");
+  const liveOverview = useLive(demo ? null : "/admin/overview");
+  const overview = demo ? admin : liveOverview.data;
+  const kpiRow = (k) => [
+    { label: t("admin.kpi.orders"), value: money(Math.round(k.orderValue)), note: t("admin.kpi.ordersNote", { n: num(k.orders) }) },
+    { label: t("admin.kpi.farmers"), value: num(k.activeFarmers), note: t("admin.kpi.farmersNote") },
+    {
+      label: t("admin.kpi.uplift"),
+      value: k.upliftPct == null ? "—" : `${k.upliftPct > 0 ? "+" : ""}${num(k.upliftPct)}%`,
+      note: t(k.upliftPct == null ? "admin.kpi.upliftNone" : "admin.kpi.upliftNote"),
+    },
+    { label: t("admin.kpi.paid"), value: money(Math.round(k.paidToFarmers)), note: t("admin.kpi.paidNote") },
+  ];
+  const kpis = demo ? admin.kpis.map((k) => ({ label: d(k.label), value: d(k.value), note: d(k.note) })) : overview && kpiRow(overview.kpis);
   const payouts = livePayouts.data;
   const fc = liveModels.data?.forecast;
   const rt = liveModels.data?.routing;
@@ -50,6 +63,7 @@ export default function AdminDashboard() {
     try {
       const r = await api("/admin/payouts/run", { method: "POST", token: session?.token });
       livePayouts.reload();
+      liveOverview.reload();
       if (r.needsAttention) toast.error(t("admin.payStuck", { n: num(r.needsAttention) }));
       else toast.success(t(r.paid ? "admin.payDone" : "admin.payNothing", { n: num(r.paid) }));
     } catch (err) {
@@ -59,29 +73,37 @@ export default function AdminDashboard() {
       setPaying(false);
     }
   };
+
   return (
     <AppShell role="admin" sample={demo} next={{ to: "/", label: t("admin.next") }}>
       <h1 className="font-display text-3xl font-semibold text-ink">{t("admin.title")}</h1>
       <p className="text-[15px] text-ink-2">{t("admin.sub")}</p>
 
-      <div className="mt-6 grid grid-cols-2 gap-y-5 border-y border-line py-4 lg:grid-cols-4 lg:divide-x lg:divide-line">
-        {admin.kpis.map((k, i) => (
-          <Figure key={k.label} label={d(k.label)} value={d(k.value)} note={d(k.note)} className={i > 0 ? "lg:pl-5" : ""} />
-        ))}
-      </div>
-      {!demo && session && <p className="mt-2 text-[13px] text-ink-3">{t("admin.sampleNote")}</p>}
+      {kpis && (
+        <div className="mt-6 grid grid-cols-2 gap-y-5 border-y border-line py-4 lg:grid-cols-4 lg:divide-x lg:divide-line">
+          {kpis.map((k, i) => (
+            <Figure key={k.label} {...k} className={i > 0 ? "lg:pl-5" : ""} />
+          ))}
+        </div>
+      )}
+      {!overview && session && <Pending error={liveOverview.error} onRetry={liveOverview.reload} />}
 
       <div className="grid gap-x-10 lg:grid-cols-[1.3fr_1fr]">
         <Section title={t("admin.chart")} aside={t("admin.weekly")}>
-          <div className="h-64">
-            <Suspense fallback={<div className="skeleton h-full w-full rounded-2xl" role="img" aria-label="Loading chart" />}>
-              <WeeklyBars data={admin.weekly} />
-            </Suspense>
-          </div>
-          <div className="mt-2 flex gap-4 text-xs text-ink-3">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-field" />{t("admin.viaApp")}</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-khata/55" />{t("admin.paikar")}</span>
-          </div>
+          {overview?.weekly.length === 0 && <p className="mt-3 text-ink-3">{t("admin.noWeeks")}</p>}
+          {overview?.weekly.length > 0 && (
+            <>
+              <div className="h-64">
+                <Suspense fallback={<div className="skeleton h-full w-full rounded-2xl" role="img" aria-label="Loading chart" />}>
+                  <WeeklyBars data={overview.weekly} />
+                </Suspense>
+              </div>
+              <div className="mt-2 flex gap-4 text-xs text-ink-3">
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-field" />{t("admin.viaApp")}</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[2px] bg-khata/55" />{t("admin.paikar")}</span>
+              </div>
+            </>
+          )}
         </Section>
 
         <Section title={t("admin.models")} aside={t("admin.modelsAside")}>
@@ -146,16 +168,16 @@ export default function AdminDashboard() {
             <thead>
               <tr className="text-left text-[13px] text-ink-3">
                 <th className="pb-1 font-normal">{t("admin.col.hub")}</th>
-                <th className="pb-1 font-normal">{t("admin.col.agent")}</th>
+                {demo && <th className="pb-1 font-normal">{t("admin.col.agent")}</th>}
                 <th className="pb-1 text-right font-normal">{t("admin.col.farmers")}</th>
                 <th className="pb-1 text-right font-normal">{t("admin.col.kg")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {admin.hubs.map((h) => (
+              {overview?.hubs.map((h) => (
                 <tr key={h.name}>
                   <td className="py-2 text-ink">{d(h.name.replace(" Hub", ""))}</td>
-                  <td className="py-2 text-ink-2">{d(h.agent)}</td>
+                  {demo && <td className="py-2 text-ink-2">{d(h.agent)}</td>}
                   <td className="py-2 text-right tabular-nums">{num(h.farmers)}</td>
                   <td className="py-2 text-right tabular-nums">{num(h.kgWeek)}</td>
                 </tr>

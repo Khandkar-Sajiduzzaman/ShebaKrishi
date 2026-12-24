@@ -30,13 +30,14 @@ describe("farmer: prices", () => {
 });
 
 describe("farmer: my lots", () => {
-  it("adds up earnings and the gain over paikar", async () => {
+  it("adds up paid lots only, and shows what is on its way", async () => {
     renderAt("/demo/farmer/lots");
     await h1("My lots");
-    // 85×40 + 220×80 + 90×42 + 60×33
-    expect(screen.getByText("26,760")).toBeInTheDocument();
-    // 85×10 + 220×18 + 90×7 + 60×6
-    expect(screen.getByText("৳5,800 more than paikar prices")).toBeInTheDocument();
+    // 220×80 + 90×42 + 60×33; the 85 kg lot is sold but not paid
+    expect(screen.getByText("23,360")).toBeInTheDocument();
+    // 220×18 + 90×7 + 60×6
+    expect(screen.getByText("৳4,950 more than paikar prices")).toBeInTheDocument();
+    expect(screen.getByText(/৳3,400/, { selector: "p" })).toBeInTheDocument();
     expect(screen.getAllByRole("img", { name: /^Grade [ABC]$/ })).toHaveLength(4);
   });
 });

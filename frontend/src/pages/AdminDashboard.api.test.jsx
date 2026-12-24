@@ -38,12 +38,37 @@ it("says so when no run is planned yet", async () => {
   expect(await screen.findByText("No delivery runs planned yet.")).toBeInTheDocument();
 });
 
-it("does not call the live screen disconnected, and names the figures that are still sample", async () => {
+it("does not call the live screen disconnected, and shows no sample figure when the overview is missing", async () => {
   serve({ "/admin/runs": runs, "/admin/models/metrics": models });
   renderAt("/admin", { as: "admin" });
   expect(await screen.findByText("RUN-7")).toBeInTheDocument();
   expect(screen.queryByText(/not connected to the server/)).not.toBeInTheDocument();
-  expect(screen.getByText(/KPIs, the weekly chart and the hubs table are sample figures/)).toBeInTheDocument();
+  expect(screen.queryByText("412")).not.toBeInTheDocument(); // the demo's active farmers
+});
+
+const overview = {
+  kpis: { orderValue: 4100, orders: 1, activeFarmers: 2, paidToFarmers: 3500, upliftPct: 25 },
+  weekly: [{ week: "2026-12-21", farmer: 35, paikar: 28 }],
+  hubs: [{ id: "H-1", name: "Saturia Hub", farmers: 1, kgWeek: 120 }],
+};
+
+it("shows the server's own figures for the month and the hubs", async () => {
+  serve({ "/admin/overview": overview, "/admin/runs": runs, "/admin/models/metrics": models });
+  renderAt("/admin", { as: "admin" });
+  expect(await screen.findByText("৳4,100")).toBeInTheDocument();
+  expect(screen.getByText("+25%")).toBeInTheDocument();
+  expect(screen.getByText("৳3,500")).toBeInTheDocument();
+  // One in the runs table, one in the hubs table.
+  expect(screen.getAllByRole("cell", { name: "Saturia" })).toHaveLength(2);
+  expect(screen.queryByRole("columnheader", { name: "Agent" })).not.toBeInTheDocument();
+});
+
+it("says what is missing instead of showing a zero uplift", async () => {
+  serve({ "/admin/overview": { ...overview, weekly: [], kpis: { ...overview.kpis, upliftPct: null } },
+    "/admin/runs": runs, "/admin/models/metrics": models });
+  renderAt("/admin", { as: "admin" });
+  expect(await screen.findByText("needs a delivered order and a paikar quote")).toBeInTheDocument();
+  expect(screen.getByText(/No tomato orders delivered yet/)).toBeInTheDocument();
 });
 
 it("plans today's runs from the dashboard, then shows the server's run", async () => {

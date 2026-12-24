@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import crops, farmers, hubs, identity, offers
+from . import admin, crops, farmers, hubs, identity, offers
 from .logistics.router import router as logistics_router
 from .market.router import router as market_router
 from .orders.router import router as orders_router
@@ -45,7 +45,8 @@ app.include_router(identity.router)
 app.include_router(lots_router)
 app.include_router(orders_router)
 app.include_router(jobs_router)
-for r in (offers.router, farmers.router, hubs.router, crops.router, market_router, logistics_router, payouts_router):
+for r in (offers.router, farmers.router, hubs.router, crops.router, market_router, logistics_router, payouts_router,
+          admin.router):
     app.include_router(r)
 
 
