@@ -17,7 +17,8 @@ from ..config import VAN_CAPACITY_G
 from ..db import next_id
 from ..errors import ApiError
 from ..lots.state import move
-from ..models import (Buyer, Crop, Farmer, Hub, HubAgent, LedgerEntry, Lot, Order, OrderAllocation, User)
+from ..models import (Buyer, Crop, DeliveryRun, Farmer, Hub, HubAgent, LedgerEntry, Lot, Order, OrderAllocation,
+                      Payout, Stop, User)
 from .pooling import InsufficientSupply, PoolLot, pool
 
 HUB_FEE_POISHA_PER_KG = 100  # margin lines: hub 100 + delivery 200 + platform 300 (models.GradePrice)
@@ -165,9 +166,67 @@ def deliver(db: Session, user: User, order_id: str) -> Order:
     return order
 
 
+def cancel(db: Session, user: User, order_id: str) -> Order:
+    """The buyer or an admin cancels before a van is planned. Same call again changes nothing.
+
+    Lots go back on the shelf at their locked farmer price; the ledger keeps the sale and gains equal opposite entries.
+    """
+    order = db.get(Order, order_id, with_for_update=True)  # the planner skips locked orders, so only one of us wins
+    if not order or (user.role == "buyer" and order.buyer_id != buyer_of(db, user).id):
+        raise ApiError(404, "order_not_found")
+    if order.state == "cancelled":
+        return order
+    allocs = db.scalars(select(OrderAllocation).where(OrderAllocation.order_id == order.id)
+                        .order_by(OrderAllocation.lot_id)).all()
+    lots = [db.get(Lot, a.lot_id, with_for_update=True) for a in allocs]
+    if order.state != "placed" or any(lot.state != "allocated" for lot in lots):
+        raise ApiError(409, "too_late_to_cancel", "a van is already planned for this order", {"state": order.state})
+    for a, lot in zip(allocs, lots):
+        move(db, lot, "listed", user, "order.release", order=order.id)
+        db.delete(a)
+    for e in db.scalars(select(LedgerEntry).where(LedgerEntry.txn_id == order.id)).all():
+        db.add(LedgerEntry(txn_id="cancel:" + order.id, account=e.account, amount_poisha=-e.amount_poisha,
+                           order_id=order.id, kind="reversal_" + e.kind))
+    audit(db, user, "order.cancel", "order", order.id, {"state": order.state},
+          {"state": "cancelled", "lots": [lot.id for lot in lots]})
+    order.state = "cancelled"
+    db.commit()
+    return order
+
+
+def listing(db: Session, user: User) -> list[dict]:
+    """Newest first: a buyer's own orders, or everyone's for an admin."""
+    q = select(Order, Buyer.business_name).join(Buyer, Buyer.id == Order.buyer_id)
+    if user.role == "buyer":
+        q = q.where(Order.buyer_id == buyer_of(db, user).id)
+    # shortcut: newest 50 only, add paging when a buyer has more
+    rows = db.execute(q.order_by(Order.created_at.desc(), Order.id.desc()).limit(50)).all()
+    return [{"id": o.id, "buyer": name, "crop": o.crop_id, "grade": o.grade, "kg": o.weight_g / 1000,
+             "totalPoisha": rhu(o.weight_g, o.buyer_price_poisha), "state": o.state,
+             "date": clock.day_of(o.created_at).isoformat()} for o, name in rows]
+
+
 def _stamp(dt: datetime) -> str:
     t = (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(clock.DHAKA)
     return f"{t.hour % 12 or 12}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}"
+
+
+def _timeline(db: Session, order: Order, lots: int, hubs: int) -> list[dict]:
+    """Only what the database recorded. `label` is English; screens translate from `event`."""
+    rows = [(order.created_at, "placed", "Order placed", {})]
+    if lots:
+        rows.append((order.created_at, "pooled", f"Pooled from {lots} lots at {hubs} hubs", {"lots": lots, "hubs": hubs}))
+    run = db.scalars(select(DeliveryRun).join(Stop, Stop.run_id == DeliveryRun.id)
+                     .where(Stop.order_id == order.id)).first()
+    if run:
+        rows.append((run.created_at, "scheduled", f"Van planned, {run.id}", {"run": run.id}))
+    if order.state in ("delivered", "cancelled"):
+        rows.append((order.updated_at, order.state, order.state.capitalize(), {}))
+    payouts = db.scalars(select(Payout).where(Payout.order_id == order.id)).all()
+    if payouts and all(p.state == "succeeded" for p in payouts):
+        rows.append((max(p.updated_at for p in payouts), "paid", "Farmers paid", {}))
+    return [{"time": _stamp(at), "label": label, "done": True, "current": i == len(rows) - 1, "event": event, **extra}
+            for i, (at, event, label, extra) in enumerate(rows)]
 
 
 def view(db: Session, order: Order) -> dict:
@@ -175,30 +234,28 @@ def view(db: Session, order: Order) -> dict:
     buyer, crop = db.get(Buyer, order.buyer_id), order.crop_id
     allocs = db.scalars(select(OrderAllocation).where(OrderAllocation.order_id == order.id)
                         .order_by(OrderAllocation.id)).all()
-    pool_rows, hub_g, farmer_p, hubs_used = [], {}, 0, []
+    pool_rows, hubs_used = [], []
     for a in allocs:
         lot = db.get(Lot, a.lot_id)
         f, h = db.get(Farmer, lot.farmer_id), db.get(Hub, lot.hub_id)
         pool_rows.append({"farmer": f.name_en, "hub": h.name, "kg": a.weight_g / 1000, "lot": lot.id})
-        hub_g[h.id] = hub_g.get(h.id, 0) + a.weight_g
-        farmer_p += rhu(a.weight_g, lot.farmer_price_poisha)
         if h not in hubs_used:
             hubs_used.append(h)
-    total, delivery = rhu(order.weight_g, order.buyer_price_poisha), rhu(order.weight_g, DELIVERY_POISHA_PER_KG)
-    hub_p = sum(rhu(g, HUB_FEE_POISHA_PER_KG) for g in hub_g.values())
-    stamp = _stamp(order.created_at)
+    # The ledger is the bill. A cancelled order has no allocations left, but its sale entries stay.
+    paid: dict[str, int] = {}
+    for e in db.scalars(select(LedgerEntry).where(LedgerEntry.txn_id == order.id)):
+        paid[e.kind] = paid.get(e.kind, 0) + e.amount_poisha
     hub_pos = [[h.lat, h.lng] for h in hubs_used]
-    van = hub_pos[0]  # shortcut: no live van yet; the planner (P2) and delivery runs replace this on Dec 17+
     return {"id": order.id, "buyer": buyer.business_name, "crop": crop, "grade": order.grade,
             "kg": order.weight_g / 1000, "price": order.buyer_price_poisha / 100,
-            "farmerPrice": order.farmer_price_poisha / 100, "deliveryFee": delivery / 100,
-            "state": order.state, "pool": pool_rows,
+            "farmerPrice": round(paid["farmer_share"] * 1000 / order.weight_g) / 100,
+            "deliveryFee": paid["delivery_fee"] / 100, "state": order.state, "pool": pool_rows,
             "deliveredAt": _stamp(order.updated_at) if order.state == "delivered" else None,
-            "split": {"totalPoisha": total, "farmersPoisha": farmer_p, "hubPoisha": hub_p,
-                      "deliveryPoisha": delivery, "platformPoisha": total - farmer_p - hub_p - delivery},
-            "timeline": [{"time": stamp, "label": "Order placed", "done": True},
-                         {"time": stamp, "label": f"Pooled from {len(allocs)} lots at {len(hubs_used)} hubs",
-                          "done": True, "current": True}],
-            "route": {"done": [van], "todo": [van, *hub_pos[1:], [buyer.lat, buyer.lng]],
-                      "hubs": [{"name": h.name, "pos": [h.lat, h.lng]} for h in hubs_used], "van": van,
-                      "buyer": {"name": buyer.business_name, "pos": [buyer.lat, buyer.lng]}}}
+            "split": {"totalPoisha": -paid["order_charge"], "farmersPoisha": paid["farmer_share"],
+                      "hubPoisha": paid["hub_fee"], "deliveryPoisha": paid["delivery_fee"],
+                      "platformPoisha": paid["platform_fee"]},
+            "timeline": _timeline(db, order, len(allocs), len(hubs_used)),
+            # shortcut: no live van position yet, so it is drawn at the first hub
+            "route": {"done": [hub_pos[0]], "todo": [hub_pos[0], *hub_pos[1:], [buyer.lat, buyer.lng]],
+                      "hubs": [{"name": h.name, "pos": [h.lat, h.lng]} for h in hubs_used], "van": hub_pos[0],
+                      "buyer": {"name": buyer.business_name, "pos": [buyer.lat, buyer.lng]}} if hub_pos else None}

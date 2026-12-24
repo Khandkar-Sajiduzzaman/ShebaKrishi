@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderAt } from "../test/render";
 
@@ -11,7 +11,7 @@ const order = {
   id: "ORD-77", buyer: "Green Bowl", crop: "tomato", grade: "A", kg: 200, price: 46, state: "placed",
   pool: [{ farmer: "Rahim Uddin", hub: "Saturia Hub", kg: 200, lot: "L-1" }],
   split: { totalPoisha: 920000, farmersPoisha: 800000, hubPoisha: 20000, deliveryPoisha: 40000, platformPoisha: 60000 },
-  timeline: [{ time: "7:30 AM", label: "Order placed", done: true, current: true }],
+  timeline: [{ time: "7:30 AM", label: "Order placed", event: "placed", done: true, current: true }],
   route: { done: [[23.9, 90.0]], todo: [[23.9, 90.0], [23.8, 90.4]], hubs: [{ name: "Saturia Hub", pos: [23.9, 90.0] }], van: [23.9, 90.0], buyer: { name: "Green Bowl", pos: [23.8, 90.4] } },
 };
 
@@ -59,7 +59,7 @@ describe("live buyer order Dhaka wholesale comparison", () => {
   });
 
   it("stamps the live delivered row with the server's clock time, not a blank", async () => {
-    const delivered = { ...order, state: "delivered", deliveredAt: "6:42 AM" };
+    const delivered = { ...order, state: "delivered", deliveredAt: "6:42 AM", timeline: [{ time: "6:42 AM", label: "Delivered", event: "delivered", done: true, current: true }] };
     vi.stubGlobal("fetch", vi.fn(async (url) => {
       if (url.endsWith("/orders/ORD-77")) return json(200, delivered);
       if (url.endsWith("/crops")) return json(200, [{ id: "tomato", en: "Tomato", bn: "টমেটো", dhakaWholesale: 49.61 }]);
@@ -73,7 +73,7 @@ describe("live buyer order Dhaka wholesale comparison", () => {
 
   it("counts distinct farmers and the order's kg in the payout strings, not fixed 4 / 200", async () => {
     const small = {
-      ...order, kg: 50, state: "delivered", deliveredAt: "6:42 AM",
+      ...order, kg: 50, state: "delivered", deliveredAt: "6:42 AM", timeline: [{ time: "6:42 AM", label: "Delivered", event: "delivered", done: true, current: true }],
       pool: [
         { farmer: "Rahim Uddin", hub: "Saturia Hub", kg: 30, lot: "L-1" },
         { farmer: "Amena Begum", hub: "Saturia Hub", kg: 20, lot: "L-2" },
@@ -111,5 +111,57 @@ describe("live buyer order Dhaka wholesale comparison", () => {
     await h1("Order ORD-77");
     fireEvent.click(screen.getByRole("button", { name: "Confirm delivery" }));
     expect(await screen.findByText("This authorises ৳2,000 to 2 farmers. It cannot be undone.")).toBeInTheDocument();
+  });
+});
+describe("live buyer order cancel", () => {
+  const cancelled = {
+    ...order, state: "cancelled", pool: [], route: null,
+    timeline: [
+      { ...order.timeline[0], current: false },
+      { time: "7:40 AM", label: "Cancelled", event: "cancelled", done: true, current: true },
+    ],
+  };
+
+  it("posts the cancel after confirmation, then drops the map, pool and actions", async () => {
+    let state = order;
+    const calls = [];
+    vi.stubGlobal("fetch", vi.fn(async (url, init) => {
+      if (url.endsWith("/orders/ORD-77/cancel")) {
+        calls.push(init.method);
+        state = cancelled;
+        return json(200, state);
+      }
+      if (url.endsWith("/orders/ORD-77")) return json(200, state);
+      return json(200, []);
+    }));
+    renderAt("/buyer/orders/ORD-77", { as: "buyer" });
+    await h1("Order ORD-77");
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel order" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(calls).toEqual([]); // nothing sent until confirmed
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel order" }));
+    expect(await screen.findByRole("link", { name: "Back to the catalogue" })).toBeInTheDocument();
+    expect(calls).toEqual(["POST"]);
+    expect(screen.queryByTestId("route-map")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pooled from/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Confirm/ })).not.toBeInTheDocument();
+  });
+
+  it("offers no cancel once a run is scheduled", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url) => json(200, url.endsWith("/orders/ORD-77") ? { ...order, state: "scheduled" } : [])));
+    renderAt("/buyer/orders/ORD-77", { as: "buyer" });
+    await h1("Order ORD-77");
+    expect(screen.queryByRole("button", { name: "Cancel order" })).not.toBeInTheDocument();
+  });
+});
+
+describe("live buyer order list", () => {
+  it("lists the orders with state and links to each one", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(200, [
+      { id: "ORD-77", buyer: "Green Bowl", crop: "tomato", grade: "A", kg: 200, totalPoisha: 920000, state: "cancelled", date: "2026-12-20" },
+    ])));
+    renderAt("/buyer/orders", { as: "buyer" });
+    expect(await screen.findByRole("link", { name: /ORD-77/ })).toHaveAttribute("href", "/buyer/orders/ORD-77");
+    expect(screen.getByText("Cancelled")).toBeInTheDocument();
   });
 });

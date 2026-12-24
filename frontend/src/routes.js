@@ -9,6 +9,7 @@ const loaders = {
   hubGrading: () => import("./pages/HubGrading"),
   buyer: () => import("./pages/BuyerCatalogue"),
   buyerOrder: () => import("./pages/BuyerOrder"),
+  buyerOrders: () => import("./pages/BuyerOrders"),
   admin: () => import("./pages/AdminDashboard"),
   login: () => import("./pages/Login"),
 };
@@ -30,7 +31,7 @@ const started = new Set();
 
 // Start downloading the page for `path` now. Safe to call many times; a failed download can be retried.
 export function prefetch(path) {
-  const hit = byPath.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
+  const hit = path === "/buyer/orders" ? [path, "buyerOrders"] : byPath.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
   if (!hit || started.has(hit[1])) return;
   started.add(hit[1]);
   loaders[hit[1]]().catch(() => started.delete(hit[1]));

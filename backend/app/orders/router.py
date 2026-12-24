@@ -33,6 +33,16 @@ def deliver_order(order_id: str, user: User = Depends(require_role("buyer", "hub
     return service.view(db, service.deliver(db, user, order_id))
 
 
+@router.post("/{order_id}/cancel")
+def cancel_order(order_id: str, user: User = Depends(require_role("buyer", "admin")), db: Session = Depends(get_db)):
+    return service.view(db, service.cancel(db, user, order_id))
+
+
+@router.get("")
+def list_orders(user: User = Depends(require_role("buyer", "admin")), db: Session = Depends(get_db)):
+    return service.listing(db, user)
+
+
 @router.get("/{order_id}")
 def get_order(order_id: str, user: User = Depends(require_role("buyer", "admin")), db: Session = Depends(get_db)):
     order = db.get(Order, order_id)

@@ -71,9 +71,13 @@ export function explainOrderError(err, t, num = String) {
       return t("order.err.price", { price: "৳" + num(d.price) });
     case "over_capacity":
       return t("order.err.capacity");
+    case "too_late_to_cancel":
+      return t("order.err.tooLate");
     case "network_error":
       return t("order.err.network");
     default:
       return err?.status === 401 || err?.status === 403 ? t("order.err.auth") : t("order.err.generic");
   }
 }
+
+export const stateVariant = { placed: "mustard", scheduled: "river", in_transit: "river", delivered: "field", cancelled: "plain" };

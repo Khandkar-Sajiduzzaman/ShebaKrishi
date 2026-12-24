@@ -26,7 +26,7 @@ const roleNav = {
   ],
   buyer: [
     { to: "/buyer", key: "nav.catalogue" },
-    { to: "/buyer/orders/ORD-2291", key: "nav.orders" },
+    { to: "/buyer/orders", key: "nav.orders" },
   ],
   admin: [{ to: "/admin", key: "nav.dashboard" }],
 };
@@ -52,7 +52,7 @@ export default function AppShell({ role, narrow = false, next, sample = false, l
   const { session, logout } = useSession();
   const demo = useDemo();
   const sampleMode = demo || !session; // public landing + /demo show sample data; the logged-in app is live
-  const links = role ? roleNav[role].filter((l) => demo || (l.key !== "nav.lastGrade" && l.key !== "nav.orders")) : []; // live: the sample-lot and sample-order links would 404
+  const links = role ? roleNav[role].filter((l) => demo || l.key !== "nav.lastGrade") : []; // live: the sample-lot link would 404
   // A logged-in user only sees their own role; the others would send them straight back. The demo shows all four.
   const shownRoles = session && !demo ? roles.filter((r) => r.home === HOME[session.user.role]) : roles;
 

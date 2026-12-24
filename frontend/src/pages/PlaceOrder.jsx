@@ -29,7 +29,7 @@ export default function PlaceOrder() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [order, setOrder] = useState(null);
-  const keyRef = useRef(null); // one Idempotency-Key per attempt: kept for retries, dropped when kg changes or the order succeeds
+  const keyRef = useRef(null); // one Idempotency-Key per attempt: kept for retries, dropped when kg or the price changes or the order succeeds
 
   const editKg = (value) => {
     setKg(value);
@@ -53,6 +53,7 @@ export default function PlaceOrder() {
     } catch (err) {
       setError(err);
       if (err.code === "insufficient_supply" || err.code === "price_changed") reload(); // show the fresh stock or price
+      if (err.code === "price_changed") keyRef.current = null; // the server stored this key with the old price
     } finally {
       setBusy(false);
     }

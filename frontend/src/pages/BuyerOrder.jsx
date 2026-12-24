@@ -6,12 +6,13 @@ import AppShell from "../components/AppShell";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Pending from "../components/Pending";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
+import { Link } from "../lib/nav";
 import { useLang } from "../i18n";
 import { useDemo } from "../lib/demo";
 import { useLive } from "../lib/useLive";
 import { useSession } from "../lib/session";
 import { api } from "../lib/api";
-import { explainOrderError } from "../lib/orders";
+import { explainOrderError, stateVariant } from "../lib/orders";
 import market from "../demo/market.json";
 import crops from "../demo/crops.json";
 
@@ -34,6 +35,7 @@ function OrderTracking() {
   const liveCrops = useLive(demo ? null : "/crops");
   const [delivered, setDelivered] = useState(false); // demo only: no server to record the delivery
   const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   const o = demo ? market.order : live.data;
   if (!o) {
@@ -46,6 +48,8 @@ function OrderTracking() {
 
   const route = demo ? market.route : o.route;
   const isDelivered = demo ? delivered : o.state === "delivered";
+  const isCancelled = !demo && o.state === "cancelled";
+  const state = demo ? (isDelivered ? "delivered" : "in_transit") : o.state;
   const s = o.split;
   const total = fromPoisha(s.totalPoisha);
   const toFarmers = fromPoisha(s.farmersPoisha);
@@ -61,7 +65,6 @@ function OrderTracking() {
     ["order.toPlatform", s.platformPoisha],
   ];
 
-  const done = (steps) => steps.map((x) => ({ ...x, done: true, current: false }));
   const timeline = demo
     ? delivered
       ? [
@@ -69,9 +72,24 @@ function OrderTracking() {
           { time: "12:36 PM", label: "delivered", done: true, current: true },
         ].filter((x) => x.label !== "Expected delivery in Banani")
       : o.timeline
-    : isDelivered
-      ? [...done(o.timeline), { time: o.deliveredAt ?? "", label: "delivered", done: true, current: true }]
-      : o.timeline;
+    : o.timeline;
+
+  const eventLabel = (x) => {
+    if (x.label === "delivered" || x.event === "delivered") return t("order.deliveredEvent", { x: money(toFarmers), n: num(farmers) });
+    if (x.event) return t(`order.event.${x.event}`, { lots: num(x.lots ?? 0), hubs: num(x.hubs ?? 0), run: x.run });
+    return d(x.label);
+  };
+
+  const cancel = async () => {
+    try {
+      await api(`/orders/${orderId}/cancel`, { method: "POST", token: session?.token });
+      toast.success(t("order.cancelToast", { id: orderId }));
+    } catch (err) {
+      if (err.status === 401) return logout();
+      toast.error(explainOrderError(err, t, num));
+    }
+    live.reload(); // also after a refusal: the order has moved on since this page loaded
+  };
 
   const release = async () => {
     if (demo) {
@@ -93,7 +111,7 @@ function OrderTracking() {
     <AppShell role="buyer" sample={demo} next={demo ? { to: "/admin", label: t("order.next") } : undefined}>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-semibold text-ink">{t("order.title", { id: o.id })}</h1>
-        <Stamp variant={isDelivered ? "field" : "river"}>{isDelivered ? t("order.delivered") : t("order.onTheWay")}</Stamp>
+        <Stamp variant={stateVariant[state]}>{demo ? t(isDelivered ? "order.delivered" : "order.onTheWay") : t(`order.state.${state}`)}</Stamp>
       </div>
       <p className="flex flex-wrap items-center gap-2 text-[15px] text-ink-2">
         {d(o.buyer)} <span className="text-ink-3">·</span> {num(o.kg)} {t("kg")} {crop ? crop[lang === "bn" ? "bn" : "en"] : o.crop}
@@ -102,9 +120,11 @@ function OrderTracking() {
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.45fr_1fr]">
         <div>
-          <Suspense fallback={<MapPlaceholder />}>
-            <RouteMap route={route} kg={o.kg} />
-          </Suspense>
+          {!isCancelled && (
+            <Suspense fallback={<MapPlaceholder />}>
+              <RouteMap route={route} kg={o.kg} />
+            </Suspense>
+          )}
           <Section title={demo ? t("order.runTitle", { id: "RUN-118" }) : t("order.timelineTitle")} className="mt-6">
             <ol className="relative ml-2 border-l-2 border-line">
               {timeline.map((x) => (
@@ -117,7 +137,7 @@ function OrderTracking() {
                   />
                   <span className="block text-[13px] text-ink-3">{time(x.time)}</span>
                   <span className={`text-[15px] ${x.current ? "font-semibold text-ink" : x.done ? "text-ink" : "text-ink-3"}`}>
-                    {x.label === "delivered" ? t("order.deliveredEvent", { x: money(toFarmers), n: num(farmers) }) : d(x.label)}
+                    {eventLabel(x)}
                   </span>
                 </li>
               ))}
@@ -125,6 +145,12 @@ function OrderTracking() {
           </Section>
         </div>
 
+        {isCancelled ? (
+          <Card className="self-start p-5">
+            <p className="text-[15px] text-ink">{t("order.cancelledNote")}</p>
+            <Button as={Link} to="/buyer" variant="secondary" className="mt-3">{t("order.backCatalogue")}</Button>
+          </Card>
+        ) : (
         <div>
           <Card className="p-5">
             <div className="flex items-baseline justify-between border-b border-dashed border-line pb-3">
@@ -165,6 +191,22 @@ function OrderTracking() {
               confirmLabel={t("order.release")}
               onConfirm={release}
             />
+            {!demo && o.state === "placed" && (
+              <>
+                <Button variant="secondary" className="mt-2 w-full" onClick={() => setCancelling(true)}>
+                  {t("order.cancel")}
+                </Button>
+                <ConfirmDialog
+                  open={cancelling}
+                  onOpenChange={setCancelling}
+                  title={t("order.cancelTitle")}
+                  description={t("order.cancelDesc", { kg: num(o.kg) })}
+                  confirmLabel={t("order.cancel")}
+                  cancelLabel={t("order.cancelKeep")}
+                  onConfirm={cancel}
+                />
+              </>
+            )}
             {isDelivered && (
               <p className="mt-2 text-[13px] text-ink-3" aria-live="polite">
                 {t("order.releaseNote", { kg: num(o.kg) })}
@@ -195,6 +237,7 @@ function OrderTracking() {
             </table>
           </Section>
         </div>
+        )}
       </div>
     </AppShell>
   );

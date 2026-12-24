@@ -9,7 +9,7 @@ const Toaster = lazy(() => import("./components/Toaster"));
 
 // One chunk per page, so a farmer's phone never downloads the map or admin charts.
 // Home stays in the main bundle because it is the landing page.
-const { farmer: FarmerHome, farmerLots: FarmerLots, hub: HubNewLot, hubGrading: HubGrading, buyer: BuyerCatalogue, buyerOrder: BuyerOrder, admin: AdminDashboard, login: Login } = pages;
+const { farmer: FarmerHome, farmerLots: FarmerLots, hub: HubNewLot, hubGrading: HubGrading, buyer: BuyerCatalogue, buyerOrder: BuyerOrder, buyerOrders: BuyerOrders, admin: AdminDashboard, login: Login } = pages;
 
 // Every screen once: path, the role it belongs to, the page. Mapped twice below: logged in (guarded) and under /demo (sample data).
 const screens = [
@@ -18,6 +18,7 @@ const screens = [
   ["/hub", "hub_agent", <HubNewLot />],
   ["/hub/lots/:lotId", "hub_agent", <HubGrading />],
   ["/buyer", "buyer", <BuyerCatalogue />],
+  ["/buyer/orders", "buyer", <BuyerOrders />],
   ["/buyer/orders/:orderId", "buyer", <BuyerOrder />],
   ["/admin", "admin", <AdminDashboard />],
 ];
