@@ -56,3 +56,26 @@ it("plans today's runs from the dashboard, then shows the server's run", async (
   });
   expect(await screen.findByText("RUN-7")).toBeInTheDocument();
 });
+
+it("pays farmers for delivered orders and shows who is stuck", async () => {
+  const payouts = {
+    dueOrders: 1,
+    payouts: [{ id: 2, order: "ORD-9", farmer: { en: "Karim Sheikh", bn: "করিম শেখ" }, amount: 6000, state: "needs_attention", reason: "no bKash number or phone" }],
+  };
+  serve({ "/admin/payouts/run": { paid: 1, needsAttention: 0 }, "/admin/payouts": payouts, "/admin/runs": runs, "/admin/models/metrics": models });
+  const { user } = renderAt("/admin", { as: "admin" });
+  expect(await screen.findByText("Karim Sheikh")).toBeInTheDocument();
+  expect(screen.getByText("Needs a bKash number")).toBeInTheDocument();
+  expect(screen.getByText(/bKash is simulated/)).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Pay farmers" }));
+  await waitFor(() =>
+    expect(fetch.mock.calls.some(([u, o]) => String(u).endsWith("/admin/payouts/run") && o?.method === "POST")).toBe(true)
+  );
+});
+
+it("does not offer to pay when nothing is due", async () => {
+  serve({ "/admin/payouts": { dueOrders: 0, payouts: [] }, "/admin/runs": runs, "/admin/models/metrics": models });
+  renderAt("/admin", { as: "admin" });
+  expect(await screen.findByText(/Every delivered order is settled/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Pay farmers" })).toBeDisabled();
+});

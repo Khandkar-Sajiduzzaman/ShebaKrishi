@@ -13,16 +13,20 @@ import Pending from "../components/Pending";
 const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
 
 const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field", Planned: "plain" };
+const payTone = { succeeded: "field", needs_attention: "mustard", failed: "mustard" };
 
 export default function AdminDashboard() {
   const { t, lang, num, money, day, d } = useLang();
   const demo = useDemo();
   const { session, logout } = useSession();
   const [planning, setPlanning] = useState(false);
+  const [paying, setPaying] = useState(false);
   // Runs and model numbers are live; KPIs, weekly bars and the hubs table still read demo JSON (banner says so).
   const liveRuns = useLive(demo ? null : "/admin/runs");
   const liveModels = useLive(demo ? null : "/admin/models/metrics");
   const runs = demo ? admin.runs : liveRuns.data?.runs;
+  const livePayouts = useLive(demo ? null : "/admin/payouts");
+  const payouts = livePayouts.data;
   const fc = liveModels.data?.forecast;
   const rt = liveModels.data?.routing;
 
@@ -38,6 +42,21 @@ export default function AdminDashboard() {
       toast.error(err.message);
     } finally {
       setPlanning(false);
+    }
+  };
+
+  const payFarmers = async () => {
+    setPaying(true);
+    try {
+      const r = await api("/admin/payouts/run", { method: "POST", token: session?.token });
+      livePayouts.reload();
+      if (r.needsAttention) toast.error(t("admin.payStuck", { n: num(r.needsAttention) }));
+      else toast.success(t(r.paid ? "admin.payDone" : "admin.payNothing", { n: num(r.paid) }));
+    } catch (err) {
+      if (err.status === 401) return logout();
+      toast.error(err.message);
+    } finally {
+      setPaying(false);
     }
   };
   return (
@@ -146,6 +165,45 @@ export default function AdminDashboard() {
           </div>
         </Section>
       </div>
+
+      {!demo && session && (
+        <Section title={t("admin.payouts")} aside={
+          <Button size="sm" onClick={payFarmers} disabled={paying || !payouts?.dueOrders}>{t("admin.payFarmers")}</Button>
+        }>
+          {payouts && (
+            <p className="text-[15px] text-ink-2">
+              {payouts.dueOrders ? t("admin.payDue", { n: num(payouts.dueOrders) }) : t("admin.payNoneDue")} {t("admin.paySimulated")}
+            </p>
+          )}
+          {payouts?.payouts.length > 0 && (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-[15px]">
+                <thead>
+                  <tr className="text-left text-[13px] text-ink-3">
+                    <th className="pb-1 font-normal">{t("admin.col.farmer")}</th>
+                    <th className="pb-1 font-normal">{t("admin.col.order")}</th>
+                    <th className="pb-1 text-right font-normal">{t("admin.col.amount")}</th>
+                    <th className="pb-1 text-right font-normal">{t("admin.col.status")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {payouts.payouts.map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-2 text-ink">{p.farmer[lang]}</td>
+                      <td className="py-2 text-ink-2">{p.order}</td>
+                      <td className="py-2 text-right tabular-nums">{money(p.amount)}</td>
+                      <td className="py-2 text-right">
+                        <Stamp variant={payTone[p.state] ?? "plain"}>{t(`admin.pay.${p.state}`)}</Stamp>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!payouts && <Pending error={livePayouts.error} onRetry={livePayouts.reload} />}
+        </Section>
+      )}
     </AppShell>
   );
 }

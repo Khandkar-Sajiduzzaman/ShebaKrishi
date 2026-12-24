@@ -26,8 +26,9 @@ export default function FarmerLots() {
 function Lots({ lots }) {
   const { t, lang, num, money, day } = useLang();
   const priced = lots.filter((l) => l.price != null);
-  const earned = priced.reduce((s, l) => s + l.kg * l.price, 0);
-  const extra = priced.filter((l) => l.paikar != null).reduce((s, l) => s + l.kg * (l.price - l.paikar), 0);
+  const total = (status) => priced.filter((l) => l.status === status).reduce((s, l) => s + l.kg * l.price, 0);
+  const onTheWay = total("inOrder");
+  const extra = priced.filter((l) => l.status === "paid").filter((l) => l.paikar != null).reduce((s, l) => s + l.kg * (l.price - l.paikar), 0);
   const cropName = (id) => {
     const c = crops.find((x) => x.id === id);
     return c ? (lang === "bn" ? c.bn : c.en) : id;
@@ -41,12 +42,15 @@ function Lots({ lots }) {
         <div className="text-sm text-ink-3">{t("lots.month")}</div>
         {priced.length ? (
           <>
-            <Money value={earned} className="block text-6xl leading-none text-ink" />
-            <p className="mt-3">
-              <mark className="rounded-[3px] bg-mustard-tint px-1.5 py-0.5 text-[15px] font-medium text-ink">
-                {t("lots.extra", { x: money(extra) })}
-              </mark>
-            </p>
+            <Money value={total("paid")} className="block text-6xl leading-none text-ink" />
+            {extra > 0 && (
+              <p className="mt-3">
+                <mark className="rounded-[3px] bg-mustard-tint px-1.5 py-0.5 text-[15px] font-medium text-ink">
+                  {t("lots.extra", { x: money(extra) })}
+                </mark>
+              </p>
+            )}
+            {onTheWay > 0 && <p className="mt-2 text-[15px] text-ink-2">{t("lots.onTheWay", { x: money(onTheWay) })}</p>}
           </>
         ) : (
           <p className="font-display text-3xl font-semibold text-ink-2">{t("lots.pricePending")}</p>

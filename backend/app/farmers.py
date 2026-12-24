@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 from . import clock, pricing
 from .deps import get_db, require_role
 from .errors import ApiError
-from .models import Farmer, Hub, Lot, User
+from .models import Farmer, Hub, Lot, Order, OrderAllocation, Payout, User
+from .orders.service import rhu
 
 router = APIRouter(prefix="/api/v1/farmers", tags=["farmers"])
 # the screens' words: lots.status.* in the frontend i18n
@@ -35,6 +36,12 @@ def me(user: User = Depends(require_role("farmer")), db: Session = Depends(get_d
 def my_lots(user: User = Depends(require_role("farmer")), db: Session = Depends(get_db)):
     f = _me(db, user)
     lots = db.scalars(select(Lot).where(Lot.farmer_id == f.id).order_by(Lot.created_at.desc(), Lot.id.desc()))
+    # a payout covers all of the farmer's lots in an order, so each lot shows its own share, rounded as the order did
+    payouts = {lot_id: {"amount": rhu(grams, price) / 100, "state": state} for lot_id, grams, price, state in db.execute(
+        select(OrderAllocation.lot_id, OrderAllocation.weight_g, Order.farmer_price_poisha, Payout.state)
+        .join(Order, Order.id == OrderAllocation.order_id)
+        .join(Payout, (Payout.order_id == Order.id) & (Payout.farmer_id == f.id))
+        .join(Lot, Lot.id == OrderAllocation.lot_id).where(Lot.farmer_id == f.id))}
     out = []
     for lot in lots:
         day = clock.day_of(lot.created_at)
@@ -42,5 +49,5 @@ def my_lots(user: User = Depends(require_role("farmer")), db: Session = Depends(
         out.append({"id": lot.id, "crop": lot.crop_id, "grade": lot.grade, "kg": lot.weight_g / 1000,
                     "price": lot.farmer_price_poisha and lot.farmer_price_poisha / 100,
                     "paikar": paikar and paikar / 100, "status": STATUS[lot.state], "date": day.isoformat(),
-                    "payout": None})  # shortcut: per-lot payout is not wired here; the payout job settles delivered orders
+                    "payout": payouts.get(lot.id)})
     return out

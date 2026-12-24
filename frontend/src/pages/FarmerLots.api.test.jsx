@@ -36,3 +36,15 @@ it("says so when the farmer has no lots", async () => {
   renderAt("/farmer/lots", { as: "farmer" });
   expect(await screen.findByText(/No lots yet/)).toBeInTheDocument();
 });
+
+it("does not count money still on the way as paid", async () => {
+  serve([
+    { ...lot, id: "L-1002", kg: 100, price: 40, paikar: 30, status: "paid" },
+    { ...lot, id: "L-1003", kg: 50, price: 40, paikar: 30, status: "inOrder" },
+  ]);
+  renderAt("/farmer/lots", { as: "farmer" });
+  const headline = await screen.findByText("Paid to you so far");
+  expect(headline.parentElement.textContent).toMatch(/4,000/);
+  expect(screen.queryByText(/6,000/)).not.toBeInTheDocument();
+  expect(screen.getByText(/on the way/i).textContent).toMatch(/2,000/);
+});
