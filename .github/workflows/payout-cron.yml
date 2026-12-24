@@ -13,7 +13,7 @@ permissions: {} # the job only calls the API; give GITHUB_TOKEN nothing
 jobs:
   payout:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 6
     steps:
       - name: POST /internal/jobs/payout
         env:
@@ -22,4 +22,5 @@ jobs:
         run: |
           test -n "$API_URL" || { echo "variable API_URL is not set"; exit 1; }
           test -n "$JOB_TOKEN" || { echo "secret JOB_TOKEN is not set"; exit 1; }
-          curl -fsS -X POST "$API_URL/internal/jobs/payout" -H "X-Job-Token: $JOB_TOKEN"
+          # Render free sleeps when idle and answers 502 while waking. Retrying is safe: payouts are idempotent.
+          curl -fsS --retry 10 --retry-delay 15 --retry-max-time 240 --retry-connrefused --max-time 90 -X POST "$API_URL/internal/jobs/payout" -H "X-Job-Token: $JOB_TOKEN"
