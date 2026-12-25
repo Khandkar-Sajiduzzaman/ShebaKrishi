@@ -28,8 +28,9 @@
   --color-river: #2b5f93;
   --color-river-tint: #e0eaf4;
 
-  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Anek Bangla", "Hind Siliguri", ui-sans-serif, sans-serif;
+  /* The systems' own Bangla fonts are named, so the words have a proper face until ours arrives. */
+  --font-sans: "Hind Siliguri", "Nirmala UI", "Noto Sans Bengali", "Bangla Sangam MN", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek Bangla", "Hind Siliguri", "Nirmala UI", "Noto Sans Bengali", "Bangla Sangam MN", ui-sans-serif, sans-serif;
 
   /* One lamp, above and a little to the left: a thin contact shadow plus a wide soft one. */
   --shadow-soft: 0 1px 1px rgb(14 26 18 / 0.08), 0 3px 6px -1px rgb(14 26 18 / 0.08), 2px 16px 28px -14px rgb(14 26 18 / 0.3);
@@ -313,55 +314,46 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .tilt { transition: transform 0.3s var(--ease-out), box-shadow 0.3s; }
 .tilt:hover { transform: perspective(800px) rotateX(5deg) rotateY(-5deg) translateY(-4px); box-shadow: var(--shadow-lift); }
 
-/* Home story: full-screen photos with the text over them. With 3D the scene stays in view while the
-   steps scroll past and drive it (StoryStage.jsx); without it every step carries its own photo. */
-.story-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #1d2a1c; }
-/* clip: a word flying close to the reader would otherwise count as page height, leaving a blank area under the footer. */
-.story-text { position: relative; margin-top: -100svh; overflow: clip; }
-.story-panel { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 4rem); }
-.story-text .story-panel { min-height: 100svh; }
-.story-text > .story-panel { min-height: calc(100svh - 4rem); }
-/* Dark behind the words only, so the photo stays clear where there is nothing to read. */
-.story-stage::after,
-.story-panel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(8 20 10 / 0.3) 45%, rgb(8 20 10 / 0.72) 62%, rgb(8 20 10 / 0.86)); }
-.story-text .story-panel::before { content: none; }
-.story-copy { position: relative; width: 100%; max-width: 72rem; margin-inline: auto; padding: 5rem 1rem 2rem; text-shadow: 0 1px 14px rgb(8 20 10 / 0.55); }
-.story-copy :is(a, button) { text-shadow: none; }
-@media (min-width: 64rem) {
+/* Home story: one stage that stays put while the reader scrolls through its scenes (StoryStage.jsx). The words
+   do not travel with the page either: each step comes into focus where it stands. Without motion, every step
+   is a full-screen still with its words, one under the other. */
+.story { position: relative; margin-top: -4rem; background: #0b1c11; color: #fff; }
+.story-stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.story-view { position: absolute; inset: 0; }
+/* shade behind the words */
+.story-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(9 24 14 / 0.94), rgb(9 24 14 / 0.8) 32%, transparent 62%); }
+@media (orientation: landscape) { .story-view::after { background: linear-gradient(to right, rgb(9 24 14 / 0.85), rgb(9 24 14 / 0.6) 32%, transparent 58%); } }
+/* The header lies on the picture until the story has gone by. */
+html:not([data-past]) div:has(> main .story) > header { background: linear-gradient(rgb(9 24 14 / 0.7), transparent); box-shadow: none; }
+html:not([data-past]) div:has(> main .story) > header :is(.text-field, .text-ink-2) { color: #fff; }
+html:not([data-past]) div:has(> main .story) > header .bg-white { background: rgb(255 255 255 / 0.12); border-color: rgb(255 255 255 / 0.3); }
+.story-marks { margin-top: -100vh; margin-top: -100lvh; pointer-events: none; }
+.story-marks > div { height: 100svh; }
+.story-marks > div:last-child { height: 100vh; height: 100lvh; }
+.story-panel { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 4rem); background: #0b1c11; }
+.story-stage .story-panel { position: absolute; inset: 0 0 auto; height: 100svh; background: none; }
+.story-stage .story-panel:not([data-on]) { pointer-events: none; }
+.story-copy { position: relative; width: 100%; max-width: 72rem; margin-inline: auto; padding: 5rem 1rem 2rem; }
+.story-more { display: none; }
+@media (orientation: landscape) {
   .story-panel { align-items: center; }
-  .story-stage::after,
-  .story-panel::before { background: linear-gradient(90deg, rgb(8 20 10 / 0.84), rgb(8 20 10 / 0.74) 28%, rgb(8 20 10 / 0.4) 46%, rgb(8 20 10 / 0.12) 60%, transparent 72%); }
-  .story-copy { padding-block: 2rem; }
-  .story-text li .story-copy { padding-block: 5.5rem 1rem; } /* clear of the header */
+  .story-copy { padding-block: 5rem 1rem; }
+  .story-copy > * { max-width: min(38rem, 46vw); }
 }
-
-.story-number { font-size: 9rem; line-height: 0.8; }
+@media (min-width: 64rem) { .story-more { display: block; position: absolute; bottom: 1.5rem; left: 50%; animation: bob 1.1s ease-in-out infinite alternate; } }
 .word { display: inline-block; }
-@media (min-width: 64rem) { .story-number { font-size: min(15rem, 30svh); } }
-/* The words slam in on arrival; on steps the reader's own scrolling throws them in and past the screen. */
-@keyframes slam { from { opacity: 0; transform: perspective(900px) translate3d(calc(var(--x) * 30vw), 18vh, 500px) rotateY(calc(var(--x) * 120deg)) rotateX(60deg); } 70% { transform: scale(0.96); } }
-@keyframes fly {
-  0%, 14% { opacity: 0; transform: perspective(900px) translate3d(calc(var(--x) * 50vw), 20vh, -1600px) rotateX(-160deg) rotateY(calc(var(--x) * 200deg)); }
-  38%, 60% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
-  72% { opacity: 1; }
-  82%, 100% { opacity: 0; transform: perspective(900px) translate3d(calc(var(--x) * -30vw), -12vh, 780px) rotateX(70deg) rotateY(calc(var(--x) * -110deg)); }
-}
-@keyframes tumble {
-  0%, 14% { opacity: 0; transform: perspective(900px) translate3d(0, 40vh, -1200px) rotateX(-540deg) rotateY(270deg); }
-  38%, 60% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
-  82%, 100% { opacity: 0; transform: perspective(900px) translate3d(20vw, -30vh, 700px) rotateX(300deg) rotateY(-200deg); }
-}
-@keyframes past { to { opacity: 0; transform: scale(2.6) translateX(-12%) rotate(-6deg); } }
-@media (prefers-reduced-motion: no-preference) {
-  .story-text h1 .word { animation: slam 620ms calc(var(--i) * 55ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
-  @supports (animation-timeline: view()) {
-    .story-text .story-panel { view-timeline: --step; }
-    .story-text li .word { animation: fly linear both; animation-timeline: --step; }
-    .story-number { --x: -0.8; }
-    .story-text .story-number { animation: fly linear both; animation-timeline: --step; }
-    .story-text .story-icon { animation: tumble linear both; animation-timeline: --step; }
-    .story-text > .story-panel .story-copy { transform-origin: 0 50%; animation: past linear both; animation-timeline: --step; animation-range: exit 5% exit 75%; }
-  }
+/* Out quickly and together, in slowly and one after another. */
+.story-stage :is(.word, .soft) { transition: opacity 0.22s linear, filter 0.22s linear, translate 0s 0.25s; }
+.story-stage .story-panel:not([data-on]) :is(.word, .soft) { opacity: 0; filter: blur(12px); translate: 0 0.3em; }
+.story-stage .story-panel[data-on] :is(.word, .soft) { transition: opacity 0.7s, filter 0.7s, translate 0.9s; transition-timing-function: var(--ease-out); transition-delay: calc(var(--i, 5) * 55ms); }
+/* Not laid out until it is near: laying out the whole page first held the first paint back by a second on a slow phone. */
+.after-story > :not(.crop-stage) { content-visibility: auto; contain-intrinsic-size: auto 60rem; }
+
+/* Fingers: the browser's own momentum, stopping at every scene. The rest of the page is one long stop, free to scroll. */
+@media (pointer: coarse) {
+  html:has(.story) { scroll-snap-type: y mandatory; scroll-padding-top: 0; } /* the header lies over the scenes: no room kept for it */
+  .story-marks > div { scroll-snap-align: start; scroll-snap-stop: always; }
+  .story + .after-story { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin: 3.75rem 0 200vh; }
 }
 
 /* Blocks rise as they scroll into view, driven by the scroll itself: no script. Older browsers just show them. */

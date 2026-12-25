@@ -6,18 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Fair prices for small farmers, graded produce for city buyers." />
     <meta name="theme-color" content="#136A3A" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Plain stylesheet: the media="print" + onload trick needs an inline handler, which vercel.json's
-         script-src 'self' blocks, so the fonts would never switch on. display=swap keeps text visible. -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <title>ShebaKrishi</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The home page's first picture shows before any script has run; React then takes over. Every other address gets app.html. -->
+    <div id="root">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/story/0-p.webp" />
+        <img src="/story/0-w.webp" alt="" fetchpriority="high" style="position: absolute; inset: 0; width: 100%; height: 100lvh; object-fit: cover" />
+      </picture>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

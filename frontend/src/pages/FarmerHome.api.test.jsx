@@ -36,7 +36,7 @@ describe("live farmer home", () => {
     expect(screen.getByText("Saturia Hub, open 7:00 AM to 1:00 PM")).toBeInTheDocument();
     expect(screen.getByText(/^\D*38$/)).toBeInTheDocument();
     expect(screen.getByText("In 2 days the price will most likely be 35 to 38 taka a kg.")).toBeInTheDocument();
-    expect(calls.map((c) => c.path)).toEqual(["/farmers/me", "/crops?hub=H-1", "/farmers/me/sell-requests"]);
+    await waitFor(() => expect(calls.map((c) => c.path)).toEqual(["/farmers/me", "/crops?hub=H-1", "/farmers/me/sell-requests"]));
     expect(calls.every((c) => c.auth === "Bearer tok-1")).toBe(true);
     expect(screen.queryByRole("link", { name: "Directions" })).not.toBeInTheDocument();
   });

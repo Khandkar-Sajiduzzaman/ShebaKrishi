@@ -1,5 +1,5 @@
 // One scroll, one scene: any scroll inside the home story plays through to the next scene and never rests halfway.
-const LONG = 1500; // ms for one change of scene
+const LONG = 1700; // ms for one change of scene
 
 // Where to go from `from` once the reader has moved to `y`: the next stop in that direction. null = leave the page alone.
 export function nextStop(stops, from, y) {
@@ -49,7 +49,6 @@ export function playSteps(stops) {
     if (e.target.closest?.(`input, select, textarea, [contenteditable]${e.key === " " ? ", button, a" : ""}`)) return; // the key belongs to that control
     step(e, down, !e.repeat || performance.now() - landed > 400); // held down: rest a moment on each scene
   };
-  const touch = (e) => raf && e.cancelable && e.preventDefault();
   // Turning the phone or resizing moves every scene: go back to the one on show.
   const resize = () => {
     const all = stops();
@@ -62,7 +61,6 @@ export function playSteps(stops) {
   };
   addEventListener("wheel", wheel, { passive: false });
   addEventListener("keydown", key);
-  addEventListener("touchmove", touch, { passive: false });
   addEventListener(native ? "scrollend" : "scroll", native ? settle : late, { passive: true });
   addEventListener("resize", resize);
   return () => {
@@ -70,7 +68,6 @@ export function playSteps(stops) {
     clearTimeout(timer);
     removeEventListener("wheel", wheel);
     removeEventListener("keydown", key);
-    removeEventListener("touchmove", touch);
     removeEventListener(native ? "scrollend" : "scroll", native ? settle : late);
     removeEventListener("resize", resize);
   };

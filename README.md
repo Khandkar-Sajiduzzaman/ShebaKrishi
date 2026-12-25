@@ -36,7 +36,7 @@ Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:0
 
 | Route | Role | What it shows |
 | --- | --- | --- |
-| `/` | Overview | Five photo scenes in 3D that burst apart and form the next one as you scroll (three.js on computers and most phones, a small WebGL engine on weaker phones and 3G, a 2D canvas engine where WebGL is off; one scroll or arrow key always plays through to the next scene, plain photos on very weak phones, on 2G or Data Saver, and with reduced motion), the ৳52 vs ৳30 price ladder, and a link into each role |
+| `/` | Overview | Five scenes made of 3D crops that burst apart and form the next one as you scroll (three.js in a web worker, sharpness adapts to the device; one scroll, swipe or arrow key always ends on a whole scene; still pictures where WebGL is off or too slow, on 2G or Data Saver, and with reduced motion), the ৳52 vs ৳30 price ladder, and a link into each role |
 | `/register` | New buyer | Sign-up with phone code, business name, address and map location. Farmers are registered by a hub agent on `/hub`, hub agents by the admin on `/admin` |
 | `/farmer` | Farmer | Today's fair price against the paikar offer, sell or hold advice, 7-day price forecast, nearest hub, and an "I want to sell" button that tells the hub |
 | `/farmer/lots` | Farmer | Earnings over the last 30 days and each lot with its grade, status and gain over the paikar price |
@@ -90,7 +90,7 @@ They cover every route, the language switch and each role's interactions (lot fo
 2. Set Root Directory to `frontend`.
 3. Set Framework Preset to Vite. The defaults (`npm run build`, output `dist`) are correct.
 
-`frontend/vercel.json` rewrites every path to `index.html`, so routes such as `/hub/lots/L-1048` load directly. For Netlify, `frontend/public/_redirects` does the same.
+`frontend/vercel.json` serves `index.html` (with the home page's first picture in it) at `/` and rewrites every other path to `app.html`, the same page without the picture, so routes such as `/hub/lots/L-1048` load directly. For Netlify, `frontend/public/_redirects` does the same.
 
 ## Team
 
@@ -143,7 +143,9 @@ The colour palette was adapted from the team's earlier project AgriSync. No Agri
 ## Photo and voice credits
 
 - Crop photos (`frontend/src/assets/crops`), Unsplash licence, studio photos not taken in Bangladesh: Gabriel Mihalcea (tomato, ksVCLx3jJ5Y), Becky Mattson (mango, 7iLlgS5o09c), Antonio Castellano (whole papaya, ICIjDKVIOd0), Isaac N.C. (cut papaya, XEhf32GjdnU), Amit Lahav (apple, rxN2MRdFJVg). Cut out by `frontend/scripts/make_crop_photos.py`.
-- Home page scenes and screen headers (`frontend/src/assets/scenes`, `heads`), Pexels licence, all taken in Bangladesh: Masudar Rahman (36848619), Ferdous Hasan (34740056), Sadat Ahmed (33083467), Mahmudul Hasan (40813259), mas @sayek (34964890). Depth pictures made with Depth Anything V2 Small (Apache-2.0).
+- Screen headers (`frontend/src/assets/heads`), Pexels licence, all taken in Bangladesh: Masudar Rahman (36848619), Ferdous Hasan (34740056), Sadat Ahmed (33083467), Mahmudul Hasan (40813259), mas @sayek (34964890).
+- 3D crops on the home page (`frontend/src/assets/story/crops.glb`): apple, lime, onion and potato made from Poly Haven models (CC0): food_apple_01, food_lime_01, yellow_onion, sweet_potato. Every other shape is drawn in code (`frontend/src/lib/cropShapes.js`, `cropProps.js`). `frontend/public/story` holds stills of the same scenes.
+- Fonts (`frontend/src/assets/fonts`): Anek Bangla and Hind Siliguri, SIL Open Font License 1.1.
 - Voice clips: "Bangladeshi Bangla TTS: VITS", Emtiaz Uddin Ahmed, 2025, Apache-2.0, https://huggingface.co/EMTIAZZ/bangladeshi-bangla-tts-vits. A computer voice, not a recording of a person.
 
 ## License

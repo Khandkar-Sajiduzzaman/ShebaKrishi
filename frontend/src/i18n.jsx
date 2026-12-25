@@ -923,7 +923,8 @@ function readStoredLang() {
     /* storage unavailable: guess below */
   }
   // First visit: a phone set to Bangla, or to Bangladesh time, starts in Bangla. Nobody has to find a language button they cannot read.
-  return navigator.language.startsWith("bn") || Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Dhaka" ? "bn" : "en";
+  // shortcut: UTC+6 also covers Bhutan and Kyrgyzstan; asking Intl for the zone name cost a slow phone 0.3 s before the first screen.
+  return navigator.language.startsWith("bn") || new Date().getTimezoneOffset() === -360 ? "bn" : "en";
 }
 
 export function LangProvider({ children }) {

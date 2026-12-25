@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useDeferredValue, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, LayoutDashboard, Sprout, Store, Truck, Warehouse } from "lucide-react";
+import { ArrowRight, ChevronDown, LayoutDashboard, Sprout, Store, Warehouse } from "lucide-react";
 import AppShell from "../components/AppShell";
 import { photo } from "../components/PageHead";
 import PriceLadder from "../components/PriceLadder";
@@ -20,19 +20,14 @@ const roleRows = [
   { key: "admin", to: "/admin", icon: LayoutDashboard },
 ];
 
-const steps = [
-  { key: "home.step1", icon: Sprout, tile: "bg-field" },
-  { key: "home.step2", icon: Warehouse, tile: "bg-mustard-ink" },
-  { key: "home.step3", icon: Store, tile: "bg-river" },
-  { key: "home.step4", icon: Truck, tile: "bg-field-2" },
-];
+const steps = ["home.step1", "home.step2", "home.step3", "home.step4"];
 
-// Word by word, so that each can fly on its own. Never letter by letter: that breaks Bangla joined letters.
+// Word by word, so that each can come into focus on its own. Never letter by letter: that breaks Bangla joined letters.
 const words = (text, from = 0) =>
   text.split(" ").map((w, i) => (
     <Fragment key={i}>
       {i > 0 && " "}
-      <span className="word" style={{ "--i": from + i, "--x": [-1, 0.9, -0.5, 1.1][i % 4] }}>{w}</span>
+      <span className="word" style={{ "--i": from + i }}>{w}</span>
     </Fragment>
   ));
 
@@ -40,33 +35,37 @@ export default function Home() {
   const { t, num, lang } = useLang();
   const { session } = useSession();
   const mine = session && (HOME[session.user.role] ?? "/");
-  const [story, setStory] = useState(canStory);
-  const list = useRef(null);
-  // 0 at the top of the page, then 1 to 4 as each step reaches the middle of the screen.
+  const [story] = useState(canStory);
+  const [scene, setScene] = useState(0); // the step whose words are on show; -1 while the picture is changing
+  const marks = useRef(null);
+  const rest = useDeferredValue(true, false); // the page below the story is built once the first screen is up
+  // 0 at the top of the page, then 1 to 4 as the reader reaches each step.
   const progress = () => {
-    if (!list.current) return 0;
-    const ol = list.current.getBoundingClientRect();
-    return Math.max(0, Math.min(steps.length, ((window.innerHeight / 2 - ol.top) / ol.height) * steps.length + 0.5));
+    const box = marks.current?.getBoundingClientRect();
+    return box?.height ? Math.max(0, Math.min(steps.length, -box.top / marks.current.firstChild.offsetHeight)) : 0;
   };
   useEffect(() => {
-    if (!story) return;
-    const top = (el) => Math.round(el.getBoundingClientRect().top + window.scrollY);
-    return playSteps(() => [0, ...[...list.current.children].map(top), Math.round(list.current.getBoundingClientRect().bottom + window.scrollY - 64)]); // 64: the header
+    // Fingers get the browser's own scrolling, which stops at each scene by itself (index.css).
+    if (!story || matchMedia("(pointer: coarse)").matches) return;
+    const top = (y) => Math.round(y + window.scrollY);
+    return playSteps(() => [0, ...[...marks.current.children].slice(1).map((m) => top(m.getBoundingClientRect().top)), top(marks.current.getBoundingClientRect().bottom - 64)]); // 64: the header
   }, [story]);
+  const panel = (n) => ({ className: "story-panel", "data-on": !story || scene === n || undefined });
   return (
     <AppShell role={null} wide>
-      <div className="relative text-white">
-        {story && <StoryStage progress={progress} onFail={() => setStory(false)} />}
-        <div className={story ? "story-text" : ""}>
-          <div className="story-panel">
+      <div className={story ? "story" : ""}>
+        <div className={story ? "story-stage" : "text-white"}>
+          {story && <StoryStage progress={progress} onScene={setScene} />}
+          {/* The words never move with the page, so a focused link has to bring its own scene back. */}
+          <div {...panel(0)} onFocus={() => story && scene !== 0 && window.scrollTo(0, 0)}>
             {!story && <Photo n={0} />}
             <div className="story-copy">
-              <h1 className={`max-w-[14ch] font-display font-bold sm:max-w-[16ch] ${lang === "bn" ? "text-4xl leading-[1.15] sm:text-6xl lg:text-7xl" : "text-5xl leading-[1.02] sm:text-7xl lg:text-8xl"}`}>
+              <h1 className={`max-w-[14ch] font-display font-bold sm:max-w-[16ch] ${lang === "bn" ? "text-4xl leading-[1.15] sm:text-[min(3.75rem,9vh)]" : "text-5xl leading-[1.02] sm:text-[min(5rem,10vh)]"}`}>
                 <span className="block text-balance">{words(t("home.titleA"))}</span>
                 <span className="block text-balance text-mustard">{words(t("home.titleB"), 4)}</span>
               </h1>
-              <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-white/90 sm:mt-6 sm:text-lg">{t("home.lede")}</p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <p className="soft mt-4 max-w-[48ch] text-base max-sm:sr-only [@media(max-height:32rem)]:sr-only leading-relaxed text-white/90 sm:mt-6 sm:text-lg">{t("home.lede")}</p>
+              <div className="soft mt-6 flex flex-wrap items-center gap-3">
                 {mine ? (
                   <Button as={Link} to={mine} size="lg" className="h-16 px-8 text-xl" {...intent(mine)}>
                     {t("home.ctaMine")}
@@ -74,11 +73,11 @@ export default function Home() {
                   </Button>
                 ) : (
                   <>
-                    <Button as={Link} to="/farmer" size="lg" className="h-16 px-6 text-xl" {...intent("/farmer")}>
+                    <Button as={Link} to="/farmer" size="lg" className="h-16 px-6 text-xl max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-2" {...intent("/farmer")}>
                       <Sprout size={28} aria-hidden="true" />
                       {t("home.ctaFarmer")}
                     </Button>
-                    <Button as={Link} to="/buyer" size="lg" variant="secondary" className="h-16 px-6 text-xl" {...intent("/buyer")}>
+                    <Button as={Link} to="/buyer" size="lg" variant="secondary" className="h-16 px-6 text-xl max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-2" {...intent("/buyer")}>
                       <Store size={28} aria-hidden="true" />
                       {t("home.ctaBuyer")}
                     </Button>
@@ -87,29 +86,27 @@ export default function Home() {
                 <SpeakButton text={t("speak.home")} className="h-16 w-16 max-sm:absolute max-sm:right-4 max-sm:top-1" />
               </div>
             </div>
+            {story && <ChevronDown size={36} className="soft story-more" aria-hidden="true" />}
           </div>
           <h2 className="sr-only">{t("home.path")}</h2>
-          <ol ref={list}>
-            {steps.map((s, i) => (
-              <li key={s.key} className="story-panel">
+          <ol>
+            {steps.map((key, i) => (
+              <li key={key} {...panel(i + 1)}>
                 {!story && <Photo n={i + 1} />}
                 <div className="story-copy">
-                  <span className="flex items-end gap-5">
-                    <span className="story-number font-display font-bold text-mustard">{num(i + 1)}</span>
-                    <span className={`story-icon grid h-20 w-20 place-items-center rounded-3xl sm:h-24 sm:w-24 ${s.tile}`}>
-                      <s.icon size={48} aria-hidden="true" />
-                    </span>
-                  </span>
-                  <span className="mt-3 block max-w-[13ch] text-balance font-display text-5xl font-bold leading-[1.1] sm:text-7xl lg:text-8xl">
-                    {words(t(s.key))}
+                  <span className="soft block font-display text-3xl font-bold text-mustard sm:text-5xl">{num(i + 1)}</span>
+                  <span className={`mt-2 block max-w-[13ch] text-balance font-display font-bold sm:mt-4 ${lang === "bn" ? "text-4xl leading-[1.2] sm:text-[min(3.25rem,9vh)]" : "text-5xl leading-[1.05] sm:text-[min(3.75rem,9vh)]"}`}>
+                    {words(t(key))}
                   </span>
                 </div>
               </li>
             ))}
           </ol>
         </div>
+        {story && <div ref={marks} className="story-marks" aria-hidden="true">{[0, ...steps].map((k) => <div key={k} />)}</div>}
       </div>
 
+      {rest && <div className="after-story">
       <section className="crop-stage">
         <h2 className="px-4 text-center font-display text-4xl font-bold sm:text-6xl">{t("home.crops")}</h2>
         <CropRing />
@@ -148,6 +145,7 @@ export default function Home() {
         </Section>
       )}
       </div>
+      </div>}
     </AppShell>
   );
 }

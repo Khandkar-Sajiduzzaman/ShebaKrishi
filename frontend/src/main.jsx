@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { LangProvider } from "./i18n";
 import { SessionProvider } from "./lib/session";
 import App from "./App";
+import "./fonts.css";
 import "./index.css";
 
 // Data Saver on, or a phone with few cores or little memory: switch to the plain, no-animation look.

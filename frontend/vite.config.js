@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: { rollupOptions: { input: ["index.html", "app.html"] } }, // home with its first picture, and the plain shell for every other address
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.js",
