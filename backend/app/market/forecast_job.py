@@ -1,7 +1,7 @@
 """Daily forecast job, stale-data fallback, selling/hold advice rule, and admin metrics.
 
 Reads MarketPrice (source='dam'), runs gap-filling and stale-data checks, trains/evaluates
-LightGBM vs. seasonal-naive, and upserts 7-day Forecast rows idempotently.
+LightGBM vs. the simple methods in baselines.py, and upserts 7-day Forecast rows idempotently.
 
 Run (from backend/): python -m app.market.forecast_job
 """
@@ -26,31 +26,13 @@ MAX_STALE_DAYS = 3
 MAX_GAP_DAYS = 3
 FULL_EVAL_DAYS = 90
 MIN_LGBM_HISTORY = 45
+LGBM_MARGIN = 0.95  # LightGBM must cut the best simple method's error by 5 percent, or its win may be luck
 
 
 def _ensure_ml_path() -> None:
     repo_root = Path(__file__).resolve().parents[3]
     if (repo_root / "ml").is_dir() and str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
-
-
-def _pure_seasonal_naive_band(prices: np.ndarray, h: int) -> tuple[int, int, int]:
-    """Zero-dependency fallback matching ml.forecast.model.seasonal_naive_band."""
-    import numpy as np  # lazy: numpy/pandas are heavy; the web app imports this module without running forecasts
-
-    n = len(prices)
-    point = float(prices[n - 1 + h - 7]) if n >= 7 else float(prices[-1])
-    if n >= 14:
-        diffs = np.abs(prices[7:] - prices[:-7])
-        diffs = diffs[~np.isnan(diffs)]
-        half = float(np.percentile(diffs, 80)) if len(diffs) > 0 else 0.05 * point
-    else:
-        half = 0.08 * point
-    half = max(half, 0.05 * point, 100.0)
-    mid_p = max(100, int(round(point)))
-    lo_p = max(100, int(round(point - half)))
-    hi_p = max(mid_p, int(round(point + half)))
-    return lo_p, mid_p, hi_p
 
 
 def compute_advice(today_poisha: int, forecasts: list, freshness_hours: int) -> dict:
@@ -141,8 +123,8 @@ def forecast_series(
 ) -> dict:
     """Generate and persist 7-day forecasts for one (market_id, crop_id) pair.
 
-    Falls back honestly to seasonal_naive whenever data is stale, sparse, gappy,
-    or LightGBM fails to beat the seasonal-naive baseline in rolling-origin evaluation.
+    Uses the better simple method (baselines.forecast) whenever data is stale, sparse, gappy,
+    or LightGBM does not clearly beat both simple methods in rolling-origin evaluation.
     """
     rows = db.scalars(
         select(MarketPrice)
@@ -173,8 +155,10 @@ def forecast_series(
     stale_days = (run_date - latest_date).days
     is_stale = stale_days > max_stale_days
 
-    import numpy as np  # lazy: see _pure_seasonal_naive_band
+    import numpy as np  # lazy: heavy, and the web app imports this module without running forecasts
     import pandas as pd
+
+    from app.market import baselines
 
     df_raw = pd.DataFrame(
         {
@@ -189,19 +173,17 @@ def forecast_series(
     try:
         from ml.forecast.evaluate import report_all
         from ml.forecast.features import fill_gaps
-        from ml.forecast.model import LGBMPriceForecaster, seasonal_naive_band
+        from ml.forecast.model import LGBMPriceForecaster
 
         df_filled = fill_gaps(df_raw, max_gap=MAX_GAP_DAYS)
         series = df_filled["price"].to_numpy(dtype=float)
         ml_available = True
     except (ImportError, OSError) as exc:
-        log.warning("ML forecast module unavailable (%s); using seasonal_naive fallback", exc)
+        log.warning("ML forecast module unavailable (%s); using a simple method", exc)
         series = df_raw["price"].to_numpy(dtype=float)
         df_filled = df_raw
         ml_available = False
 
-    chosen_model = "seasonal_naive"
-    model_version = "seasonal-naive-stale-v1" if is_stale else "seasonal-naive-v1"
     fallback_reason = f"stale_data_{stale_days}d" if is_stale else None
     lgbm_mape = None
     baseline_mape = None
@@ -211,15 +193,15 @@ def forecast_series(
     # Carry long gaps forward (past-only): dropping NaNs misaligns lag 7; interpolating leaks future prices.
     series = pd.Series(series).ffill().to_numpy(dtype=float)
     if not is_stale and ml_available and len(series) >= MIN_LGBM_HISTORY and not has_recent_nan:
-        # Run rolling-origin evaluation on the gap-filled series to verify LightGBM beats seasonal-naive.
+        # Run rolling-origin evaluation on the gap-filled series to verify LightGBM beats both simple methods.
         eval_days = min(FULL_EVAL_DAYS, len(series) - 35 - 7)
         if eval_days >= 7:
             scores = report_all(series, days=eval_days, refit_every=14)
             lgbm_mape = round(scores["lgbm"]["mean"], 3)
-            baseline_mape = round(scores["seasonal_naive"]["mean"], 3)
-            beats = scores["beats_seasonal_naive"]
+            baseline_mape = round(min(scores["seasonal_naive"]["mean"], scores["last_value"]["mean"]), 3)
+            beats = scores["lgbm"]["mean"] < LGBM_MARGIN * min(scores["seasonal_naive"]["mean"], scores["last_value"]["mean"])
         else:
-            beats = True  # Too short for rolling eval, allow LightGBM if fit succeeds
+            beats = False  # too short to prove itself
 
         if beats:
             try:
@@ -231,10 +213,8 @@ def forecast_series(
             except Exception as exc:
                 log.warning("LightGBM fallback for (%s, %s): %s", market_id, crop_id, exc)
                 fallback_reason = "lgbm_fit_failed"
-                model_version = "seasonal-naive-fallback-v1"
         else:
             fallback_reason = "lgbm_did_not_beat_baseline"
-            model_version = "seasonal-naive-fallback-v1"
     elif not is_stale and fallback_reason is None:
         if has_recent_nan:
             fallback_reason = "long_price_gap"
@@ -243,14 +223,11 @@ def forecast_series(
         elif not ml_available:
             fallback_reason = "ml_package_unavailable"
 
-    # Build 7 horizons using either LightGBM or honest seasonal-naive fallback.
+    # Build 7 horizons using either LightGBM or the better simple method.
     if points is None:
-        for h in range(1, 8):
-            if ml_available:
-                pt = seasonal_naive_band(series, h)
-                lo_p, mid_p, hi_p = pt.low_poisha, pt.price_poisha, pt.high_poisha
-            else:
-                lo_p, mid_p, hi_p = _pure_seasonal_naive_band(series, h)
+        chosen_model, bands = baselines.forecast(series)
+        model_version = chosen_model.replace("_", "-") + ("-stale-v2" if is_stale else "-v2")
+        for h, (lo_p, mid_p, hi_p) in enumerate(bands, start=1):
             _upsert_forecast_row(db, market_id, crop_id, run_date, h, lo_p, mid_p, hi_p, chosen_model, model_version)
     else:
         for pt in points:

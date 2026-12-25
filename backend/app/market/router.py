@@ -23,7 +23,7 @@ CHART_HISTORY_DAYS = 7
 
 
 def chart_day(d: date) -> str:
-    """"Dec 3": the day label ForecastChart and frontend/src/demo/crops.json use."""
+    """"Dec 3": the day label ForecastChart uses."""
     return f"{MONTHS[d.month - 1]} {d.day}"
 
 
@@ -85,7 +85,7 @@ def get_forecasts(
         "stale": stale_days is None or stale_days > MAX_STALE_DAYS,
         "todayWholesalePoisha": today_poisha or None,
         "advice": advice,
-        # Chart shape (taka, as in frontend/src/demo/crops.json): ForecastChart reads these two keys directly.
+        # Chart shape (taka): ForecastChart reads these two keys directly.
         "history": [{"day": chart_day(r.date), "actual": r.wholesale_poisha / 100} for r in past],
         "forecast": [
             {"day": chart_day(r.target_date), "forecast": r.price_poisha / 100,

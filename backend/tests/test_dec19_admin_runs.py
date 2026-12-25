@@ -1,12 +1,8 @@
-"""Dec 19: GET /api/v1/admin/runs gives the admin dashboard its runs list, with the mock's keys."""
-import json
-from pathlib import Path
-
+"""Dec 19: GET /api/v1/admin/runs gives the admin dashboard its runs list, with the keys it reads."""
 from app import db
 from app.models import DeliveryRun, Lot, Order, OrderAllocation
 from tests.test_lots import ADMIN, AGENT1, client, hdr
 
-MOCK = json.loads((Path(__file__).parents[2] / "frontend/src/demo/admin.json").read_text(encoding="utf-8"))
 URL = "/api/v1/admin/runs"
 
 
@@ -35,13 +31,13 @@ def test_only_an_admin_can_read_runs():
     assert client.get(URL, headers=hdr(ADMIN)).json() == {"runs": [], "count": 0}  # admin: OK, nothing planned yet
 
 
-def test_a_planned_run_has_exactly_the_mock_keys_and_real_values():
+def test_a_planned_run_has_exactly_the_dashboard_keys_and_real_values():
     admin = hdr(ADMIN)  # one login per phone: a second OTP request within a minute is rate limited
     plan_one_run(admin)
     body = client.get(URL, headers=admin).json()
     assert body["count"] == 1
     run = body["runs"][0]
-    assert set(run) == set(MOCK["runs"][0])  # id, hubs, drops, kg, status
+    assert set(run) == {"id", "hubs", "drops", "kg", "status"}
     assert isinstance(run["kg"], (int, float)) and isinstance(run["drops"], int)
     assert run["id"].startswith("RUN-") and run["hubs"] == "Saturia, Singair"
     assert (run["drops"], run["kg"], run["status"]) == (1, 200, "Planned")
@@ -55,4 +51,3 @@ def test_status_words_match_the_dashboard_and_ids_sort_as_numbers():
     runs = client.get(URL, headers=hdr(ADMIN)).json()["runs"]
     assert [r["id"] for r in runs] == ["RUN-101", "RUN-100", "RUN-99", "RUN-9"]  # strings would put RUN-99 first
     assert [r["status"] for r in runs] == ["On the way", "Loading", "Planned", "Delivered"]
-    assert {r["status"] for r in runs} - {"Planned"} <= {r["status"] for r in MOCK["runs"]}  # only "Planned" is new

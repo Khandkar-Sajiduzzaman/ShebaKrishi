@@ -214,27 +214,3 @@ def make_rolling_lgbm_forecaster(start_date: date = date(2026, 1, 1), refit_ever
         return state["preds"][origin][h]
 
     return forecaster
-
-
-def seasonal_naive_band(prices: np.ndarray, h: int) -> ForecastPoint:
-    """Fallback forecast using y(t + h - 7) and historical 7-day residual spread for [low, high]."""
-    assert 1 <= h <= 7
-    n = len(prices)
-    if n >= 7:
-        point = float(prices[n - 1 + h - 7])
-    else:
-        point = float(prices[-1])
-
-    # Estimate band half-width from empirical 7-day absolute diffs (floor at 5% of point).
-    if n >= 14:
-        diffs = np.abs(prices[7:] - prices[:-7])
-        diffs = diffs[~np.isnan(diffs)]
-        half = float(np.percentile(diffs, 80)) if len(diffs) > 0 else 0.05 * point
-    else:
-        half = 0.08 * point
-    half = max(half, 0.05 * point, 100.0)
-
-    mid_p = max(100, int(round(point)))
-    lo_p = max(100, int(round(point - half)))
-    hi_p = max(mid_p, int(round(point + half)))
-    return ForecastPoint(horizon=h, price_poisha=mid_p, low_poisha=lo_p, high_poisha=hi_p)

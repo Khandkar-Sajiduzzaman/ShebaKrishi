@@ -14,15 +14,15 @@ apply softmax or temperature again.
 ## Review policy
 
 - The existing quality gate runs first, unchanged.
-- Review for grade uncertainty only when A and B are the top two predictions
-  AND their probability gap is strictly below 25 percentage points.
-  This is the selected V1 validation threshold (lot-weighted F1 objective,
+- Review for grade uncertainty when the top two predictions, whichever they
+  are, have a probability gap strictly below 25 percentage points
+  (`ab_ambiguous` for A/B, `close_grades` for a pair with C). See "Any close
+  pair" below. 25 points is the selected V1 validation threshold for A/B (lot-weighted F1 objective,
   maximum 30% additional review among eligible validation photos).
 - Review if crop prediction is "other", disagrees with the recorded crop,
   or has confidence below 70%. The existing photo and crop checks stay.
-- Otherwise accept the most likely grade, including A/B when the gap is
-  at least 25 points, and B/C or A/C close cases. No extra minimum grade
-  confidence floor: this is a deliberate throughput/accuracy tradeoff.
+- Otherwise accept the most likely grade. No extra minimum grade
+  confidence floor.
   The agent still publishes the lot.
 - Missing/broken model means manual review, with no invented probabilities.
 - Example: A 48%, B 46%, C 6% → human review, A/B heatmaps.
@@ -110,3 +110,56 @@ but does not prevent other confident errors. The photo gate rejects 68.9%
 of known test images; calibrate it on sharp/blurry phone photos in the real
 hub, not by choosing a blur threshold to inflate grade coverage. Additional
 trader-verified bazaar lots are required for independent validation.
+
+## Any close pair (25 Dec 2026)
+
+V1 was rerun on the same split, rebuilt from AFruitDB (Mojumdar et al.,
+Mendeley Data, CC BY 4.0). Forced accuracy came out at 54.7% validation and
+67.3% test, within one or two photos of the figures above. Rounding differences
+in the shrunken photos also move a few counts in the table below by 1 or 2.
+
+| Photos that pass the photo gate | Validation (103) | Test (95) |
+| --- | ---: | ---: |
+| A/B rule only: graded automatically | 70 | 77 |
+| A/B rule only: automatic grades correct | 77.1% | 77.9% |
+| A/B rule only: C passed as A or B | 3 | 11 |
+| Any close pair: graded automatically | 51 | 51 |
+| Any close pair: automatic grades correct | 80.4% | 88.2% |
+| Any close pair: C passed as A or B | 0 | 2 |
+
+The hub agent therefore looks at about half of the photos instead of about a
+quarter. The threshold stayed at 25 points and was not tuned on the test split,
+but that split has been examined before, so treat 88% as optimistic until
+trader-graded hub photos exist.
+
+Also measured, and not worth shipping:
+
+- A retrained, better regularised grade head on the same frozen backbone:
+  53.9% validation, 68.6% test. Close-up tiles, earlier layers, colour
+  statistics and a separate head per crop did not help either. V1 scores 93.6%
+  on its own training photos, so the limit is the frozen backbone and the small
+  number of shooting sessions. Fine-tuning the backbone needs a GPU.
+- Loosening the blur gate: photos it rejects are graded much worse (41% against
+  73% on validation, 62% against 79% on test). Keep it.
+
+## Could more crops be graded? (25 Dec 2026, trial only)
+
+Tried on AgriFreshNET (Risdin et al., Mendeley Data 42m5tb7yv9, CC BY 4.0),
+fresh / semi-fresh / rotten read as A / B / C. Edited copies ("aug_") were left
+out: 5,217 originals of 14,160 photos. New linear heads on V1's frozen features,
+tested on capture days the head never saw.
+
+| Crop | Correct on unseen days | Rotten passed as better |
+| --- | ---: | ---: |
+| Bitter gourd | 86% | 18% |
+| Orange | 85% | 12% |
+| Tomato | 84% | 17% |
+| Banana | 83% | 11% |
+| Pineapple | 80% | 14% |
+| Brinjal | 70% | 10% |
+| Papaya | 70% | 21% |
+| Cucumber | 47% | 23% |
+
+Banana and orange are the least certain: most days hold one grade only, so the
+head may partly recognise the day. The blur gate would refuse 77% of the bitter
+gourd and 74% of the brinjal photos. Nothing from this trial is in the app.

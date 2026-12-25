@@ -15,8 +15,9 @@ GRADES = ("A", "B", "C")
 CROPS = ("tomato", "mango", "papaya", "apple", "other")
 MODEL_VERSION = "mobilenetv3-small-v1"
 MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "grader.onnx"
-# Selected on the original V1 validation split with a 30% A/B review budget.
-AB_MARGIN_MIN, CROP_MIN = 0.25, 0.70
+# 0.25 was selected on the original V1 validation split for A/B; it applies to every close pair because a
+# rotten (C) lot passed as A or B is the worst mistake. Numbers: docs/grading-confidence.md
+MARGIN_MIN, CROP_MIN = 0.25, 0.70
 MODEL_SHA256 = "ceef41807e2cc8c9cfac1cb53eba7dcb55bf7a45a30ef81b2ec083e0cb1591d3"
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
@@ -86,8 +87,8 @@ def decide(grade_probs, crop_probs, declared_crop, q):
         reason = "crop_mismatch"
     elif crop_conf < CROP_MIN:
         reason = "low_confidence"
-    elif {GRADES[top], GRADES[second]} == {"A", "B"} and margin + 1e-8 < AB_MARGIN_MIN:
-        reason = "ab_ambiguous"
+    elif margin + 1e-8 < MARGIN_MIN:
+        reason = "ab_ambiguous" if {GRADES[top], GRADES[second]} == {"A", "B"} else "close_grades"
     else:
         return result
     return {**result, "kind": "needs_review", "grade": None,

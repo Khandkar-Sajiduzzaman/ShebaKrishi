@@ -5,8 +5,8 @@ DAM price on their target_date. No constant, no MAPE copied from a slide. LightG
 so the admin endpoint stays cheap and works on the Render image (which has no ML packages).
 
 MAPE = mean absolute percentage error = average of |forecast - actual| / actual, as a percent. Lower is better.
-The seasonal-naive baseline says "same price as 7 days before the target day". A model only counts as
-beating it when its MAPE is strictly lower on the SAME target days.
+Two baselines on the SAME target days: seasonal-naive says "same price as 7 days before the target day", last-value says
+"same price as on the day of the forecast". On real DAM prices last-value is much the harder one to beat.
 """
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ def realized_accuracy(db: Session) -> dict:
               for p in db.scalars(select(MarketPrice).where(MarketPrice.source == "dam"))}
     forecast_pairs: dict[str, list[tuple[float, float]]] = defaultdict(list)
     baseline_pairs: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    last_pairs: dict[str, list[tuple[float, float]]] = defaultdict(list)
     for f in db.scalars(select(Forecast)):
         a = actual.get((f.market_id, f.crop_id, f.target_date))
         base = actual.get((f.market_id, f.crop_id, f.target_date - timedelta(days=7)))
@@ -37,6 +38,10 @@ def realized_accuracy(db: Session) -> dict:
             continue
         forecast_pairs[f.model].append((f.price_poisha, a))
         baseline_pairs[f.model].append((base, a))
+        # no price on the forecast day itself: the newest one in the 3 days before it (the job's own staleness limit)
+        last = next((p for k in range(4) if (p := actual.get((f.market_id, f.crop_id, f.run_date - timedelta(days=k))))), None)
+        if last:
+            last_pairs[f.model].append((last, a))
 
     models = {}
     for model, pairs in sorted(forecast_pairs.items()):
@@ -47,6 +52,7 @@ def realized_accuracy(db: Session) -> dict:
             "mape": mape,
             "seasonalNaiveMape": naive,
             # a seasonal_naive forecast IS the baseline, so "beating" it has no meaning
+            "lastValueMape": _mape(last_pairs[model]) if len(last_pairs[model]) >= MIN_POINTS else None,
             "beatsSeasonalNaive": None if (not enough or model == "seasonal_naive") else mape < naive,
         }
     ready = any(m["mape"] is not None for m in models.values())

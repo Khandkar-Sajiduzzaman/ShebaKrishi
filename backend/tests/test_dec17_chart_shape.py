@@ -1,8 +1,7 @@
 """Dec 17: GET /market/forecasts also returns the exact chart shape the farmer screen draws.
 
-The contract is the mock file frontend/src/demo/crops.json. If the mock or this endpoint drifts, these tests fail.
+The contract is what frontend/src/components/ForecastChart.jsx reads.
 """
-import json
 import re
 from datetime import timedelta
 from pathlib import Path
@@ -19,13 +18,8 @@ DAY = re.compile(r"^[A-Z][a-z]{2} \d{1,2}$")  # "Dec 3"
 OLD_KEYS = {"marketId", "cropId", "runDate", "latestDamDate", "stale", "todayWholesalePoisha", "advice", "forecasts"}
 
 
-def mock_tomato():
-    crops = json.loads((FRONTEND / "demo" / "crops.json").read_text(encoding="utf-8"))
-    return next(c for c in crops if c["id"] == "tomato")
-
-
 def seed_prices(crop="tomato", days=14):
-    """14 days of DAM-style prices ending today; short history, so the job uses the seasonal-naive fallback (fast)."""
+    """14 days of DAM-style prices ending today; short history, so the job uses a simple method (fast)."""
     today = clock.today()
     with app_db.SessionLocal() as s:
         for i in range(days):
@@ -42,14 +36,14 @@ def get(crop="tomato"):
     return r.json()
 
 
-def test_chart_keys_and_types_match_the_mock():
+def test_chart_keys_and_types_match_the_chart():
     seed_prices()
-    body, mock = get(), mock_tomato()
-    assert set(body["history"][0]) == set(mock["history"][0]) == {"day", "actual"}
-    assert set(body["forecast"][0]) == set(mock["forecast"][0]) == {"day", "forecast", "low", "high"}
-    assert len(body["history"]) == len(mock["history"]) == 7
-    assert len(body["forecast"]) == len(mock["forecast"]) == 7
-    for row in body["history"] + body["forecast"] + mock["history"] + mock["forecast"]:
+    body = get()
+    assert set(body["history"][0]) == {"day", "actual"}
+    assert set(body["forecast"][0]) == {"day", "forecast", "low", "high"}
+    assert len(body["history"]) == 7
+    assert len(body["forecast"]) == 7
+    for row in body["history"] + body["forecast"]:
         assert DAY.match(row["day"]), row
         assert all(isinstance(v, (int, float)) for k, v in row.items() if k != "day")
 

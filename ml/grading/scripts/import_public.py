@@ -52,6 +52,7 @@ def put(p: Path, t: Path) -> None:
         if max(im.size) <= MAX_SIDE:
             shutil.copy2(p, t)
             return
+        im.draft("RGB", (2 * MAX_SIDE, 2 * MAX_SIDE))  # JPEG shrinks while decoding: a tenth of the memory
         im = im.convert("RGB")
         im.thumbnail((MAX_SIDE, MAX_SIDE))
         im.save(t, quality=92)

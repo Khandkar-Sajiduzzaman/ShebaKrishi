@@ -35,6 +35,7 @@ def report_all(prices: np.ndarray, days: int = 90, refit_every: int = 14) -> dic
     res = report(prices, days=days)
     lgbm_forecaster = make_rolling_lgbm_forecaster(refit_every=refit_every)
     res["lgbm"] = rolling_origin(prices, lgbm_forecaster, days=days)
+    res["beats_last_value"] = res["lgbm"]["mean"] < res["last_value"]["mean"]
     res["beats_seasonal_naive"] = res["lgbm"]["mean"] < res["seasonal_naive"]["mean"]
     res["lgbm_under_10pct"] = res["lgbm"]["mean"] < 10.0
     return res

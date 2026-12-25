@@ -35,7 +35,8 @@ def test_a_better_model_is_recomputed_from_stored_rows():
     with db.SessionLocal() as s:
         store(s, 4200)  # off by 200 of 4400 = 4.545 percent; "same as a week ago" (4000) is off by 9.091
         m = realized_accuracy(s)["models"]["lgbm"]
-    assert m == {"points": 7, "mape": 4.545, "seasonalNaiveMape": 9.091, "beatsSeasonalNaive": True}
+    assert m == {"points": 7, "mape": 4.545, "seasonalNaiveMape": 9.091, "lastValueMape": 1.299,
+                 "beatsSeasonalNaive": True}  # last value is only wrong on the first target day: 9.091 / 7
 
 
 def test_a_worse_model_is_reported_as_not_beating_the_baseline():

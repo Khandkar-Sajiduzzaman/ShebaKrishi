@@ -67,7 +67,7 @@ def test_short_history_falls_back_cleanly():
     with db.SessionLocal() as s:
         _seed_dam_history(s, "manikganj", "mango", run_d, days=14)
         res = forecast_series(s, "manikganj", "mango", run_date=run_d)
-    assert res["model"] == "seasonal_naive"
+    assert res["model"] == "last_value"  # too short to show a weekly pattern
     assert res["fallback_reason"] == "short_history_14d"
     assert res["rows_written"] == 7
 

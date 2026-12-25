@@ -57,11 +57,12 @@ def create(h, photo, crop="apple"):
     ([.30, .549, .151], APPLE, "apple", "needs_review", "ab_ambiguous"),
     ([.70, .15, .15], APPLE, "apple", "graded", None),
     ([.03, .95, .02], APPLE, "apple", "graded", None),
-    # Close losing A/B scores don't trigger review if C is first.
+    # Close losing A/B scores don't trigger review if C is clearly first.
     ([.15, .15, .70], APPLE, "apple", "graded", None),
-    ([.03, .48, .49], APPLE, "apple", "graded", None),
-    ([.49, .03, .48], APPLE, "apple", "graded", None),
-    ([.03, .49, .48], APPLE, "apple", "graded", None),
+    # A close call with C always goes to a person.
+    ([.03, .48, .49], APPLE, "apple", "needs_review", "close_grades"),
+    ([.49, .03, .48], APPLE, "apple", "needs_review", "close_grades"),
+    ([.03, .49, .48], APPLE, "apple", "needs_review", "close_grades"),
 ])
 def test_grade_policy(gp, cp, declared, kind, reason):
     r = grading.decide(gp, cp, declared, {})
@@ -187,7 +188,7 @@ def test_actual_v1_gradcam_api_if_installed(tmp_path, monkeypatch):
 @pytest.mark.parametrize("gp, accepted", [
     ([.70,.25,.05], "A"), ([.20,.75,.05], "B"), ([.15,.15,.70], "C"),
     ([.55,.30,.15], "A"), ([.30,.55,.15], "B"),
-    ([.03,.48,.49], "C"), ([.49,.03,.48], "A"),
+    ([.03,.35,.62], "C"), ([.62,.03,.35], "A"),
 ])
 def test_auto_grade_does_not_require_review(tmp_path, monkeypatch, gp, accepted):
     monkeypatch.setattr(grading, "_predict", lambda img: (gp, APPLE))
