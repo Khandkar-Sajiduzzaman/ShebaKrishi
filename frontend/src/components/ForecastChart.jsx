@@ -9,7 +9,7 @@ const PAD = { l: 44, r: 8, t: 20, b: 24 };
 const FIELD = "#136a3a";
 const LEAF = "#dff0e1";
 const INK3 = "#5b695f";
-const LINE = "#dad7c7";
+const LINE = "#d3dad4";
 
 export default function ForecastChart({ crop }) {
   const { t, money, num, day } = useLang();

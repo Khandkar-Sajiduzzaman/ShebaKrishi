@@ -35,14 +35,14 @@ function Logo() {
       <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
         <rect width="32" height="32" rx="9" fill="#136A3A" />
         <rect x="7" y="7" width="8" height="8" rx="2.5" fill="#F0B92A" />
-        <path d="M7 20h18M7 25h12" stroke="#F6F4EC" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M7 20h18M7 25h12" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
       <span className="font-display text-xl font-bold text-field">{lang === "bn" ? APP_NAME_BN : APP_NAME}</span>
     </Link>
   );
 }
 
-export default function AppShell({ role, narrow = false, children }) {
+export default function AppShell({ role, narrow = false, wide = false, children }) {
   const { t, lang, setLang } = useLang();
   const { session, logout } = useSession();
   const links = role ? roleNav[role] : [];
@@ -52,14 +52,14 @@ export default function AppShell({ role, narrow = false, children }) {
   const farmer = role === "farmer"; // farmers get two big picture buttons at the bottom instead of text tabs
 
   return (
-    <div className={cn("flex min-h-screen flex-col", farmer && "pb-24")}>
+    <div className={cn("flex min-h-screen flex-col overflow-x-clip", farmer && "pb-24")}>
       <a
         href="#main"
         className="sr-only z-[1001] rounded-md bg-field px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
       >
         {t("skip")}
       </a>
-      <header className="sticky top-0 z-[1000] border-b border-line/70 bg-paper/95">
+      <header className="sticky top-0 z-[1000] bg-white/95 shadow-soft">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:h-16 sm:flex-nowrap sm:py-0">
           <Logo />
           {shownRoles.length > 0 && !farmer && (
@@ -129,7 +129,7 @@ export default function AppShell({ role, narrow = false, children }) {
         )}
       </header>
 
-      <main id="main" tabIndex={-1} className={cn("page-in mx-auto w-full overflow-x-clip flex-1 px-4 pb-10 pt-6", narrow ? "max-w-md" : "max-w-6xl")}>
+      <main id="main" tabIndex={-1} className={cn("page-in mx-auto w-full flex-1 pb-10", !wide && "px-4 pt-6", !wide && (narrow ? "max-w-md" : "max-w-6xl"))}>
         {children}
       </main>
 

@@ -9,7 +9,7 @@ export default function SpeakButton({ text, about, wide = false, className }) {
   const { t, lang } = useLang();
   const { text: now, noVoice } = useSpeech();
   useEffect(() => stop, [lang]); // leaving the page or changing language ends the reading
-  if (!canSpeak()) return null;
+  if (!canSpeak(lang)) return null;
   const on = now === text;
   const label = t(on ? "speak.stop" : "speak.listen");
   return (

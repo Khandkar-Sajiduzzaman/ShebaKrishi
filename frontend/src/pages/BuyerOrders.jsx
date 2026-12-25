@@ -1,7 +1,8 @@
 import AppShell from "../components/AppShell";
+import PageHead from "../components/PageHead";
 import Pending from "../components/Pending";
-import { CropIcon } from "../components/ProduceArt";
-import { GradeMark, Money, Section, Stamp } from "../components/ui";
+import { CropHeap, CropIcon } from "../components/ProduceArt";
+import { Button, Card, GradeMark, lean, Money, Stamp } from "../components/ui";
 import crops from "../lib/crops";
 import { useLang } from "../i18n";
 import { Link } from "react-router-dom";
@@ -13,7 +14,7 @@ export default function BuyerOrders() {
   const orders = live.data;
   return (
     <AppShell role="buyer" narrow>
-      {orders ? <Orders orders={orders} /> : <Pending error={live.error} onRetry={live.reload} />}
+      {orders ? <Orders orders={orders} /> : <><PageHead scene="buyer" /><Pending error={live.error} onRetry={live.reload} /></>}
     </AppShell>
   );
 }
@@ -26,19 +27,22 @@ function Orders({ orders }) {
   };
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{t("orders.title")}</h1>
-      <Section>
-        {orders.length === 0 && (
-          <p className="text-[15px] text-ink-3">
-            {t("orders.empty")}{" "}
-            <Link to="/buyer" className="text-field underline underline-offset-2">{t("order.backCatalogue")}</Link>
-          </p>
-        )}
-        <ul className="divide-y divide-line">
-          {orders.map((o) => (
-            <li key={o.id}>
-              <Link to={`/buyer/orders/${o.id}`} className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 py-3 hover:bg-mustard-tint">
-                <CropIcon crop={o.crop} size={44} />
+      <PageHead scene="buyer">
+        <h1 className="font-display text-3xl font-semibold">{t("orders.title")}</h1>
+      </PageHead>
+      {orders.length === 0 && (
+        <Card className="p-6 text-center">
+          <CropHeap />
+          <p className="text-lg text-ink-2">{t("orders.empty")}</p>
+          <Button as={Link} to="/buyer" size="lg" className="mt-4 w-full">{t("order.backCatalogue")}</Button>
+        </Card>
+      )}
+      <ul className="space-y-3">
+        {orders.map((o, i) => (
+          <li key={o.id} style={{ "--i": i }} className="stand">
+            <Card className="lean" {...lean}>
+              <Link to={`/buyer/orders/${o.id}`} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 rounded-2xl p-4">
+                <CropIcon crop={o.crop} size={72} />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-ink">{cropName(o.crop)}</span>
@@ -51,10 +55,10 @@ function Orders({ orders }) {
                 </div>
                 <Money value={o.totalPoisha / 100} className="block text-xl text-ink" />
               </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
+            </Card>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

@@ -1,12 +1,14 @@
 import { lazy, Suspense, useState } from "react";
 import AppShell from "../components/AppShell";
-import { Button, Figure, Section, Stamp } from "../components/ui";
+import { Button, Card, Figure, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
 import { useLive } from "../lib/useLive";
 import { useSession } from "../lib/session";
 import { api } from "../lib/api";
 import { toast } from "../lib/toast";
+import PageHead from "../components/PageHead";
 import Pending from "../components/Pending";
+import HubAgents from "../components/HubAgents";
 
 const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
 
@@ -79,13 +81,17 @@ export default function AdminDashboard() {
 
   return (
     <AppShell role="admin">
-      <h1 className="font-display text-3xl font-semibold text-ink">{t("admin.title")}</h1>
-      <p className="text-[15px] text-ink-2">{t("admin.sub")}</p>
+      <PageHead scene="admin">
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">{t("admin.title")}</h1>
+        <p className="text-[15px]">{t("admin.sub")}</p>
+      </PageHead>
 
       {kpis && (
-        <div className="mt-6 grid grid-cols-2 gap-y-5 border-y border-line py-4 lg:grid-cols-4 lg:divide-x lg:divide-line">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           {kpis.map((k, i) => (
-            <Figure key={k.label} {...k} className={i > 0 ? "lg:pl-5" : ""} />
+            <div key={k.label} style={{ "--i": i }} className="stand">
+              <Card className="tilt h-full p-4"><Figure {...k} /></Card>
+            </div>
           ))}
         </div>
       )}
@@ -135,7 +141,7 @@ export default function AdminDashboard() {
         <Section title={t("admin.runs")} aside={session && (
           <Button size="sm" onClick={planRuns} disabled={planning}>{t("admin.planRuns")}</Button>
         )}>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl bg-white px-4 py-3 shadow-soft">
           <table className="w-full text-[15px]">
             <thead>
               <tr className="text-left text-[13px] text-ink-3">
@@ -166,7 +172,7 @@ export default function AdminDashboard() {
         </Section>
 
         <Section title={t("admin.hubs")} aside={t("admin.thisWeek")}>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-2xl bg-white px-4 py-3 shadow-soft">
           <table className="w-full text-[15px]">
             <thead>
               <tr className="text-left text-[13px] text-ink-3">
@@ -188,6 +194,8 @@ export default function AdminDashboard() {
           </div>
         </Section>
       </div>
+
+      {session && overview && <HubAgents hubs={overview.hubs} />}
 
       {session && (
         <Section title={t("admin.payouts")} aside={

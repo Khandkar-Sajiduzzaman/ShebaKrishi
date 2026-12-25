@@ -30,13 +30,14 @@ UN Sustainable Development Goal target 2.3: double the agricultural productivity
 
 Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:00 PM. `backend/` holds the FastAPI API (login, lots, offers, orders, price forecast, delivery routing) and its tests. Run it with `cd backend`, `python -m venv .venv`, `.venv\Scripts\pip install -r requirements.txt`, `.venv\Scripts\pytest`.
 
-`VITE_API_URL` is required: every screen reads the live API after login, and there is no sample-data mode. Farmer screens read themselves aloud with the phone's own text-to-speech, so a Bangla voice must be installed on the phone.
+`VITE_API_URL` is required: every screen reads the live API after login, and there is no sample-data mode. Farmer screens read themselves aloud: with the device's own Bangla voice when it has one, and otherwise with the ready-made clips in `frontend/public/voice` (made by `frontend/scripts/make_voice.py`).
 
 ## Screens
 
 | Route | Role | What it shows |
 | --- | --- | --- |
-| `/` | Overview | A 3D crate that plays the four steps as you scroll, the ৳52 vs ৳30 price ladder, and a link into each role |
+| `/` | Overview | Five photo scenes in 3D that burst apart and form the next one as you scroll (three.js on computers and most phones, a small WebGL engine on weaker phones and 3G, a 2D canvas engine where WebGL is off; one scroll or arrow key always plays through to the next scene, plain photos on very weak phones, on 2G or Data Saver, and with reduced motion), the ৳52 vs ৳30 price ladder, and a link into each role |
+| `/register` | New buyer | Sign-up with phone code, business name, address and map location. Farmers are registered by a hub agent on `/hub`, hub agents by the admin on `/admin` |
 | `/farmer` | Farmer | Today's fair price against the paikar offer, sell or hold advice, 7-day price forecast, nearest hub, and an "I want to sell" button that tells the hub |
 | `/farmer/lots` | Farmer | Earnings over the last 30 days and each lot with its grade, status and gain over the paikar price |
 | `/hub` | Hub agent | Today's hub totals and the form to record a new lot: farmer, crop, weight and photo |
@@ -116,6 +117,7 @@ Open-source libraries used (see `frontend/package.json`, `backend/requirements.t
 
 - React and React DOM
 - React Router
+- three.js (home page, loaded after the page; not on weaker phones)
 - Vite
 - Tailwind CSS
 - Recharts
@@ -137,6 +139,12 @@ Map tiles © OpenStreetMap contributors. Fonts: Anek Bangla and Hind Siliguri, f
 ## Note on earlier work
 
 The colour palette was adapted from the team's earlier project AgriSync. No AgriSync code is reused. This is pending confirmation from the organisers.
+
+## Photo and voice credits
+
+- Crop photos (`frontend/src/assets/crops`), Unsplash licence, studio photos not taken in Bangladesh: Gabriel Mihalcea (tomato, ksVCLx3jJ5Y), Becky Mattson (mango, 7iLlgS5o09c), Antonio Castellano (whole papaya, ICIjDKVIOd0), Isaac N.C. (cut papaya, XEhf32GjdnU), Amit Lahav (apple, rxN2MRdFJVg). Cut out by `frontend/scripts/make_crop_photos.py`.
+- Home page scenes and screen headers (`frontend/src/assets/scenes`, `heads`), Pexels licence, all taken in Bangladesh: Masudar Rahman (36848619), Ferdous Hasan (34740056), Sadat Ahmed (33083467), Mahmudul Hasan (40813259), mas @sayek (34964890). Depth pictures made with Depth Anything V2 Small (Apache-2.0).
+- Voice clips: "Bangladeshi Bangla TTS: VITS", Emtiaz Uddin Ahmed, 2025, Apache-2.0, https://huggingface.co/EMTIAZZ/bangladeshi-bangla-tts-vits. A computer voice, not a recording of a person.
 
 ## License
 

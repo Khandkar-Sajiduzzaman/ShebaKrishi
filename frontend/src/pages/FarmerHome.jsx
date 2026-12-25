@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Clock, DoorClosed, DoorOpen, Frown, HandCoins, Hourglass, MapPin, Scale, Smile, TrendingUp, Truck, Warehouse } from "lucide-react";
 import AppShell from "../components/AppShell";
+import PageHead from "../components/PageHead";
 import Pending from "../components/Pending";
-import { CropIcon } from "../components/ProduceArt";
-import ProduceStage from "../components/ProduceStage";
+import { CropIcon, CropTiles } from "../components/ProduceArt";
 import SellCard from "../components/SellCard";
 import SpeakButton from "../components/SpeakButton";
 import { CoinPile, Notes } from "../components/Taka";
@@ -24,7 +24,7 @@ export default function FarmerHome() {
       {me.data && prices.data ? (
         <Prices me={me.data} crops={prices.data} />
       ) : (
-        <Pending error={me.error ?? prices.error} onRetry={() => (me.reload(), prices.reload())} />
+        <><PageHead scene="farmer" /><Pending error={me.error ?? prices.error} onRetry={() => (me.reload(), prices.reload())} /></>
       )}
     </AppShell>
   );
@@ -65,36 +65,19 @@ function Prices({ me, crops }) {
 
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{t("farmer.helloName", { name: lang === "bn" ? me.bn : me.en })}</h1>
-      <p className="mt-0.5 flex items-center gap-1 text-sm text-ink-3">
-        <MapPin size={14} aria-hidden="true" />
+      <PageHead scene="farmer">
+      <h1 className="font-display text-3xl font-semibold">{t("farmer.helloName", { name: lang === "bn" ? me.bn : me.en })}</h1>
+      <p className="mt-0.5 flex items-center gap-1 text-[15px]">
+        <MapPin size={16} aria-hidden="true" />
         {d(me.village)}
       </p>
+      </PageHead>
 
       {!crop ? (
         <p className="mt-6 text-lg text-ink-2">{t("farmer.noPrice")}</p>
       ) : (
         <>
-          <div role="group" aria-label={t("hub.crop")} className="mt-5 grid grid-cols-4 gap-2">
-            {crops.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={c.id === crop.id}
-                onClick={() => {
-                  setSelected(c.id);
-                  say(spoken(c), lang);
-                }}
-                className={cn(
-                  "crop-tile flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-white px-1 py-2 text-[15px] font-medium",
-                  c.id === crop.id ? "border-field text-field shadow-lift" : "border-line text-ink-2"
-                )}
-              >
-                <span aria-hidden="true"><CropIcon crop={c.id} size={48} /></span>
-                {nameOf(c)}
-              </button>
-            ))}
-          </div>
+          <CropTiles crops={crops} value={crop.id} onChange={(c) => { setSelected(c.id); say(spoken(c), lang); }} />
 
           <SpeakButton wide text={spoken(crop)} about={nameOf(crop)} className="mt-4" />
           <CropCard key={crop.id} crop={crop} gain={gainOf(crop)} />
@@ -163,7 +146,7 @@ function CropCard({ crop, gain }) {
   return (
     <div className="turn-in mt-4 rounded-3xl border border-line/80 bg-white p-4 shadow-lift">
       <div className="flex items-center gap-2">
-        <ProduceStage crop={crop.id} size={150} className="h-[150px] w-[150px] shrink-0" />
+        <CropIcon crop={crop.id} size={150} className="sway" />
         <div className="min-w-0">
           <div className="text-[15px] text-ink-2">{t("farmer.fairToday")}</div>
           {crop.fairPrice != null ? (

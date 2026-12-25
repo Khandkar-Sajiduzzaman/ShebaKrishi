@@ -4,6 +4,7 @@ import { CircleCheck } from "lucide-react";
 import { toast } from "../lib/toast";
 import AppShell from "../components/AppShell";
 import ConfirmDialog from "../components/ConfirmDialog";
+import PageHead from "../components/PageHead";
 import Pending from "../components/Pending";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { Link } from "react-router-dom";
@@ -36,6 +37,7 @@ function OrderTracking() {
   if (!o) {
     return (
       <AppShell role="buyer">
+        <PageHead scene="buyer" />
         <Pending error={live.error} onRetry={live.reload} />
       </AppShell>
     );
@@ -90,16 +92,18 @@ function OrderTracking() {
 
   return (
     <AppShell role="buyer">
+      <PageHead scene="buyer">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-3xl font-semibold text-ink">{t("order.title", { id: o.id })}</h1>
+        <h1 className="font-display text-3xl font-semibold">{t("order.title", { id: o.id })}</h1>
         <Stamp variant={stateVariant[state]}>{t(`order.state.${state}`)}</Stamp>
       </div>
-      <p className="flex flex-wrap items-center gap-2 text-[15px] text-ink-2">
-        {d(o.buyer)} <span className="text-ink-3">·</span> {num(o.kg)} {t("kg")} {crop ? crop[lang === "bn" ? "bn" : "en"] : o.crop}
+      <p className="flex flex-wrap items-center gap-2 text-[15px]">
+        {d(o.buyer)} <span>·</span> {num(o.kg)} {t("kg")} {crop ? crop[lang === "bn" ? "bn" : "en"] : o.crop}
         <GradeMark grade={o.grade} />
       </p>
+      </PageHead>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1.45fr_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[1.45fr_1fr]">
         <div>
           {!isCancelled && (
             <Suspense fallback={<MapPlaceholder />}>

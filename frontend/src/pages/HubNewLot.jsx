@@ -1,17 +1,20 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Camera, PackagePlus, Phone, RefreshCw, ScanLine } from "lucide-react";
+import { Camera, PackagePlus, Phone, RefreshCw, ScanLine, UserPlus } from "lucide-react";
 import { toast } from "../lib/toast";
 import AppShell from "../components/AppShell";
+import PageHead from "../components/PageHead";
 import Pending from "../components/Pending";
-import { CropIcon } from "../components/ProduceArt";
-import { Button, Figure, Section, Segmented } from "../components/ui";
+import { CropIcon, CropTiles } from "../components/ProduceArt";
+import { Button, Card, Figure, Section } from "../components/ui";
 import { useLang } from "../i18n";
 import { api } from "../lib/api";
 import { newIdempotencyKey } from "../lib/orders";
 import { useLive } from "../lib/useLive";
 import { useSession } from "../lib/session";
 import crops from "../lib/crops";
+
+const AddFarmer = lazy(() => import("../components/AddFarmer"));
 
 const field = "mt-1.5 h-12 w-full rounded-md border border-line bg-white px-3 text-base text-ink focus:outline-2 focus:outline-field";
 
@@ -23,7 +26,7 @@ export default function HubNewLot() {
   if (!farmers.data || !today.data) {
     return (
       <AppShell role="hub" narrow>
-        <h1 className="font-display text-2xl font-semibold text-ink">{t("hub.liveTitle")}</h1>
+        <PageHead scene="hub"><h1 className="font-display text-3xl font-semibold">{t("hub.liveTitle")}</h1></PageHead>
         <Pending error={farmers.error || today.error} onRetry={() => (farmers.error ? farmers.reload() : today.reload())} />
       </AppShell>
     );
@@ -31,12 +34,15 @@ export default function HubNewLot() {
   return <NewLot farmers={farmers.data} today={today.data} />;
 }
 
-function NewLot({ farmers, today }) {
+function NewLot({ farmers: listed, today }) {
   const { t, lang, num } = useLang();
   const selling = useLive("/hubs/me/sell-requests");
   const navigate = useNavigate();
   const { session, logout } = useSession();
-  const [farmerId, setFarmerId] = useState(farmers[0]?.id ?? "");
+  const [added, setAdded] = useState([]); // registered on this screen; reloading the list would clear the form
+  const [adding, setAdding] = useState(false);
+  const farmers = [...listed, ...added];
+  const [farmerId, setFarmerId] = useState(listed[0]?.id ?? "");
   const [crop, setCrop] = useState("tomato");
   const [kg, setKg] = useState(85);
   const [photo, setPhoto] = useState(null);
@@ -92,13 +98,13 @@ function NewLot({ farmers, today }) {
 
   return (
     <AppShell role="hub" narrow>
-      <h1 className="font-display text-2xl font-semibold text-ink">{t("hub.liveTitle")}</h1>
+      <PageHead scene="hub"><h1 className="font-display text-3xl font-semibold">{t("hub.liveTitle")}</h1></PageHead>
 
-      <div className="mt-5 grid grid-cols-3 divide-x divide-line border-y border-line py-3">
+      <Card className="grid grid-cols-3 divide-x divide-line p-4">
         <Figure label={t("hub.todayLots")} value={num(today.lots)} className="pr-3" />
         <Figure label={t("hub.todayKg")} value={num(today.kg)} className="px-3" />
         <Figure label={t("hub.farmersServed")} value={num(today.farmers)} className="pl-3" />
-      </div>
+      </Card>
 
       <Section
         title={t("hub.selling")}
@@ -111,7 +117,7 @@ function NewLot({ farmers, today }) {
         {!selling.data ? (
           <Pending error={selling.error} onRetry={selling.reload} />
         ) : selling.data.length ? (
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="divide-y divide-line rounded-2xl bg-white px-4 shadow-soft">
             {selling.data.map((r) => (
               <SellRow key={`${r.farmer.id}-${r.crop}`} request={r} onTakeIn={() => takeIn(r)} />
             ))}
@@ -134,16 +140,13 @@ function NewLot({ farmers, today }) {
             </select>
             {!farmers.length && <span className="mt-1 block text-sm text-khata">{t("hub.noFarmers")}</span>}
           </label>
+          <Button type="button" variant="secondary" className="-mt-2 w-full" onClick={() => setAdding(true)}>
+            <UserPlus size={18} aria-hidden="true" /> {t("addFarmer.title")}
+          </Button>
 
           <div>
             <span className="text-sm font-medium text-ink-2">{t("hub.crop")}</span>
-            <Segmented
-              label={t("hub.crop")}
-              className="mt-1.5 w-full [&>button]:h-10 [&>button]:pointer-coarse:h-11 [&>button]:flex-1"
-              value={crop}
-              onChange={setCrop}
-              options={crops.map((c) => ({ value: c.id, label: lang === "bn" ? c.bn : c.en }))}
-            />
+            <CropTiles crops={crops} value={crop} onChange={(c) => setCrop(c.id)} className="mt-1.5" />
           </div>
 
           <label className="block">
@@ -189,6 +192,18 @@ function NewLot({ farmers, today }) {
           </Button>
         </form>
       </Section>
+      {adding && (
+        <Suspense fallback={null}>
+          <AddFarmer
+            onClose={() => setAdding(false)}
+            onAdded={(farmer) => {
+              setAdded((a) => [...a, farmer]);
+              setFarmerId(farmer.id);
+              setAdding(false);
+            }}
+          />
+        </Suspense>
+      )}
     </AppShell>
   );
 }

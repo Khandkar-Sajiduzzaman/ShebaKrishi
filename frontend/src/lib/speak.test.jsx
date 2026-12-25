@@ -35,6 +35,26 @@ describe("read aloud", () => {
     expect(spoken.every((u) => u.lang === "bn-BD" && u.voice.lang === "bn_BD")).toBe(true);
   });
 
+  it("picks the natural Bangladeshi voice, and changes to our clips when that voice stays silent", async () => {
+    voices = [{ lang: "bn-IN", name: "Natural India" }, { lang: "bn-BD", name: "Plain" }, { lang: "bn-BD", name: "Nabanita Online (Natural)" }];
+    vi.stubGlobal("AudioContext", class { resume() {} });
+    const play = vi.fn(async () => () => {});
+    vi.doMock("./voice", () => ({ play }));
+    const { say, stop } = await import("./speak");
+    say("আজকের দাম।", "bn");
+    expect(spoken[0].voice.name).toBe("Nabanita Online (Natural)");
+    spoken[0].onerror({ error: "network" });
+    await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+
+    say("আজকের দাম।", "bn");
+    spoken[1].onstart();
+    spoken[1].onerror({ error: "network" }); // it had started: do not read the start twice
+    await new Promise((r) => setTimeout(r, 20));
+    expect(play).toHaveBeenCalledTimes(1);
+    stop();
+    vi.doUnmock("./voice");
+  });
+
   it("the Listen button turns into Stop until the last sentence ends", async () => {
     const { user } = renderAt("/farmer", { as: "farmer" });
     await user.click(await screen.findByRole("button", { name: "Listen: Tomato" }));

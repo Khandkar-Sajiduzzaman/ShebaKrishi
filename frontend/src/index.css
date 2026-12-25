@@ -6,10 +6,10 @@
   khata red = what middlemen take or what is lost, river = the buyer.
 */
 @theme {
-  /* Warm paper, deeper field green, harvest gold (ui-ux-pro-max: Agriculture/Farm Tech, Organic Biophilic + Flat). */
-  --color-paper: #f6f4ec;
-  --color-paper-2: #ebe8db;
-  --color-line: #dad7c7;
+  /* Daylight on a pale floor, deeper field green, harvest gold (ui-ux-pro-max: Agriculture/Farm Tech, Organic Biophilic + Flat). */
+  --color-paper: #eff2ef;
+  --color-paper-2: #e2e7e2;
+  --color-line: #d3dad4;
   --color-ink: #16251b;
   --color-ink-2: #3f4f45;
   --color-ink-3: #5b695f;
@@ -31,16 +31,17 @@
   --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Anek Bangla", "Hind Siliguri", ui-sans-serif, sans-serif;
 
-  --shadow-soft: 0 1px 2px rgb(22 37 27 / 0.05), 0 6px 16px -10px rgb(22 37 27 / 0.2);
-  --shadow-lift: 0 2px 4px rgb(22 37 27 / 0.06), 0 12px 24px -14px rgb(19 106 58 / 0.4);
+  /* One lamp, above and a little to the left: a thin contact shadow plus a wide soft one. */
+  --shadow-soft: 0 1px 1px rgb(14 26 18 / 0.08), 0 3px 6px -1px rgb(14 26 18 / 0.08), 2px 16px 28px -14px rgb(14 26 18 / 0.3);
+  --shadow-lift: 0 1px 1px rgb(14 26 18 / 0.1), 0 8px 14px -4px rgb(14 26 18 / 0.16), 4px 32px 44px -20px rgb(14 26 18 / 0.45);
+  /* A weight on a spring: past the mark once, then still. */
+  --ease-spring: linear(0, 0.21 9%, 0.7 22%, 1.02 34%, 1.09 42%, 1.06 52%, 0.99 68%, 1);
 }
 
 body {
   margin: 0;
   background-color: var(--color-paper);
-  background-image:
-    radial-gradient(60rem 28rem at 85% -8rem, rgb(223 240 225 / 0.9), transparent 70%),
-    radial-gradient(40rem 22rem at -5% 8rem, rgb(253 241 200 / 0.55), transparent 70%);
+  background-image: linear-gradient(#fff, transparent 60rem);
   background-repeat: no-repeat;
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -242,6 +243,63 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 .turn-in { animation: turn-in 0.5s var(--ease-out) both; }
 
+.crop-photo { filter: drop-shadow(0 3px 3px rgb(14 26 18 / 0.3)); }
+
+/* Photo behind the title of an inner screen, as wide as the window whatever the width of the column. */
+.page-head { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 11rem; margin: -1.5rem 0 1.5rem; padding-block: 5rem 1.25rem; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6), 0 2px 18px rgb(0 0 0 / 0.55); }
+.page-head picture { position: absolute; inset: 0 auto 0 calc(50% - 50vw); width: 100vw; overflow: hidden; background: #26352a; box-shadow: 0 14px 30px -16px rgb(14 26 18 / 0.6); }
+.page-head picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(8 20 10 / 0.05), rgb(8 20 10 / 0.3) 40%, rgb(8 20 10 / 0.82)); }
+.page-head img { width: 100%; height: 100%; object-fit: cover; animation: arrive 1.4s var(--ease-out) both; }
+@keyframes arrive { from { transform: scale(1.12); } }
+@media (min-width: 48rem) { .page-head { min-height: 16rem; margin-bottom: 2rem; padding-bottom: 1.75rem; } }
+
+/* Produce on a lit white stand, its price tag hanging on a string. */
+@keyframes stand { from { opacity: 0; transform: perspective(900px) translateY(70px) rotateX(-28deg); } }
+.stand { animation: stand 0.7s var(--ease-spring) calc(min(var(--i, 0), 5) * 60ms) backwards; }
+.lean { --px: 0.5; --py: 0.5; position: relative; transition: transform 0.35s var(--ease-out), box-shadow 0.35s; }
+.lean:hover { transform: perspective(900px) rotateX(calc((0.5 - var(--py)) * 12deg)) rotateY(calc((var(--px) - 0.5) * 14deg)) translateY(-6px); box-shadow: var(--shadow-lift); }
+.lean::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(16rem circle at calc(var(--px) * 100%) calc(var(--py) * 100%), rgb(255 255 255 / 0.55), transparent 70%); opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+.lean:hover::after { opacity: 1; }
+.stage { position: relative; display: grid; place-items: center; height: 13rem; border-radius: 1rem 1rem 0 0; background: radial-gradient(70% 60% at 40% 30%, #fff 40%, transparent), linear-gradient(#f2f4f2 64%, #dfe4df 65%, #f7f8f7); }
+.stage::before { content: ""; position: absolute; bottom: 1.6rem; left: 20%; width: 60%; height: 1.5rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(14 26 18 / 0.5), transparent); }
+.stage .crop-photo { position: relative; transition: transform 0.6s var(--ease-spring); }
+.lean:hover .crop-photo { transform: translate(calc((var(--px) - 0.5) * 18px), -10px) scale(1.07) rotate(calc((var(--px) - 0.5) * 8deg)); }
+.tag { position: absolute; top: 0; right: 1rem; z-index: 1; padding: 0.35rem 0.75rem 0.4rem; border-radius: 0.5rem; margin-top: 1.75rem; background: linear-gradient(105deg, #ffd45e, var(--color-mustard)); box-shadow: 0 1px 1px rgb(14 26 18 / 0.2), 3px 9px 12px -4px rgb(14 26 18 / 0.45); transform-origin: 50% -1.75rem; animation: swing 2.4s calc(min(var(--i, 0), 5) * 60ms + 200ms) ease-in-out backwards; }
+.tag span { color: var(--color-ink); }
+.tag::before { content: ""; position: absolute; bottom: 100%; left: 50%; width: 1.5px; height: 2.05rem; margin-bottom: -0.3rem; background: #6d5a35; }
+.tag::after { content: ""; position: absolute; top: 0.12rem; left: calc(50% - 0.16rem); width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #4a3c1f; }
+@keyframes swing { from { transform: rotate(26deg); } 22% { transform: rotate(-15deg); } 44% { transform: rotate(9deg); } 64% { transform: rotate(-5deg); } 82% { transform: rotate(2deg); } to { transform: none; } }
+@keyframes swing-again { from { transform: none; } 18% { transform: rotate(13deg); } 40% { transform: rotate(-9deg); } 62% { transform: rotate(5deg); } 82% { transform: rotate(-2deg); } to { transform: none; } }
+.lean:hover .tag { animation: swing-again 1.8s ease-in-out; }
+/* Home: the crops on a turning ring under one lamp. --drift runs on its own, --turn follows the scroll. */
+@property --drift { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --turn { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.crop-stage { content-visibility: auto; contain-intrinsic-size: auto 42rem; overflow: clip; padding-block: 4rem 3rem; color: #fff; background: radial-gradient(48% 44% at 50% 46%, rgb(255 236 178 / 0.34), transparent), radial-gradient(60% 16% at 50% 84%, rgb(255 236 178 / 0.22), transparent), linear-gradient(#16281b 70%, #0c170f 71%, #1a2f20); }
+.crop-ring { --r: min(38vw, 30rem); --size: clamp(10rem, 24vw, 17rem); position: relative; height: calc(var(--size) + 9rem); perspective: 1100px; transform-style: preserve-3d; }
+.crop-ring li { --a: calc(var(--drift) + var(--turn) + var(--i) * 45deg); --near: calc(0.5 + 0.5 * cos(var(--a))); position: absolute; top: 2.5rem; left: calc(50% - var(--size) / 2); width: var(--size); text-align: center; transform: translate3d(calc(sin(var(--a)) * var(--r)), calc((var(--near) - 1) * 5rem), calc((var(--near) - 1) * 46rem)); filter: brightness(calc(0.35 + 0.65 * var(--near))); }
+.crop-ring img { width: 100%; height: var(--size); object-fit: contain; object-position: 50% 100%; }
+.crop-ring li::before { content: ""; position: absolute; z-index: -1; top: calc(var(--size) - 0.9rem); left: 8%; width: 84%; height: 2rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.75), transparent); }
+.crop-ring span { display: block; margin-top: 1.25rem; opacity: calc(var(--near) * 6 - 5); }
+@keyframes drift { to { --drift: -360deg; } }
+@keyframes turn { from { --turn: 100deg; } to { --turn: -170deg; } }
+.crop-ring { animation: drift 48s linear infinite; }
+@supports (animation-timeline: view()) {
+  .crop-ring { animation: drift 48s linear infinite, turn linear both; animation-timeline: auto, view(); }
+}
+
+/* Home: who are you? One photo each. */
+.role-card { isolation: isolate; display: flex; align-items: flex-end; gap: 1rem; height: 100%; min-height: 15rem; padding: 1.25rem; border-radius: 1.25rem; overflow: hidden; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.6), 0 1px 12px rgb(0 0 0 / 0.6); box-shadow: var(--shadow-lift); }
+.role-card img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease-out); }
+.role-card:hover img { transform: scale(1.08) translate(calc((0.5 - var(--px)) * 14px), calc((0.5 - var(--py)) * 14px)); }
+.role-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 10%, rgb(8 20 10 / 0.62) 55%, rgb(8 20 10 / 0.9)); }
+
+.heap { display: flex; justify-content: center; padding: 1rem 0 0.5rem; }
+.heap span { margin-inline: -0.9rem; animation: drop 0.8s var(--ease-spring) calc(var(--i) * 90ms) backwards; }
+.heap span:nth-child(even) { z-index: 1; margin-top: 1.75rem; }
+@keyframes drop { from { opacity: 0; transform: translateY(-9rem) rotate(-50deg); } }
+@keyframes sway { from { transform: perspective(500px) rotateY(-24deg) rotateZ(-5deg); } to { transform: perspective(500px) rotateY(24deg) rotateZ(5deg) translateY(-6px); } }
+.sway { animation: sway 2.6s ease-in-out infinite alternate; }
+
 @keyframes bob { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
 .bob { animation: bob 0.9s ease-in-out infinite alternate; }
 
@@ -255,22 +313,55 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .tilt { transition: transform 0.3s var(--ease-out), box-shadow 0.3s; }
 .tilt:hover { transform: perspective(800px) rotateX(5deg) rotateY(-5deg) translateY(-4px); box-shadow: var(--shadow-lift); }
 
-/* Home story: the 3D scene stays in view while the four steps scroll past and drive it (Home.jsx).
-   On a phone it sits above the text, which slides under its faded lower edge. */
-.story-stage {
-  position: sticky;
-  top: 4rem;
-  z-index: 1;
-  height: 40svh;
-  margin-inline: -1rem;
-  background: linear-gradient(var(--color-paper) 88%, transparent);
-}
-.story-intro { padding-block: 0.5rem 12svh; }
-.story-step { min-height: 52svh; }
+/* Home story: full-screen photos with the text over them. With 3D the scene stays in view while the
+   steps scroll past and drive it (StoryStage.jsx); without it every step carries its own photo. */
+.story-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #1d2a1c; }
+/* clip: a word flying close to the reader would otherwise count as page height, leaving a blank area under the footer. */
+.story-text { position: relative; margin-top: -100svh; overflow: clip; }
+.story-panel { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 4rem); }
+.story-text .story-panel { min-height: 100svh; }
+.story-text > .story-panel { min-height: calc(100svh - 4rem); }
+/* Dark behind the words only, so the photo stays clear where there is nothing to read. */
+.story-stage::after,
+.story-panel::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(8 20 10 / 0.3) 45%, rgb(8 20 10 / 0.72) 62%, rgb(8 20 10 / 0.86)); }
+.story-text .story-panel::before { content: none; }
+.story-copy { position: relative; width: 100%; max-width: 72rem; margin-inline: auto; padding: 5rem 1rem 2rem; text-shadow: 0 1px 14px rgb(8 20 10 / 0.55); }
+.story-copy :is(a, button) { text-shadow: none; }
 @media (min-width: 64rem) {
-  .story-stage { height: calc(100svh - 5rem); margin-inline: 0; background: none; }
-  .story-intro { display: flex; flex-direction: column; justify-content: center; min-height: calc(100svh - 8rem); padding: 0; }
-  .story-step { min-height: 75svh; }
+  .story-panel { align-items: center; }
+  .story-stage::after,
+  .story-panel::before { background: linear-gradient(90deg, rgb(8 20 10 / 0.84), rgb(8 20 10 / 0.74) 28%, rgb(8 20 10 / 0.4) 46%, rgb(8 20 10 / 0.12) 60%, transparent 72%); }
+  .story-copy { padding-block: 2rem; }
+  .story-text li .story-copy { padding-block: 5.5rem 1rem; } /* clear of the header */
+}
+
+.story-number { font-size: 9rem; line-height: 0.8; }
+.word { display: inline-block; }
+@media (min-width: 64rem) { .story-number { font-size: min(15rem, 30svh); } }
+/* The words slam in on arrival; on steps the reader's own scrolling throws them in and past the screen. */
+@keyframes slam { from { opacity: 0; transform: perspective(900px) translate3d(calc(var(--x) * 30vw), 18vh, 500px) rotateY(calc(var(--x) * 120deg)) rotateX(60deg); } 70% { transform: scale(0.96); } }
+@keyframes fly {
+  0%, 14% { opacity: 0; transform: perspective(900px) translate3d(calc(var(--x) * 50vw), 20vh, -1600px) rotateX(-160deg) rotateY(calc(var(--x) * 200deg)); }
+  38%, 60% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+  72% { opacity: 1; }
+  82%, 100% { opacity: 0; transform: perspective(900px) translate3d(calc(var(--x) * -30vw), -12vh, 780px) rotateX(70deg) rotateY(calc(var(--x) * -110deg)); }
+}
+@keyframes tumble {
+  0%, 14% { opacity: 0; transform: perspective(900px) translate3d(0, 40vh, -1200px) rotateX(-540deg) rotateY(270deg); }
+  38%, 60% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+  82%, 100% { opacity: 0; transform: perspective(900px) translate3d(20vw, -30vh, 700px) rotateX(300deg) rotateY(-200deg); }
+}
+@keyframes past { to { opacity: 0; transform: scale(2.6) translateX(-12%) rotate(-6deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .story-text h1 .word { animation: slam 620ms calc(var(--i) * 55ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+  @supports (animation-timeline: view()) {
+    .story-text .story-panel { view-timeline: --step; }
+    .story-text li .word { animation: fly linear both; animation-timeline: --step; }
+    .story-number { --x: -0.8; }
+    .story-text .story-number { animation: fly linear both; animation-timeline: --step; }
+    .story-text .story-icon { animation: tumble linear both; animation-timeline: --step; }
+    .story-text > .story-panel .story-copy { transform-origin: 0 50%; animation: past linear both; animation-timeline: --step; animation-range: exit 5% exit 75%; }
+  }
 }
 
 /* Blocks rise as they scroll into view, driven by the scroll itself: no script. Older browsers just show them. */
@@ -308,14 +399,22 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .bar-grow > *,
   .voice-bar,
   .deal,
+  .sway,
   .coin,
   .turn-in,
   .bob,
   .hourglass,
   .rise,
   .hl,
+  .page-head img,
+  .stand,
+  .tag,
+  .lean:hover .tag,
+  .heap span,
+  .crop-ring,
   .skeleton { animation: none; }
   .route-progress::before { animation: none; width: 100%; opacity: 0.5; }
-  .tilt, .crop-tile { transition: none; }
+  .tilt, .crop-tile, .lean, .stage .crop-photo, .role-card img { transition: none; }
+  .lean:hover, .lean:hover .crop-photo, .role-card:hover img { transform: none; }
   * { scroll-behavior: auto !important; }
 }

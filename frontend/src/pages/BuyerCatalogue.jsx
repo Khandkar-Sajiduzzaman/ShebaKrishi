@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
 import AppShell from "../components/AppShell";
+import PageHead from "../components/PageHead";
 import Sheet from "../components/Sheet";
 import { CropIcon } from "../components/ProduceArt";
-import { Button, GradeMark, Money, Segmented } from "../components/ui";
+import { Button, Card, GradeMark, lean, Money, Segmented } from "../components/ui";
 import { useLang } from "../i18n";
 import { freshness, useOffers } from "../lib/useOffers";
 import { qtyOk } from "../lib/utils";
@@ -45,11 +46,11 @@ export default function BuyerCatalogue() {
 
   return (
     <AppShell role="buyer">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-semibold text-ink">{t("buyer.title")}</h1>
-          <p className="text-[15px] text-ink-2">{t("buyer.sub")}</p>
-        </div>
+      <PageHead scene="buyer">
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">{t("buyer.title")}</h1>
+        <p className="text-[15px]">{t("buyer.sub")}</p>
+      </PageHead>
+      <div>
         {/* From md up the filters sit inline; on a phone they open in a bottom sheet. */}
         <div className="hidden flex-wrap gap-2 md:flex">
           <Segmented label={t("buyer.produce")} value={cropFilter} onChange={setCropFilter} options={cropOptions} />
@@ -75,13 +76,6 @@ export default function BuyerCatalogue() {
         </Button>
       </Sheet>
 
-      <div className="mt-6 hidden grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] gap-4 border-b border-line pb-2 text-[13px] text-ink-3 md:grid">
-        <span>{t("buyer.produce")}</span>
-        <span>{t("buyer.col.available")}</span>
-        <span>{t("buyer.col.price")}</span>
-        <span className="text-right">{t("buyer.col.order")}</span>
-      </div>
-
       {status === "loading" && <p aria-live="polite" className="py-8 text-[15px] text-ink-2">{t("offers.loading")}</p>}
       {status === "error" && (
         <div role="alert" className="py-8">
@@ -89,58 +83,55 @@ export default function BuyerCatalogue() {
           <Button className="mt-3" variant="secondary" onClick={reload}>{t("offers.retry")}</Button>
         </div>
       )}
-      <ul className="divide-y divide-line border-b border-line">
+      <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {status === "ready" && offers.map((o, i) => {
           const c = cropOf(o.crop);
           return (
-            <li key={o.id} style={{ "--i": i }} className="row-in grid gap-3 py-4 md:grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] md:items-center md:gap-4">
-              <div className="flex items-center gap-3">
-                <CropIcon crop={o.crop} size={44} />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-display text-lg font-semibold text-ink">{c ? cropName(c) : o.crop}</span>
-                    <GradeMark grade={o.grade} />
+            <li key={o.id} style={{ "--i": i }} className="stand">
+              <Card className="lean flex h-full flex-col" {...lean}>
+                <div className="stage">
+                  <CropIcon crop={o.crop} size={168} />
+                  {o.price != null && <div className="tag"><Money value={o.price} unit className="text-2xl text-ink" /></div>}
+                </div>
+                <div className="flex flex-1 flex-col gap-3 p-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-display text-2xl font-semibold text-ink">{c ? cropName(c) : o.crop}</span>
+                      <GradeMark grade={o.grade} />
+                      <span className="ml-auto text-lg font-medium text-ink">{num(o.kg)} {t("kg")}</span>
+                    </div>
+                    <div className="text-sm text-ink-3">{freshness(o, t, num)}</div>
+                    <div className="text-sm text-ink-3">
+                      {t(o.hubs > 1 ? "buyer.from" : "buyer.fromOne", { f: num(o.farmers), h: num(o.hubs) })}
+                    </div>
                   </div>
-                  <div className="text-[13px] text-ink-3">{freshness(o, t, num)}</div>
+                  {o.price == null && <span className="text-[15px] text-ink-2">{t("offers.noPrice")}</span>}
+                  <div className="mt-auto flex items-center gap-2">
+                    <label className="sr-only" htmlFor={`qty-${o.id}`}>{t("qty")}</label>
+                    <input
+                      id={`qty-${o.id}`}
+                      type="number"
+                      min="10"
+                      max={floor10(o.kg)}
+                      step="10"
+                      value={qtyOf(o)}
+                      onChange={(e) => setQty({ ...qty, [o.id]: e.target.value })}
+                      aria-invalid={notice?.id === o.id && notice.error}
+                      aria-describedby={`note-${o.id}`}
+                      className="h-11 w-24 rounded-xl border border-line bg-white px-2 text-right text-base focus:outline-2 focus:outline-field"
+                    />
+                    <span className="text-sm text-ink-3">{t("kg")}</span>
+                    <Button className="ml-auto flex-1" onClick={() => order(o)} disabled={o.price == null}>{t("buyer.orderBtn")}</Button>
+                  </div>
+                  <p
+                    id={`note-${o.id}`}
+                    aria-live="polite"
+                    className={`text-[13px] empty:hidden ${notice?.error ? "text-khata" : "text-ink-2"}`}
+                  >
+                    {notice?.id === o.id ? notice.text : ""}
+                  </p>
                 </div>
-              </div>
-              <div className="text-[15px] text-ink">
-                {num(o.kg)} {t("kg")}
-                <div className="text-[13px] text-ink-3">
-                  {t(o.hubs > 1 ? "buyer.from" : "buyer.fromOne", { f: num(o.farmers), h: num(o.hubs) })}
-                </div>
-              </div>
-              <div>
-                {o.price == null ? (
-                  <span className="text-[15px] text-ink-3">{t("offers.noPrice")}</span>
-                ) : (
-                  <Money value={o.price} unit className="text-2xl text-ink" />
-                )}
-              </div>
-              <div className="flex items-center gap-2 md:justify-end">
-                <label className="sr-only" htmlFor={`qty-${o.id}`}>{t("qty")}</label>
-                <input
-                  id={`qty-${o.id}`}
-                  type="number"
-                  min="10"
-                  max={floor10(o.kg)}
-                  step="10"
-                  value={qtyOf(o)}
-                  onChange={(e) => setQty({ ...qty, [o.id]: e.target.value })}
-                  aria-invalid={notice?.id === o.id && notice.error}
-                  aria-describedby={`note-${o.id}`}
-                  className="h-10 w-20 pointer-coarse:h-11 rounded-xl border border-line bg-white px-2 text-right text-[15px] focus:outline-2 focus:outline-field"
-                />
-                <span className="text-sm text-ink-3">{t("kg")}</span>
-                <Button onClick={() => order(o)} disabled={o.price == null}>{t("buyer.orderBtn")}</Button>
-              </div>
-              <p
-                id={`note-${o.id}`}
-                aria-live="polite"
-                className={`text-[13px] md:col-span-4 md:text-right empty:hidden ${notice?.error ? "text-khata" : "text-ink-2"}`}
-              >
-                {notice?.id === o.id ? notice.text : ""}
-              </p>
+              </Card>
             </li>
           );
         })}

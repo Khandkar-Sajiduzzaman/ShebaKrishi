@@ -59,7 +59,8 @@ export default function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Login key="login" />} />
+          <Route path="/register" element={<Login key="register" signup />} />
           {screens.map(([path, role, page]) => (
             <Route key={path} path={path} element={<RequireRole role={role}>{page}</RequireRole>} />
           ))}

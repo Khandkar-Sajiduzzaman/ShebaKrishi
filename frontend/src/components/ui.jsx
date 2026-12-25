@@ -48,8 +48,22 @@ export function Section({ title, aside, className, children }) {
 }
 
 // For real objects only (a lot, a receipt), never as page decoration.
+// Spread on an element with the class "lean": it tips towards the mouse and the light follows.
+export const lean = {
+  onPointerMove(e) {
+    if (e.pointerType !== "mouse") return;
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--px", ((e.clientX - box.left) / box.width).toFixed(3));
+    e.currentTarget.style.setProperty("--py", ((e.clientY - box.top) / box.height).toFixed(3));
+  },
+  onPointerLeave(e) {
+    e.currentTarget.style.removeProperty("--px");
+    e.currentTarget.style.removeProperty("--py");
+  },
+};
+
 export function Card({ className, ...props }) {
-  return <div className={cn("rounded-2xl border border-line/80 bg-white shadow-soft", className)} {...props} />;
+  return <div className={cn("rounded-2xl bg-white shadow-soft", className)} {...props} />;
 }
 
 const stampVariants = {

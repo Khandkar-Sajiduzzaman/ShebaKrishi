@@ -1,5 +1,6 @@
 import { Banknote, Scale, ShoppingBasket } from "lucide-react";
 import AppShell from "../components/AppShell";
+import PageHead from "../components/PageHead";
 import Pending from "../components/Pending";
 import { CropIcon } from "../components/ProduceArt";
 import SpeakButton from "../components/SpeakButton";
@@ -21,7 +22,7 @@ export default function FarmerLots() {
   const lots = live.data;
   return (
     <AppShell role="farmer" narrow>
-      {lots ? <Lots lots={lots} /> : <Pending error={live.error} onRetry={live.reload} />}
+      {lots ? <Lots lots={lots} /> : <><PageHead scene="farmer" /><Pending error={live.error} onRetry={live.reload} /></>}
     </AppShell>
   );
 }
@@ -50,9 +51,11 @@ function Lots({ lots }) {
 
   return (
     <>
-      <h1 className="font-display text-2xl font-semibold text-ink">{t("lots.title")}</h1>
+      <PageHead scene="farmer">
+        <h1 className="font-display text-3xl font-semibold">{t("lots.title")}</h1>
+      </PageHead>
 
-      <div className="mt-5">
+      <div>
         <div className="text-sm text-ink-3">{t("lots.month")}</div>
         {priced.length ? (
           <>

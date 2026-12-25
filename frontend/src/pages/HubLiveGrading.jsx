@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
+import PageHead from "../components/PageHead";
 import { Button, GradeMark, Section, Money } from "../components/ui";
 import GradeConfidence, { gradeSummary } from "../components/GradeConfidence";
 import { useLang } from "../i18n";
@@ -78,7 +79,7 @@ export default function HubLiveGrading() {
   else if (lot?.grade && lot.state !== "recorded") decision = "grade.aiAccepted";
 
   return <AppShell role="hub" narrow live>
-    <h1 className="font-display text-2xl font-semibold text-ink">{t("grade.title")}</h1>
+    <PageHead scene="hub"><h1 className="font-display text-3xl font-semibold">{t("grade.title")}</h1></PageHead>
     {!token && <p role="alert" className="mt-4 text-khata">{t("hub.loginRequired")}</p>}
     {token && !lot && !error && <p role="status" className="mt-4">{t("hub.loading")}</p>}
     {error && <div role="alert" className="mt-4 text-khata">

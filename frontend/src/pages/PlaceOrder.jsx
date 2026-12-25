@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
+import PageHead from "../components/PageHead";
 import { CropIcon } from "../components/ProduceArt";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
@@ -63,11 +64,13 @@ export default function PlaceOrder() {
   const left = floor10(error?.details?.availableKg ?? 0);
   return (
     <AppShell role="buyer" narrow>
-      <h1 className="font-display text-3xl font-semibold text-ink">{t("order.confirmTitle")}</h1>
-      <p className="text-[15px] text-ink-2">{t("order.intro")}</p>
+      <PageHead scene="buyer">
+        <h1 className="font-display text-3xl font-semibold">{t("order.confirmTitle")}</h1>
+        <p className="text-[15px]">{t("order.intro")}</p>
+      </PageHead>
 
       {!offer ? (
-        <div className="mt-6" aria-live="polite">
+        <div aria-live="polite">
           {status === "loading" ? (
             <p className="text-[15px] text-ink-2">{t("offers.loading")}</p>
           ) : (
@@ -82,7 +85,7 @@ export default function PlaceOrder() {
           )}
         </div>
       ) : (
-        <form onSubmit={submit} noValidate aria-busy={busy} className="mt-6">
+        <form onSubmit={submit} noValidate aria-busy={busy}>
           <Card className="p-5">
             <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
               <CropIcon crop={offer.crop} size={44} />
@@ -182,13 +185,15 @@ function Placed({ order }) {
   ];
   return (
     <AppShell role="buyer" narrow>
+      <PageHead scene="buyer">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-3xl font-semibold text-ink">{t("order.placedTitle", { id: order.id })}</h1>
+        <h1 className="font-display text-3xl font-semibold">{t("order.placedTitle", { id: order.id })}</h1>
         <Stamp variant="river">{t(`order.state.${order.state}`)}</Stamp>
       </div>
-      <p className="text-[15px] text-ink-2">
+      <p className="text-[15px]">
         {num(order.kg)} {t("kg")} · {c ? (lang === "bn" ? c.bn : c.en) : order.crop} {grade(order.grade)}
       </p>
+      </PageHead>
 
       <Card className="mt-6 p-5" aria-live="polite">
         <div className="flex items-baseline justify-between border-b border-dashed border-line pb-3">

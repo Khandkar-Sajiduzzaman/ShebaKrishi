@@ -13,6 +13,7 @@ from .audit import audit
 from .deps import get_db, require_role
 from .errors import ApiError
 from .farmers import open_requests
+from .identity import NEW_PHONE
 from .lots.router import _hub_of
 from .models import Crop, Farmer, Lot, PaikarQuote, SellRequest, User
 
@@ -60,7 +61,7 @@ class FarmerIn(BaseModel):
     en: str = Field(min_length=1, max_length=80)
     bn: str = Field(default="", max_length=80)
     village: str = Field(min_length=1, max_length=80)
-    phone: str = Field(pattern=r"^\+8801[3-9]\d{8}$")  # Bangladesh mobile operators start 013 to 019
+    phone: str = Field(pattern=NEW_PHONE)
 
 
 @router.post("/farmers", status_code=201)

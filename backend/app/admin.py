@@ -3,12 +3,17 @@ from collections import defaultdict
 from datetime import datetime, time, timedelta, timezone
 
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import clock, pricing
+from .audit import audit
 from .deps import get_db, require_role
-from .models import Hub, Lot, Order, OrderAllocation, Payout, User
+from .errors import ApiError
+from .identity import NEW_PHONE
+from .models import Hub, HubAgent, Lot, Order, OrderAllocation, Payout, User
 from .orders.service import rhu
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
@@ -72,3 +77,33 @@ def overview(user: User = Depends(require_role("admin")), db: Session = Depends(
                    for w, rows in sorted(weekly.items())],
         "hubs": [{"id": h.id, "name": h.name, "farmers": received.get(h.id, (0, 0))[0],
                   "kgWeek": received.get(h.id, (0, 0))[1] / 1000} for h in db.scalars(select(Hub).order_by(Hub.id))]}
+
+
+@router.get("/hub-agents")
+def hub_agents(user: User = Depends(require_role("admin")), db: Session = Depends(get_db)):
+    rows = db.execute(select(User.phone, Hub.id, Hub.name).join(HubAgent, HubAgent.user_id == User.id)
+                      .join(Hub, Hub.id == HubAgent.hub_id).where(User.active).order_by(Hub.id, User.id))
+    return [{"phone": phone, "hubId": hub_id, "hub": hub} for phone, hub_id, hub in rows]
+
+
+class HubAgentIn(BaseModel):
+    phone: str = Field(pattern=NEW_PHONE)
+    hubId: str = Field(max_length=16)
+
+
+@router.post("/hub-agents", status_code=201)
+def register_hub_agent(body: HubAgentIn, user: User = Depends(require_role("admin")), db: Session = Depends(get_db)):
+    hub = db.get(Hub, body.hubId)
+    if not hub:
+        raise ApiError(404, "hub_not_found")
+    try:
+        agent = User(phone=body.phone, role="hub_agent")
+        db.add(agent)
+        db.flush()
+        db.add(HubAgent(user_id=agent.id, hub_id=hub.id))
+        audit(db, user, "hub_agent.register", "user", str(agent.id), None, {"hubId": hub.id})
+        db.commit()
+    except IntegrityError:  # phone is unique: it already belongs to someone
+        db.rollback()
+        raise ApiError(409, "phone_taken")
+    return {"phone": body.phone, "hubId": hub.id, "hub": hub.name}
