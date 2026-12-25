@@ -57,7 +57,7 @@ def list_runs(
     _: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
 ):
-    """Read-only. Same keys as the runs in frontend/src/demo/admin.json: id, hubs, drops, kg, status. Newest first."""
+    """Read-only. Keys the admin dashboard reads: id, hubs, drops, kg, status. Newest first."""
     hub_names = {h.id: h.name.removesuffix(" Hub") for h in db.scalars(select(Hub))}
     weights = {o.id: o.weight_g for o in db.scalars(select(Order))}
     stops: dict[str, list[Stop]] = {}

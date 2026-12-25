@@ -2,8 +2,6 @@ import { lazy, Suspense, useState } from "react";
 import AppShell from "../components/AppShell";
 import { Button, Figure, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
-import admin from "../demo/admin.json";
-import { useDemo } from "../lib/demo";
 import { useLive } from "../lib/useLive";
 import { useSession } from "../lib/session";
 import { api } from "../lib/api";
@@ -15,19 +13,24 @@ const WeeklyBars = lazy(() => import("../components/WeeklyBars"));
 const runTone = { "On the way": "river", Loading: "mustard", Delivered: "field", Planned: "plain" };
 const payTone = { succeeded: "field", needs_attention: "mustard", failed: "mustard" };
 
+const models = [
+  { name: "Price forecast", method: "LightGBM or a simple method, whichever is closer", metric: "Error (MAPE)", target: "under 10%" },
+  { name: "Photo grading", method: "MobileNetV3, transfer learning", metric: "Accuracy on held-out photos", target: "over 85%" },
+  { name: "Pooling and routing", method: "Assignment heuristic + OR-Tools", metric: "Km saved vs separate trips", target: "over 30%" },
+];
+
 export default function AdminDashboard() {
   const { t, lang, num, money, day, d } = useLang();
-  const demo = useDemo();
   const { session, logout } = useSession();
   const [planning, setPlanning] = useState(false);
   const [paying, setPaying] = useState(false);
   // Everything is live except the model targets list, which is fixed text.
-  const liveRuns = useLive(demo ? null : "/admin/runs");
-  const liveModels = useLive(demo ? null : "/admin/models/metrics");
-  const runs = demo ? admin.runs : liveRuns.data?.runs;
-  const livePayouts = useLive(demo ? null : "/admin/payouts");
-  const liveOverview = useLive(demo ? null : "/admin/overview");
-  const overview = demo ? admin : liveOverview.data;
+  const liveRuns = useLive("/admin/runs");
+  const liveModels = useLive("/admin/models/metrics");
+  const runs = liveRuns.data?.runs;
+  const livePayouts = useLive("/admin/payouts");
+  const liveOverview = useLive("/admin/overview");
+  const overview = liveOverview.data;
   const kpiRow = (k) => [
     { label: t("admin.kpi.orders"), value: money(Math.round(k.orderValue)), note: t("admin.kpi.ordersNote", { n: num(k.orders) }) },
     { label: t("admin.kpi.farmers"), value: num(k.activeFarmers), note: t("admin.kpi.farmersNote") },
@@ -38,7 +41,7 @@ export default function AdminDashboard() {
     },
     { label: t("admin.kpi.paid"), value: money(Math.round(k.paidToFarmers)), note: t("admin.kpi.paidNote") },
   ];
-  const kpis = demo ? admin.kpis.map((k) => ({ label: d(k.label), value: d(k.value), note: d(k.note) })) : overview && kpiRow(overview.kpis);
+  const kpis = overview && kpiRow(overview.kpis);
   const payouts = livePayouts.data;
   const fc = liveModels.data?.forecast;
   const rt = liveModels.data?.routing;
@@ -75,7 +78,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <AppShell role="admin" sample={demo} next={{ to: "/", label: t("admin.next") }}>
+    <AppShell role="admin">
       <h1 className="font-display text-3xl font-semibold text-ink">{t("admin.title")}</h1>
       <p className="text-[15px] text-ink-2">{t("admin.sub")}</p>
 
@@ -108,7 +111,7 @@ export default function AdminDashboard() {
 
         <Section title={t("admin.models")} aside={t("admin.modelsAside")}>
           <ul className="divide-y divide-line">
-            {admin.models.map((m) => (
+            {models.map((m) => (
               <li key={m.name} className="py-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-medium text-ink">{d(m.name)}</span>
@@ -129,7 +132,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="defer-paint grid gap-x-10 lg:grid-cols-2">
-        <Section title={t("admin.runs")} aside={!demo && session && (
+        <Section title={t("admin.runs")} aside={session && (
           <Button size="sm" onClick={planRuns} disabled={planning}>{t("admin.planRuns")}</Button>
         )}>
           <div className="overflow-x-auto">
@@ -168,7 +171,6 @@ export default function AdminDashboard() {
             <thead>
               <tr className="text-left text-[13px] text-ink-3">
                 <th className="pb-1 font-normal">{t("admin.col.hub")}</th>
-                {demo && <th className="pb-1 font-normal">{t("admin.col.agent")}</th>}
                 <th className="pb-1 text-right font-normal">{t("admin.col.farmers")}</th>
                 <th className="pb-1 text-right font-normal">{t("admin.col.kg")}</th>
               </tr>
@@ -177,7 +179,6 @@ export default function AdminDashboard() {
               {overview?.hubs.map((h) => (
                 <tr key={h.name}>
                   <td className="py-2 text-ink">{d(h.name.replace(" Hub", ""))}</td>
-                  {demo && <td className="py-2 text-ink-2">{d(h.agent)}</td>}
                   <td className="py-2 text-right tabular-nums">{num(h.farmers)}</td>
                   <td className="py-2 text-right tabular-nums">{num(h.kgWeek)}</td>
                 </tr>
@@ -188,7 +189,7 @@ export default function AdminDashboard() {
         </Section>
       </div>
 
-      {!demo && session && (
+      {session && (
         <Section title={t("admin.payouts")} aside={
           <Button size="sm" onClick={payFarmers} disabled={paying || !payouts?.dueOrders}>{t("admin.payFarmers")}</Button>
         }>

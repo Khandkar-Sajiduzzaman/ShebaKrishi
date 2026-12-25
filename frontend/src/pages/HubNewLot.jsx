@@ -1,47 +1,42 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "../lib/nav";
-import { Camera, ScanLine } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Camera, PackagePlus, Phone, RefreshCw, ScanLine } from "lucide-react";
 import { toast } from "../lib/toast";
 import AppShell from "../components/AppShell";
 import Pending from "../components/Pending";
-import { SamplePhoto } from "../components/ProduceArt";
+import { CropIcon } from "../components/ProduceArt";
 import { Button, Figure, Section, Segmented } from "../components/ui";
 import { useLang } from "../i18n";
 import { api } from "../lib/api";
-import { useDemo } from "../lib/demo";
 import { newIdempotencyKey } from "../lib/orders";
 import { useLive } from "../lib/useLive";
 import { useSession } from "../lib/session";
-import crops from "../demo/crops.json";
-import market from "../demo/market.json";
+import crops from "../lib/crops";
 
 const field = "mt-1.5 h-12 w-full rounded-md border border-line bg-white px-3 text-base text-ink focus:outline-2 focus:outline-field";
 
+// The farmer list and today's figures come from the server; the lot is saved with POST /lots.
 export default function HubNewLot() {
-  return useDemo() ? <NewLot farmers={market.farmers} /> : <LiveNewLot />;
-}
-
-// Logged in: the farmer list and today's figures come from the server; the lot is saved with POST /lots.
-function LiveNewLot() {
   const farmers = useLive("/hubs/me/farmers");
   const today = useLive("/hubs/me/today");
   const { t } = useLang();
   if (!farmers.data || !today.data) {
     return (
-      <AppShell role="hub" narrow live>
+      <AppShell role="hub" narrow>
         <h1 className="font-display text-2xl font-semibold text-ink">{t("hub.liveTitle")}</h1>
         <Pending error={farmers.error || today.error} onRetry={() => (farmers.error ? farmers.reload() : today.reload())} />
       </AppShell>
     );
   }
-  return <NewLot live farmers={farmers.data} today={today.data} />;
+  return <NewLot farmers={farmers.data} today={today.data} />;
 }
 
-function NewLot({ farmers, today, live }) {
+function NewLot({ farmers, today }) {
   const { t, lang, num } = useLang();
+  const selling = useLive("/hubs/me/sell-requests");
   const navigate = useNavigate();
   const { session, logout } = useSession();
-  const [farmerId, setFarmerId] = useState(live ? (farmers[0]?.id ?? "") : "F-101");
+  const [farmerId, setFarmerId] = useState(farmers[0]?.id ?? "");
   const [crop, setCrop] = useState("tomato");
   const [kg, setKg] = useState(85);
   const [photo, setPhoto] = useState(null);
@@ -52,6 +47,13 @@ function NewLot({ farmers, today, live }) {
   const lotKey = useRef(newIdempotencyKey()); // same key on a retry, so the server never makes two lots
   const weight = Number(kg);
   const weightOk = kg !== "" && weight >= 1 && weight <= 5000; // same limit as the server (MAX_KG)
+
+  const takeIn = (r) => {
+    setFarmerId(r.farmer.id);
+    setCrop(r.crop);
+    setKg(r.kg);
+    document.getElementById("lot-kg")?.focus(); // scrolls there too; the real weight comes from the scale
+  };
 
   const onPhoto = (e) => {
     const file = e.target.files?.[0];
@@ -69,7 +71,6 @@ function NewLot({ farmers, today, live }) {
       document.getElementById("lot-kg")?.focus();
       return;
     }
-    if (!live) return navigate("/hub/lots/L-1048", { state: { farmerId, crop, kg: weight, photo } });
     if (!file) return setSaveError({ code: "photo_required" });
     const form = new FormData();
     form.append("clientLotId", lotKey.current);
@@ -90,15 +91,35 @@ function NewLot({ farmers, today, live }) {
   };
 
   return (
-    <AppShell role="hub" narrow sample={!live} live={live}>
-      <h1 className="font-display text-2xl font-semibold text-ink">{live ? t("hub.liveTitle") : t("hub.title")}</h1>
-      {!live && <p className="text-sm text-ink-3">{t("hub.agent")}</p>}
+    <AppShell role="hub" narrow>
+      <h1 className="font-display text-2xl font-semibold text-ink">{t("hub.liveTitle")}</h1>
 
       <div className="mt-5 grid grid-cols-3 divide-x divide-line border-y border-line py-3">
-        <Figure label={t("hub.todayLots")} value={num(live ? today.lots : 14)} className="pr-3" />
-        <Figure label={t("hub.todayKg")} value={num(live ? today.kg : 1260)} className="px-3" />
-        <Figure label={t("hub.farmersServed")} value={num(live ? today.farmers : 11)} className="pl-3" />
+        <Figure label={t("hub.todayLots")} value={num(today.lots)} className="pr-3" />
+        <Figure label={t("hub.todayKg")} value={num(today.kg)} className="px-3" />
+        <Figure label={t("hub.farmersServed")} value={num(today.farmers)} className="pl-3" />
       </div>
+
+      <Section
+        title={t("hub.selling")}
+        aside={
+          <Button variant="ghost" size="sm" aria-label={t("hub.refresh")} onClick={selling.reload}>
+            <RefreshCw size={18} aria-hidden="true" />
+          </Button>
+        }
+      >
+        {!selling.data ? (
+          <Pending error={selling.error} onRetry={selling.reload} />
+        ) : selling.data.length ? (
+          <ul className="divide-y divide-line border-y border-line">
+            {selling.data.map((r) => (
+              <SellRow key={`${r.farmer.id}-${r.crop}`} request={r} onTakeIn={() => takeIn(r)} />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[15px] text-ink-3">{t("hub.sellingNone")}</p>
+        )}
+      </Section>
 
       <Section title={t("hub.newLot")}>
         <form className="space-y-5" onSubmit={grade} noValidate>
@@ -111,7 +132,7 @@ function NewLot({ farmers, today, live }) {
                 </option>
               ))}
             </select>
-            {live && !farmers.length && <span className="mt-1 block text-sm text-khata">{t("hub.noFarmers")}</span>}
+            {!farmers.length && <span className="mt-1 block text-sm text-khata">{t("hub.noFarmers")}</span>}
           </label>
 
           <div>
@@ -149,14 +170,12 @@ function NewLot({ farmers, today, live }) {
           <div>
             <span className="text-sm font-medium text-ink-2">{t("hub.photo")}</span>
             <div className="relative mt-1.5 overflow-hidden rounded-[10px] border border-line">
-              {photo ? <img src={photo} alt={t("lot.alt")} width="448" height="192" decoding="async" className="h-48 w-full object-cover" /> : <SamplePhoto crop={crop} className="h-48 w-full" />}
-              <span className="absolute left-2 top-2 rounded-[4px] bg-ink/70 px-1.5 py-0.5 text-xs text-white">
-                {photo ? t("hub.yourPhoto") : t("hub.sampleUsed")}
-              </span>
+              {photo ? <img src={photo} alt={t("lot.alt")} width="448" height="192" decoding="async" className="h-48 w-full object-cover" /> : <div className="grid h-48 w-full place-items-center bg-paper-2"><CropIcon crop={crop} size={96} /></div>}
+              {photo && <span className="absolute left-2 top-2 rounded-[4px] bg-ink/70 px-1.5 py-0.5 text-xs text-white">{t("hub.yourPhoto")}</span>}
             </div>
             <label className="mt-2 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-ink-3/60 text-[15px] text-ink-2 hover:bg-paper-2 focus-within:outline-2 focus-within:outline-field">
               <Camera size={17} aria-hidden="true" /> {t("hub.takePhoto")}
-              <input type="file" accept={live ? "image/jpeg" : "image/*"} capture="environment" className="sr-only" onChange={onPhoto} />
+              <input type="file" accept="image/jpeg" capture="environment" className="sr-only" onChange={onPhoto} />
             </label>
           </div>
 
@@ -165,11 +184,37 @@ function NewLot({ farmers, today, live }) {
               {saveError.code === "photo_required" ? t("hub.photoRequired") : t("hub.saveError", { code: saveError.code })}
             </p>
           )}
-          <Button type="submit" size="lg" className="w-full" disabled={saving || (live && !farmers.length)}>
+          <Button type="submit" size="lg" className="w-full" disabled={saving || !farmers.length}>
             <ScanLine size={18} aria-hidden="true" /> {saving ? t("hub.saving") : t("hub.grade")}
           </Button>
         </form>
       </Section>
     </AppShell>
+  );
+}
+
+// A farmer who said "I want to sell" on their phone: call them, or fill the form below when they arrive.
+function SellRow({ request: r, onTakeIn }) {
+  const { t, lang, num, d, day } = useLang();
+  const name = (lang === "bn" && r.farmer.bn) || r.farmer.en;
+  const c = crops.find((x) => x.id === r.crop);
+  const crop = c ? (lang === "bn" ? c.bn : c.en) : r.crop;
+  return (
+    <li className="flex items-center gap-3 py-3">
+      <span className="shrink-0" aria-hidden="true"><CropIcon crop={r.crop} size={40} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="font-medium text-ink">{crop}, {num(r.kg)} {t("kg")}</p>
+        <p className="text-sm text-ink-2">{name}, {d(r.farmer.village)}</p>
+        <p className="text-[13px] text-ink-3">{day(r.date)}</p>
+      </div>
+      {r.phone && (
+        <Button as="a" href={`tel:${r.phone}`} variant="secondary" className="w-11 shrink-0 px-0" aria-label={t("hub.call", { name })}>
+          <Phone size={18} aria-hidden="true" />
+        </Button>
+      )}
+      <Button className="shrink-0 px-3" onClick={onTakeIn} aria-label={t("hub.takeInOf", { kg: num(r.kg), crop, name })}>
+        <PackagePlus size={18} aria-hidden="true" /> {t("hub.takeIn")}
+      </Button>
+    </li>
   );
 }

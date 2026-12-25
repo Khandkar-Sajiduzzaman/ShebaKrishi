@@ -2,7 +2,7 @@ import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip } from "react-
 import "leaflet/dist/leaflet.css";
 import { useLang } from "../i18n";
 
-// Route points and van load come from the order: demo JSON in the demo, live data otherwise.
+// Route points and van load come from the order.
 export default function RouteMap({ route, kg }) {
   const { t, d, num } = useLang();
   return (

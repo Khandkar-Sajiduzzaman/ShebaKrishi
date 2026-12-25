@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "../lib/nav";
-import { SlidersHorizontal, TrendingUp } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { SlidersHorizontal } from "lucide-react";
 import AppShell from "../components/AppShell";
 import Sheet from "../components/Sheet";
 import { CropIcon } from "../components/ProduceArt";
@@ -8,16 +8,14 @@ import { Button, GradeMark, Money, Segmented } from "../components/ui";
 import { useLang } from "../i18n";
 import { freshness, useOffers } from "../lib/useOffers";
 import { qtyOk } from "../lib/utils";
-import { useDemo } from "../lib/demo";
-import crops from "../demo/crops.json";
+import crops from "../lib/crops";
 
 const cropOf = (id) => crops.find((c) => c.id === id);
-const startQty = (o) => (o.demo ? 200 : Math.min(50, Math.floor(o.kg / 10) * 10));
+const startQty = (o) => Math.min(50, Math.floor(o.kg / 10) * 10);
 const floor10 = (n) => Math.floor(n / 10) * 10;
 
 export default function BuyerCatalogue() {
-  const { t, lang, num, money, d } = useLang();
-  const demo = useDemo();
+  const { t, lang, num } = useLang();
   const navigate = useNavigate();
   const [cropFilter, setCropFilter] = useState("all");
   const [gradeFilter, setGradeFilter] = useState("all");
@@ -46,7 +44,7 @@ export default function BuyerCatalogue() {
   const activeFilters = (cropFilter !== "all") + (gradeFilter !== "all");
 
   return (
-    <AppShell role="buyer" next={{ to: "/buyer/orders/ORD-2291", label: t("demo.step4") }}>
+    <AppShell role="buyer">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">{t("buyer.title")}</h1>
@@ -77,14 +75,6 @@ export default function BuyerCatalogue() {
         </Button>
       </Sheet>
 
-      {/* Fixed demo narrative; on live the forecast is the farmer screen's chart, not a stale callout. */}
-      {demo && (
-        <p className="mt-5 flex items-start gap-2 rounded-md border-l-4 border-river bg-river-tint px-4 py-3 text-[15px] text-ink">
-          <TrendingUp size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>{t("buyer.forecast")}</span>
-        </p>
-      )}
-
       <div className="mt-6 hidden grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] gap-4 border-b border-line pb-2 text-[13px] text-ink-3 md:grid">
         <span>{t("buyer.produce")}</span>
         <span>{t("buyer.col.available")}</span>
@@ -102,7 +92,6 @@ export default function BuyerCatalogue() {
       <ul className="divide-y divide-line border-b border-line">
         {status === "ready" && offers.map((o, i) => {
           const c = cropOf(o.crop);
-          const save = demo && c && o.price != null ? c.dhakaWholesale - o.price : null;
           return (
             <li key={o.id} style={{ "--i": i }} className="row-in grid gap-3 py-4 md:grid-cols-[2.2fr_1.4fr_1.2fr_1.6fr] md:items-center md:gap-4">
               <div className="flex items-center gap-3">
@@ -112,7 +101,7 @@ export default function BuyerCatalogue() {
                     <span className="font-display text-lg font-semibold text-ink">{c ? cropName(c) : o.crop}</span>
                     <GradeMark grade={o.grade} />
                   </div>
-                  <div className="text-[13px] text-ink-3">{freshness(o, t, num, d)}</div>
+                  <div className="text-[13px] text-ink-3">{freshness(o, t, num)}</div>
                 </div>
               </div>
               <div className="text-[15px] text-ink">
@@ -126,11 +115,6 @@ export default function BuyerCatalogue() {
                   <span className="text-[15px] text-ink-3">{t("offers.noPrice")}</span>
                 ) : (
                   <Money value={o.price} unit className="text-2xl text-ink" />
-                )}
-                {save != null && (
-                  <div className="text-[13px] text-river">
-                    {t("buyer.below", { save: money(save), ws: money(c.dhakaWholesale) })}
-                  </div>
                 )}
               </div>
               <div className="flex items-center gap-2 md:justify-end">

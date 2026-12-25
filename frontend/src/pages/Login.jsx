@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { KeyRound, LogIn, Send, Smartphone } from "lucide-react";
 import AppShell from "../components/AppShell";
+import SpeakButton from "../components/SpeakButton";
 import { Button } from "../components/ui";
 import { useLang } from "../i18n";
 import { api } from "../lib/api";
 import { HOME, useSession } from "../lib/session";
 
-const field = "mt-1.5 h-12 w-full rounded-md border border-line bg-white px-3 text-lg tracking-wide text-ink focus:outline-2 focus:outline-field";
+const field = "mt-1.5 h-16 w-full rounded-2xl border-2 border-line bg-white px-4 text-2xl tracking-wide text-ink focus:outline-2 focus:outline-field";
 
 // 01711000101, 8801711000101 and +8801711000101 all become +8801711000101, the form the backend accepts.
 const toE164 = (raw) => {
   const d = raw.replace(/[\s-]/g, "").replace(/^\+/, "");
   return "+" + (d.startsWith("01") ? "88" + d : d);
 };
-// Demo number shown as the hint, by the page the visitor was headed to (seed.py); farmer is the default.
+// Seeded number shown as the hint, by the page the visitor was headed to (seed.py); farmer is the default.
 const HINT = { "/buyer": "01700000004", "/hub": "01700000002", "/admin": "01700000001" };
 const phoneOk = (p) => /^\+8801\d{9}$/.test(p);
 
@@ -82,7 +84,18 @@ export default function Login() {
 
   return (
     <AppShell narrow>
-      <h1 className="font-display text-2xl font-semibold text-ink">{t("login.title")}</h1>
+      <div className="flex items-center gap-4">
+        <span key={sent ? "code" : "phone"} className="turn-in grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-leaf text-field" aria-hidden="true">
+          {sent ? <KeyRound size={34} /> : <Smartphone size={34} />}
+        </span>
+        <h1 className="flex-1 font-display text-3xl font-semibold text-ink">{t("login.title")}</h1>
+      </div>
+      {/* Codes are read digit by digit, so "482913" is not heard as a sum. */}
+      <SpeakButton
+        wide
+        className="mt-5"
+        text={!sent ? t("speak.loginPhone") : [t("speak.loginCode"), sent.demoCode && `${[...String(sent.demoCode)].map(num).join(", ")}.`].filter(Boolean).join(" ")}
+      />
 
       {!sent ? (
         <form className="mt-5 space-y-4" onSubmit={requestCode} noValidate>
@@ -102,7 +115,7 @@ export default function Login() {
             <span id="login-hint" className="mt-1 block text-[13px] text-ink-3">{t("login.phoneHint", { n: num(HINT[Object.keys(HINT).find((p) => from?.startsWith(p))] ?? "01711000101") })}</span>
           </div>
           <p id="login-error" role="alert" className="text-sm text-khata">{error}</p>
-          <Button type="submit" size="lg" className="w-full" disabled={busy}>{t("login.send")}</Button>
+          <Button type="submit" size="lg" className="h-16 w-full text-xl" disabled={busy}>{t("login.send")}<Send size={24} aria-hidden="true" /></Button>
         </form>
       ) : (
         <form className="mt-5 space-y-4" onSubmit={verify} noValidate>
@@ -128,7 +141,7 @@ export default function Login() {
             />
           </label>
           <p id="login-error" role="alert" className="text-sm text-khata">{error}</p>
-          <Button type="submit" size="lg" className="w-full" disabled={busy}>{t("login.verify")}</Button>
+          <Button type="submit" size="lg" className="h-16 w-full text-xl" disabled={busy}>{t("login.verify")}<LogIn size={24} aria-hidden="true" /></Button>
           <div className="flex items-center justify-between gap-3 text-sm">
             <button type="button" className="min-h-11 text-ink-2 underline" onClick={() => { setSent(null); setError(""); }}>
               {t("login.change")}

@@ -6,15 +6,12 @@ import AppShell from "../components/AppShell";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Pending from "../components/Pending";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
-import { Link } from "../lib/nav";
+import { Link } from "react-router-dom";
 import { useLang } from "../i18n";
-import { useDemo } from "../lib/demo";
 import { useLive } from "../lib/useLive";
 import { useSession } from "../lib/session";
 import { api } from "../lib/api";
 import { explainOrderError, stateVariant } from "../lib/orders";
-import market from "../demo/market.json";
-import crops from "../demo/crops.json";
 
 // The map brings Leaflet and its CSS (the heaviest part of this page), and the order form is a
 // different screen, so neither is downloaded until it is shown. The bill and timeline paint first.
@@ -28,16 +25,14 @@ const fromPoisha = (poisha) => poisha / 100;
 
 function OrderTracking() {
   const { orderId } = useParams();
-  const demo = useDemo();
-  const { t, lang, num, money, day, d, time } = useLang();
+  const { t, lang, num, money, d, time } = useLang();
   const { session, logout } = useSession();
-  const live = useLive(demo ? null : `/orders/${orderId}`);
-  const liveCrops = useLive(demo ? null : "/crops");
-  const [delivered, setDelivered] = useState(false); // demo only: no server to record the delivery
+  const live = useLive(`/orders/${orderId}`);
+  const liveCrops = useLive("/crops");
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
-  const o = demo ? market.order : live.data;
+  const o = live.data;
   if (!o) {
     return (
       <AppShell role="buyer">
@@ -46,16 +41,16 @@ function OrderTracking() {
     );
   }
 
-  const route = demo ? market.route : o.route;
-  const isDelivered = demo ? delivered : o.state === "delivered";
-  const isCancelled = !demo && o.state === "cancelled";
-  const state = demo ? (isDelivered ? "delivered" : "in_transit") : o.state;
+  const route = o.route;
+  const isDelivered = o.state === "delivered";
+  const isCancelled = o.state === "cancelled";
+  const state = o.state;
   const s = o.split;
   const total = fromPoisha(s.totalPoisha);
   const toFarmers = fromPoisha(s.farmersPoisha);
   const share = Math.round((s.farmersPoisha / s.totalPoisha) * 100);
   const farmers = new Set(o.pool.map((p) => p.farmer)).size;
-  const crop = (demo ? crops : liveCrops.data ?? []).find((c) => c.id === o.crop);
+  const crop = (liveCrops.data ?? []).find((c) => c.id === o.crop);
   const wholesale = crop?.dhakaWholesale;
   const saved = wholesale == null ? null : o.kg * (wholesale - o.price);
   const rows = [
@@ -64,15 +59,6 @@ function OrderTracking() {
     ["order.toDelivery", s.deliveryPoisha],
     ["order.toPlatform", s.platformPoisha],
   ];
-
-  const timeline = demo
-    ? delivered
-      ? [
-          ...o.timeline.map((x) => ({ ...x, time: x.time === "Now" ? "11:50 AM" : x.time, done: true, current: false })),
-          { time: "12:36 PM", label: "delivered", done: true, current: true },
-        ].filter((x) => x.label !== "Expected delivery in Banani")
-      : o.timeline
-    : o.timeline;
 
   const eventLabel = (x) => {
     if (x.label === "delivered" || x.event === "delivered") return t("order.deliveredEvent", { x: money(toFarmers), n: num(farmers) });
@@ -92,11 +78,6 @@ function OrderTracking() {
   };
 
   const release = async () => {
-    if (demo) {
-      setDelivered(true);
-      toast.success(t("order.toast", { x: money(toFarmers), n: num(farmers) }), { description: t("order.toastDesc", { kg: num(o.kg) }) });
-      return;
-    }
     try {
       await api(`/orders/${orderId}/deliver`, { method: "POST", token: session?.token });
       live.reload();
@@ -108,10 +89,10 @@ function OrderTracking() {
   };
 
   return (
-    <AppShell role="buyer" sample={demo} next={demo ? { to: "/admin", label: t("order.next") } : undefined}>
+    <AppShell role="buyer">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-semibold text-ink">{t("order.title", { id: o.id })}</h1>
-        <Stamp variant={stateVariant[state]}>{demo ? t(isDelivered ? "order.delivered" : "order.onTheWay") : t(`order.state.${state}`)}</Stamp>
+        <Stamp variant={stateVariant[state]}>{t(`order.state.${state}`)}</Stamp>
       </div>
       <p className="flex flex-wrap items-center gap-2 text-[15px] text-ink-2">
         {d(o.buyer)} <span className="text-ink-3">·</span> {num(o.kg)} {t("kg")} {crop ? crop[lang === "bn" ? "bn" : "en"] : o.crop}
@@ -125,9 +106,9 @@ function OrderTracking() {
               <RouteMap route={route} kg={o.kg} />
             </Suspense>
           )}
-          <Section title={demo ? t("order.runTitle", { id: "RUN-118" }) : t("order.timelineTitle")} className="mt-6">
+          <Section title={t("order.timelineTitle")} className="mt-6">
             <ol className="relative ml-2 border-l-2 border-line">
-              {timeline.map((x) => (
+              {o.timeline.map((x) => (
                 <li key={x.label} className="reveal relative pb-4 pl-5 last:pb-0" style={{ "--i": 0 }}>
                   <span
                     className={`absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 ${
@@ -155,7 +136,6 @@ function OrderTracking() {
           <Card className="p-5">
             <div className="flex items-baseline justify-between border-b border-dashed border-line pb-3">
               <span className="font-display text-lg font-semibold text-ink">{t("order.memo")}</span>
-              {demo && <span className="text-[13px] text-ink-3">{day("Dec 3")}, {num("2026")}</span>}
             </div>
             <dl className="divide-y divide-line text-[15px]">
               {rows.map(([key, poisha]) => (
@@ -191,7 +171,7 @@ function OrderTracking() {
               confirmLabel={t("order.release")}
               onConfirm={release}
             />
-            {!demo && o.state === "placed" && (
+            {o.state === "placed" && (
               <>
                 <Button variant="secondary" className="mt-2 w-full" onClick={() => setCancelling(true)}>
                   {t("order.cancel")}

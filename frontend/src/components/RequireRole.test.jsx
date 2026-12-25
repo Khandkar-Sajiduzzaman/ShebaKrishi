@@ -34,21 +34,16 @@ describe("RequireRole", () => {
     expect(await h1("Log in")).toBeInTheDocument();
   });
 
-  it("leaves /demo open without a login", async () => {
-    renderAt("/demo/hub");
-    expect(await h1("Saturia Hub")).toBeInTheDocument();
-  });
-
   it("lets the right role in", async () => {
     loginAs("farmer");
     renderAt("/farmer");
-    expect(await h1("Good morning, Rahim Uddin")).toBeInTheDocument();
+    expect(await h1("Hello, Rahim Uddin")).toBeInTheDocument();
   });
 
   it("sends a farmer who opens /hub back to /farmer", async () => {
     loginAs("farmer");
     renderAt("/hub");
-    expect(await h1("Good morning, Rahim Uddin")).toBeInTheDocument();
+    expect(await h1("Hello, Rahim Uddin")).toBeInTheDocument();
   });
 
   it("sends a logged-in user who opens /login to their own page", async () => {
@@ -67,7 +62,7 @@ describe("RequireRole", () => {
   it("Log out clears the login and returns to /login", async () => {
     loginAs("farmer");
     const { user } = renderAt("/farmer");
-    await h1("Good morning, Rahim Uddin");
+    await h1("Hello, Rahim Uddin");
     await user.click(screen.getByRole("button", { name: "Log out" }));
     expect(await h1("Log in")).toBeInTheDocument();
     expect(localStorage.getItem("sk_token")).toBeNull();

@@ -2,21 +2,15 @@ import AppShell from "../components/AppShell";
 import Pending from "../components/Pending";
 import { CropIcon } from "../components/ProduceArt";
 import { GradeMark, Money, Section, Stamp } from "../components/ui";
-import crops from "../demo/crops.json";
-import market from "../demo/market.json";
+import crops from "../lib/crops";
 import { useLang } from "../i18n";
-import { useDemo } from "../lib/demo";
-import { Link } from "../lib/nav";
+import { Link } from "react-router-dom";
 import { stateVariant } from "../lib/orders";
 import { useLive } from "../lib/useLive";
 
-const { order } = market;
-const demoOrders = [{ ...order, totalPoisha: order.split.totalPoisha, state: "in_transit", date: "Dec 3" }];
-
 export default function BuyerOrders() {
-  const demo = useDemo();
-  const live = useLive(demo ? null : "/orders");
-  const orders = demo ? demoOrders : live.data;
+  const live = useLive("/orders");
+  const orders = live.data;
   return (
     <AppShell role="buyer" narrow>
       {orders ? <Orders orders={orders} /> : <Pending error={live.error} onRetry={live.reload} />}

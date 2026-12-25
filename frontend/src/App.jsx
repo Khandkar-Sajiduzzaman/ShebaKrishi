@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import RequireRole from "./components/RequireRole";
-import { DemoProvider } from "./lib/demo";
 import { pages, prefetchWhenIdle } from "./routes";
 
 const Toaster = lazy(() => import("./components/Toaster"));
@@ -11,7 +10,7 @@ const Toaster = lazy(() => import("./components/Toaster"));
 // Home stays in the main bundle because it is the landing page.
 const { farmer: FarmerHome, farmerLots: FarmerLots, hub: HubNewLot, hubGrading: HubGrading, buyer: BuyerCatalogue, buyerOrder: BuyerOrder, buyerOrders: BuyerOrders, admin: AdminDashboard, login: Login } = pages;
 
-// Every screen once: path, the role it belongs to, the page. Mapped twice below: logged in (guarded) and under /demo (sample data).
+// Every screen once: path, the role it belongs to, the page.
 const screens = [
   ["/farmer", "farmer", <FarmerHome />],
   ["/farmer/lots", "farmer", <FarmerLots />],
@@ -64,12 +63,6 @@ export default function App() {
           {screens.map(([path, role, page]) => (
             <Route key={path} path={path} element={<RequireRole role={role}>{page}</RequireRole>} />
           ))}
-          <Route path="/demo" element={<DemoProvider><Outlet /></DemoProvider>}>
-            <Route index element={<Navigate to="/demo/farmer" replace />} />
-            {screens.map(([path, , page]) => (
-              <Route key={path} path={path.slice(1)} element={page} />
-            ))}
-          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

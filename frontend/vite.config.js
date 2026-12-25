@@ -8,5 +8,6 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: "./src/test/setup.js",
     css: false,
+    env: { TZ: "UTC" }, // the first-visit language depends on the time zone
   },
 });

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LangProvider } from "../i18n";
-import HubGrading from "./HubGrading";
+import HubGrading from "./HubLiveGrading";
 
 vi.mock("../lib/auth", () => ({ useAuth: () => ({ token: "hub-token" }) }));
 const ai = { modelVersion: "mobilenetv3-small-v1", probabilities: { A: .48, B: .46, C: .06 },

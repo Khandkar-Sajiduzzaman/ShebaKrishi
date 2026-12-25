@@ -230,7 +230,7 @@ def _timeline(db: Session, order: Order, lots: int, hubs: int) -> list[dict]:
 
 
 def view(db: Session, order: Order) -> dict:
-    """The shape of frontend/src/demo/market.json `order` plus split and route (dec15-contracts.md)."""
+    """The order shape the buyer screens read, plus split and route (dec15-contracts.md)."""
     buyer, crop = db.get(Buyer, order.buyer_id), order.crop_id
     allocs = db.scalars(select(OrderAllocation).where(OrderAllocation.order_id == order.id)
                         .order_by(OrderAllocation.id)).all()

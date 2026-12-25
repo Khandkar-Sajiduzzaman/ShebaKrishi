@@ -6,7 +6,7 @@ import GradeConfidence, { gradeSummary } from "../components/GradeConfidence";
 import { useLang } from "../i18n";
 import { useAuth } from "../lib/auth";
 import { getLot, getPhoto, getGradcam, jpegOk, publishLot, retakeLot, reviewLot } from "../lib/hubLots";
-import crops from "../demo/crops.json";
+import crops from "../lib/crops";
 
 export default function HubLiveGrading() {
   const { lotId } = useParams();
@@ -55,7 +55,7 @@ export default function HubLiveGrading() {
   const photoIssue = lot?.state === "recorded" && lot.photoIssue;
   const agent = lot?.gradeResult?.decidedBy === "agent";
   const crop = crops.find(c => c.id === lot?.crop);
-  const borderline = pending && ai?.reason === "ab_ambiguous" && summary;
+  const borderline = pending && ["ab_ambiguous", "close_grades"].includes(ai?.reason) && summary;
   const canExplain = pending && ai?.modelVersion === "mobilenetv3-small-v1" && !!summary;
   const [explanation, setExplanation] = useState(null);
   const [explainError, setExplainError] = useState(false);

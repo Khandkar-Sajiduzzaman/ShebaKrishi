@@ -71,7 +71,7 @@ describe("login page", () => {
     await askCode(user);
     await user.type(await screen.findByLabelText("6-digit code"), "123456");
     await user.click(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Good morning, Rahim Uddin" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Hello, Rahim Uddin" })).toBeInTheDocument();
     expect(sent(f)[1]).toEqual(["/auth/otp/verify", { phone: "+8801711000101", code: "123456" }]);
     expect(localStorage.getItem("sk_token")).toBe("tok-1");
     expect(JSON.parse(localStorage.getItem("sk_user")).user.role).toBe("farmer");

@@ -12,8 +12,9 @@ from . import clock
 from .audit import audit
 from .deps import get_db, require_role
 from .errors import ApiError
+from .farmers import open_requests
 from .lots.router import _hub_of
-from .models import Crop, Farmer, Lot, PaikarQuote, User
+from .models import Crop, Farmer, Lot, PaikarQuote, SellRequest, User
 
 router = APIRouter(prefix="/api/v1/hubs/me", tags=["hubs"])
 
@@ -43,6 +44,16 @@ def today(user: User = Depends(require_role("hub_agent")), db: Session = Depends
 def list_farmers(user: User = Depends(require_role("hub_agent")), db: Session = Depends(get_db)):
     rows = db.scalars(select(Farmer).where(Farmer.home_hub_id == _hub(db, user)))
     return [_farmer_out(f) for f in sorted(rows, key=lambda f: (len(f.id), f.id))]  # F-99 before F-100
+
+
+@router.get("/sell-requests")
+def sell_requests(user: User = Depends(require_role("hub_agent")), db: Session = Depends(get_db)):
+    """What this hub's farmers want to sell, longest wait first, with the phone number to call."""
+    rows = db.execute(open_requests().add_columns(Farmer, User.phone)
+                      .join(Farmer, Farmer.id == SellRequest.farmer_id).outerjoin(User, User.id == Farmer.user_id)
+                      .where(Farmer.home_hub_id == _hub(db, user)))
+    return [{"farmer": _farmer_out(f), "phone": phone, "crop": r.crop_id, "kg": r.weight_g / 1000,
+             "date": clock.day_of(r.told_at).isoformat()} for r, f, phone in rows]
 
 
 class FarmerIn(BaseModel):

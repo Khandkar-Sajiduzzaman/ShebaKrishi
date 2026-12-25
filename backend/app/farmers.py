@@ -1,12 +1,18 @@
 """What a farmer sees of their own account and lots (architecture.md section 4)."""
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import clock, pricing
+from .audit import audit
 from .deps import get_db, require_role
 from .errors import ApiError
-from .models import Farmer, Hub, Lot, Order, OrderAllocation, Payout, User
+from .lots.router import MAX_KG
+from .models import Crop, Farmer, Hub, Lot, Order, OrderAllocation, Payout, SellRequest, User
 from .orders.service import rhu
 
 router = APIRouter(prefix="/api/v1/farmers", tags=["farmers"])
@@ -14,6 +20,7 @@ router = APIRouter(prefix="/api/v1/farmers", tags=["farmers"])
 STATUS = {"recorded": "waiting", "needs_review": "waiting", "graded": "graded", "listed": "waiting",
           "allocated": "inOrder", "picked": "inOrder", "delivered": "inOrder", "paid": "paid",
           "withdrawn": "withdrawn"}
+SELL_DAYS = 7  # ripe produce is gone by then, so an older request is only noise at the hub
 
 
 def _me(db: Session, user: User) -> Farmer:
@@ -51,3 +58,56 @@ def my_lots(user: User = Depends(require_role("farmer")), db: Session = Depends(
                     "paikar": paikar and paikar / 100, "status": STATUS[lot.state], "date": day.isoformat(),
                     "payout": payouts.get(lot.id)})
     return out
+
+
+def open_requests():
+    """Requests the hub should still act on: told in the last week, and no lot of that crop brought in since."""
+    # a lot with a parent is the rest of a split older lot, not something the farmer brought
+    brought = select(Lot.id).where(Lot.farmer_id == SellRequest.farmer_id, Lot.crop_id == SellRequest.crop_id,
+                                   Lot.created_at >= SellRequest.told_at, Lot.state != "withdrawn",
+                                   Lot.parent_lot_id.is_(None))
+    since = datetime.now(timezone.utc) - timedelta(days=SELL_DAYS)
+    return select(SellRequest).where(SellRequest.told_at >= since, ~brought.exists()).order_by(SellRequest.told_at)
+
+
+@router.get("/me/sell-requests")
+def my_requests(user: User = Depends(require_role("farmer")), db: Session = Depends(get_db)):
+    f = _me(db, user)
+    return [{"crop": r.crop_id, "kg": r.weight_g / 1000}
+            for r in db.scalars(open_requests().where(SellRequest.farmer_id == f.id))]
+
+
+class SellIn(BaseModel):
+    kg: int = Field(ge=1, le=MAX_KG)
+
+
+@router.put("/me/sell-requests/{crop}")
+def want_to_sell(crop: str, body: SellIn, user: User = Depends(require_role("farmer")), db: Session = Depends(get_db)):
+    farmer_id = _me(db, user).id
+    if not db.get(Crop, crop):
+        raise ApiError(422, "unknown_crop")
+    for _ in range(2):
+        r = db.get(SellRequest, (farmer_id, crop))
+        before = r and {"weightG": r.weight_g}
+        if r:
+            r.weight_g, r.told_at = body.kg * 1000, func.now()
+        else:
+            db.add(SellRequest(farmer_id=farmer_id, crop_id=crop, weight_g=body.kg * 1000))
+        try:
+            db.flush()
+        except IntegrityError:  # a double tap inserted the same row first; correct that one
+            db.rollback()
+            continue
+        audit(db, user, "sell.request", "farmer", farmer_id, before, {"crop": crop, "weightG": body.kg * 1000})
+        db.commit()
+        return {"crop": crop, "kg": body.kg}
+    raise ApiError(503, "try_again")
+
+
+@router.delete("/me/sell-requests/{crop}", status_code=204)
+def not_selling(crop: str, user: User = Depends(require_role("farmer")), db: Session = Depends(get_db)):
+    f = _me(db, user)
+    if r := db.get(SellRequest, (f.id, crop)):
+        db.delete(r)
+        audit(db, user, "sell.cancel", "farmer", f.id, {"crop": crop, "weightG": r.weight_g}, None)
+        db.commit()

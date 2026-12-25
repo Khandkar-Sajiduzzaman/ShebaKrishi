@@ -1,22 +1,26 @@
+import { Banknote, Scale, ShoppingBasket } from "lucide-react";
 import AppShell from "../components/AppShell";
 import Pending from "../components/Pending";
 import { CropIcon } from "../components/ProduceArt";
+import SpeakButton from "../components/SpeakButton";
+import { Notes } from "../components/Taka";
 import { GradeMark, Money, Section, Stamp } from "../components/ui";
-import crops from "../demo/crops.json";
-import market from "../demo/market.json";
+import crops from "../lib/crops";
 import { useLang } from "../i18n";
-import { useDemo } from "../lib/demo";
 import { useLive } from "../lib/useLive";
+import { cn } from "../lib/utils";
 
 const statusVariant = { paid: "field", inOrder: "river", graded: "mustard", waiting: "plain", withdrawn: "plain" };
 
+// A lot's journey as three pictures: weighed and graded, bought, paid. `steps` = how many are done.
+const journey = [Scale, ShoppingBasket, Banknote];
+const steps = { graded: 1, waiting: 1, inOrder: 2, paid: 3, withdrawn: 0 };
+
 export default function FarmerLots() {
-  const { t } = useLang();
-  const demo = useDemo();
-  const live = useLive(demo ? null : "/farmers/me/lots");
-  const lots = demo ? market.farmerLots : live.data;
+  const live = useLive("/farmers/me/lots");
+  const lots = live.data;
   return (
-    <AppShell role="farmer" narrow next={{ to: "/hub", label: t("demo.step2") }}>
+    <AppShell role="farmer" narrow>
       {lots ? <Lots lots={lots} /> : <Pending error={live.error} onRetry={live.reload} />}
     </AppShell>
   );
@@ -33,6 +37,16 @@ function Lots({ lots }) {
     const c = crops.find((x) => x.id === id);
     return c ? (lang === "bn" ? c.bn : c.en) : id;
   };
+
+  const spokenLot = (l) =>
+    [
+      t("speak.lot", { crop: cropName(l.crop), kg: num(l.kg), status: t(`lots.status.${l.status}`) }),
+      l.price == null ? `${t("lots.pricePending")}.` : t("speak.taka", { x: num(l.kg * l.price) }),
+    ].join(" ");
+  const spokenTotal = [
+    priced.length ? t("speak.paid", { x: num(total("paid")) }) : `${t(lots.length ? "lots.pricePending" : "lots.empty")}.`,
+    onTheWay > 0 && t("speak.onTheWay", { x: num(onTheWay) }),
+  ].filter(Boolean).join(" ");
 
   return (
     <>
@@ -55,14 +69,16 @@ function Lots({ lots }) {
         ) : (
           <p className="font-display text-3xl font-semibold text-ink-2">{t("lots.pricePending")}</p>
         )}
+        <Notes amount={total("paid")} className="mt-4" />
       </div>
+      <SpeakButton wide text={spokenTotal} className="mt-5" />
 
       <Section>
         {lots.length === 0 && <p className="text-[15px] text-ink-3">{t("lots.empty")}</p>}
-        <ul className="divide-y divide-line">
-          {lots.map((l) => (
-            <li key={l.id} className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 py-3">
-              <CropIcon crop={l.crop} size={44} />
+        <ul className="space-y-3">
+          {lots.map((l, i) => (
+            <li key={l.id} className="row-in grid grid-cols-[4rem_1fr_auto] items-center gap-3 rounded-2xl border border-line/80 bg-white p-3 shadow-soft" style={{ "--i": i }}>
+              <CropIcon crop={l.crop} size={64} />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-ink">{cropName(l.crop)}</span>
@@ -86,10 +102,29 @@ function Lots({ lots }) {
                   </>
                 )}
               </div>
+              <div className="col-span-3 flex items-center gap-2 border-t border-line pt-3">
+                <Journey done={steps[l.status] ?? 0} />
+                <SpeakButton text={spokenLot(l)} about={cropName(l.crop)} />
+              </div>
             </li>
           ))}
         </ul>
       </Section>
     </>
+  );
+}
+
+function Journey({ done }) {
+  return (
+    <div className="flex flex-1 items-center" aria-hidden="true">
+      {journey.map((Icon, i) => (
+        <span key={i} className={cn("flex items-center", i > 0 && "flex-1")}>
+          {i > 0 && <span className={cn("h-1 flex-1", i < done ? "bg-field" : "bg-line")} />}
+          <span className={cn("grid h-11 w-11 place-items-center rounded-full", i < done ? "bg-field text-white" : "bg-paper-2 text-ink-3", i === done - 1 && done < 3 && "bob")}>
+            <Icon size={22} />
+          </span>
+        </span>
+      ))}
+    </div>
   );
 }

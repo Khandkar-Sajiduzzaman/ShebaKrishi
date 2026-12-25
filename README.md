@@ -5,7 +5,7 @@ A hub-assisted B2B marketplace that connects small farmers in Bangladesh directl
 ## Links
 
 - Code: https://github.com/Khandkar-Sajiduzzaman/ShebaKrishi
-- Live mockup: https://sheba-krishi.vercel.app/
+- Live mockup: https://sheba-krishi-rho.vercel.app/
 - Pitch deck (PDF): https://drive.google.com/file/d/1Erpl_blr6Igu5UYL_SX6rCB1UAu56CsQ/view?usp=sharing
 - Demo video (YouTube, unlisted): https://youtu.be/0oxzKfSxO0U
 
@@ -30,14 +30,14 @@ UN Sustainable Development Goal target 2.3: double the agricultural productivity
 
 Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:00 PM. `backend/` holds the FastAPI API (login, lots, offers, orders, price forecast, delivery routing) and its tests. Run it with `cd backend`, `python -m venv .venv`, `.venv\Scripts\pip install -r requirements.txt`, `.venv\Scripts\pytest`.
 
-With `VITE_API_URL` set, the login, farmer and buyer-ordering screens read the live API once you log in. The whole `/demo` route, and any screen with no backend URL, still reads the sample JSON in `frontend/src/demo`. Every name, price, grade, forecast and model figure that comes from that JSON is sample data.
+`VITE_API_URL` is required: every screen reads the live API after login, and there is no sample-data mode. Farmer screens read themselves aloud with the phone's own text-to-speech, so a Bangla voice must be installed on the phone.
 
 ## Screens
 
 | Route | Role | What it shows |
 | --- | --- | --- |
-| `/` | Overview | The ৳52 vs ৳30 price ladder, the four demo steps, and a link into each role |
-| `/farmer` | Farmer | Today's fair price against the paikar offer, sell or hold advice, 7-day price forecast, nearest hub |
+| `/` | Overview | A 3D crate that plays the four steps as you scroll, the ৳52 vs ৳30 price ladder, and a link into each role |
+| `/farmer` | Farmer | Today's fair price against the paikar offer, sell or hold advice, 7-day price forecast, nearest hub, and an "I want to sell" button that tells the hub |
 | `/farmer/lots` | Farmer | Earnings over the last 30 days and each lot with its grade, status and gain over the paikar price |
 | `/hub` | Hub agent | Today's hub totals and the form to record a new lot: farmer, crop, weight and photo |
 | `/hub/lots/:lotId` | Hub agent | The AI quality grade for a lot, with confidence, the checks the model made and the price for that grade |
@@ -51,7 +51,7 @@ Farmer and hub screens are in English and Bangla; use the language switch in the
 
 On `main` today: the price forecast, photo grading, order pooling, delivery routing and the API. Not on `main` today: real farmer payouts through bKash (the demo uses a payment simulator). Check this line against `main` before every release.
 
-- Price forecast: LightGBM trained on daily price data from the Department of Agricultural Marketing (DAM), compared against a seasonal-naive baseline.
+- Price forecast: LightGBM trained on daily price data from the Department of Agricultural Marketing (DAM), used for a price series only when it clearly beats two simple methods ("same as today", "same weekday last week") on that series. On real DAM retail prices in 2026 "same as today" won: `ml/forecast/eval_report.md`.
 - Photo grading: MobileNetV3 with transfer learning, grading lots A, B or C from a hub photo.
 - Order pooling and routing: an assignment step that pools farmer lots into buyer orders, and vehicle routing with Google OR-Tools.
 - Farmer payouts through bKash.
@@ -81,7 +81,7 @@ Run the tests (Vitest and React Testing Library, in jsdom):
 npm test
 ```
 
-They cover every route, the demo path links, the language switch, each role's interactions (lot form validation, grading, catalogue filters and quantity checks, delivery confirmation), and checks that the mock data adds up (pooled lots equal the order, the ৳6 margin, forecast ranges).
+They cover every route, the language switch and each role's interactions (lot form validation, grading, catalogue filters and quantity checks, delivery confirmation).
 
 ## Deploy on Vercel
 
@@ -130,6 +130,7 @@ Training datasets, with licences and photo counts per source, are listed in `ml/
 - AFruitDB, "A Dataset of Common Asian Fruits for Quality Grading and Biodiversity Research" (Mendeley Data), Mojumdar et al. — CC BY 4.0. Apple, mango, papaya and tomato, 1st/2nd/3rd grade mapped to A/B/C.
 - Kaggle "Fruit Images for Object Detection", Muhammed Buyukkinaci — CC0. Banana and orange, used as an "other" class.
 - Price history: DAM daily wholesale bulletins (market.dam.gov.bd), imported with `python -m app.market.dam`. Only tomato has a DAM series today; mango, papaya and apple prices are estimates from news reports. The demo database is filled with synthetic DAM-style prices, not market data.
+- DAM-Data (R. Chowdhury and N. F. Aurna, [doi:10.5281/zenodo.24654950](https://doi.org/10.5281/zenodo.24654950)), CC BY 4.0; source reports by the Department of Agricultural Marketing, Bangladesh. Daily retail prices, used only to test the price forecast and set its low-high range. The file is not in this repository.
 
 Map tiles © OpenStreetMap contributors. Fonts: Anek Bangla and Hind Siliguri, from Google Fonts.
 

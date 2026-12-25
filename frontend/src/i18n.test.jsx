@@ -1,8 +1,6 @@
 import { act, render, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { bnData, dict, LangProvider, useLang } from "./i18n";
-import admin from "./demo/admin.json";
-import market from "./demo/market.json";
+import { dict, LangProvider, useLang } from "./i18n";
 
 const wrapper = ({ children }) => <LangProvider>{children}</LangProvider>;
 
@@ -14,25 +12,6 @@ describe("dictionary", () => {
   it("uses the same {placeholders} in both languages", () => {
     const vars = (s) => (s.match(/\{\w+\}/g) ?? []).sort();
     for (const key of Object.keys(dict.en)) expect(vars(dict.bn[key]), key).toEqual(vars(dict.en[key]));
-  });
-});
-
-describe("data strings", () => {
-  it("has Bangla for every name and phrase the mock data shows", () => {
-    const strings = [
-      ...market.offers.map((o) => o.harvested),
-      market.order.buyer,
-      ...market.order.timeline.map((s) => s.label),
-      ...market.order.timeline.map((s) => s.time).filter((x) => !/\d/.test(x)),
-      ...market.order.pool.flatMap((p) => [p.farmer, p.hub, p.hub.replace(" Hub", "")]),
-      ...admin.kpis.flatMap((k) => [k.label, k.value, k.note]),
-      ...admin.models.flatMap((m) => [m.name, m.method, m.metric, m.target]),
-      ...admin.runs.flatMap((r) => [r.hubs, r.status]),
-      ...admin.hubs.flatMap((h) => [h.name, h.name.replace(" Hub", ""), h.agent]),
-    ];
-    // Plain figures ("412", "+21%") need no entry: their digits convert on their own.
-    const missing = [...new Set(strings)].filter((x) => /[A-Za-z]/.test(x) && !(x in bnData));
-    expect(missing).toEqual([]);
   });
 });
 

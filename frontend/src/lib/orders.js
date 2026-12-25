@@ -1,5 +1,4 @@
-import { api, apiEnabled, ApiError } from "./api";
-import market from "../demo/market.json";
+import { api } from "./api";
 
 // One key per order attempt. The server uses it to turn a retry into the same order, not a second one.
 export function newIdempotencyKey() {
@@ -12,47 +11,7 @@ export function newIdempotencyKey() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-// No backend: build the order the server would, from the mock lot. Same shape as POST /orders.
-// shortcut: kg is a whole number here, so no poisha rounding; the real server rounds half-up per allocation.
-function mockOrder({ crop, grade, kg }) {
-  const offer = market.offers.find((o) => o.crop === crop && o.grade === grade);
-  if (!offer || kg > offer.kg) {
-    throw new ApiError(409, "insufficient_supply", "Not enough stock", { availableKg: offer?.kg ?? 0 });
-  }
-  const farmerPrice = market.gradePrices[crop][grade];
-  // Spread kg over the four demo farmers in the same shares as the demo order (85/25/60/30 of 200).
-  const shares = market.order.pool;
-  const pool = shares.map((p) => ({ ...p, kg: Math.floor((kg * p.kg) / 200) }));
-  pool[0].kg += kg - pool.reduce((sum, p) => sum + p.kg, 0); // leftover kg goes to the first farmer
-  const total = kg * offer.price * 100;
-  const farmers = kg * farmerPrice * 100;
-  const hubs = kg * 100;
-  const delivery = kg * 200;
-  return {
-    id: market.order.id,
-    buyer: market.order.buyer,
-    crop,
-    grade,
-    kg,
-    price: offer.price,
-    farmerPrice,
-    deliveryFee: delivery / 100,
-    state: "placed",
-    pool: pool.filter((p) => p.kg > 0),
-    split: {
-      totalPoisha: total,
-      farmersPoisha: farmers,
-      hubPoisha: hubs,
-      deliveryPoisha: delivery,
-      platformPoisha: total - farmers - hubs - delivery,
-    },
-    timeline: [{ time: "Now", label: "Order placed", done: true }],
-    route: market.route,
-  };
-}
-
-export async function placeOrder({ crop, grade, kg, token, idempotencyKey, demo }) {
-  if (demo || !apiEnabled()) return mockOrder({ crop, grade, kg });
+export async function placeOrder({ crop, grade, kg, token, idempotencyKey }) {
   return api("/orders", {
     method: "POST",
     body: { crop, grade, kg },

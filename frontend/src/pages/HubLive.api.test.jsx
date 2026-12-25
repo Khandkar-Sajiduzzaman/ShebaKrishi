@@ -27,7 +27,7 @@ const serve = (answers) => {
     return { ok: status < 400, status, json: async () => body };
   }));
 };
-const base = { "/hubs/me/farmers": farmers, "/hubs/me/today": today };
+const base = { "/hubs/me/farmers": farmers, "/hubs/me/today": today, "/hubs/me/sell-requests": [] };
 const jpeg = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "lot.jpg", { type: "image/jpeg" });
 const post = () => calls.find((c) => c.init.method === "POST");
 
@@ -49,6 +49,26 @@ describe("hub: record a lot (logged in)", () => {
     expect(screen.getByText("255")).toBeInTheDocument();
     expect(screen.queryByText(/not connected to the server/)).not.toBeInTheDocument();
     expect(calls.every((c) => c.init.headers.Authorization === "Bearer tok-1")).toBe(true);
+  });
+
+  it("lists farmers who want to sell, with their phone, and fills the form when one arrives", async () => {
+    const wants = { farmer: farmers[1], phone: "+8801711000102", crop: "mango", kg: 120, date: "2026-12-25" };
+    serve({ ...base, "/hubs/me/sell-requests": [wants], "POST /lots": reply(400, { error: { code: "x" } }) });
+    const { user } = renderAt("/hub", { as: "hub_agent" });
+    expect(await screen.findByRole("link", { name: "Call Karim Mia" })).toHaveAttribute("href", "tel:+8801711000102");
+    await user.click(screen.getByRole("button", { name: "Take in 120 kg of Mango from Karim Mia" }));
+    expect(screen.getByLabelText("Weight (kg)")).toHaveFocus();
+    await user.upload(screen.getByLabelText(/Take or upload a photo/), jpeg());
+    await user.click(screen.getByRole("button", { name: "Grade this lot" }));
+    const { body } = post().init;
+    expect([body.get("farmerId"), body.get("crop"), body.get("kg")]).toEqual(["F-102", "mango", "120"]);
+  });
+
+  it("still records lots when the sell list cannot load", async () => {
+    serve({ ...base, "/hubs/me/sell-requests": reply(500, { error: { code: "x" } }) });
+    renderAt("/hub", { as: "hub_agent" });
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Grade this lot" })).toBeEnabled();
   });
 
   it("will not send a lot without a photo", async () => {

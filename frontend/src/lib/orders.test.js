@@ -25,35 +25,6 @@ describe("newIdempotencyKey", () => {
   });
 });
 
-describe("placeOrder in mock mode (no VITE_API_URL)", () => {
-  it("returns an order in the API shape, with the split adding up", async () => {
-    vi.stubEnv("VITE_API_URL", "");
-    const o = await placeOrder({ crop: "tomato", grade: "A", kg: 200, idempotencyKey: "k" });
-    expect(o).toMatchObject({ id: "ORD-2291", crop: "tomato", grade: "A", kg: 200, price: 46, farmerPrice: 40, state: "placed" });
-    expect(o.pool.reduce((sum, p) => sum + p.kg, 0)).toBe(200);
-    const s = o.split;
-    expect(s.totalPoisha).toBe(920000); // 200 kg x 46 taka
-    expect(s.farmersPoisha).toBe(800000); // 200 kg x 40 taka
-    expect(s.farmersPoisha + s.hubPoisha + s.deliveryPoisha + s.platformPoisha).toBe(s.totalPoisha);
-    expect(o.deliveryFee).toBe(s.deliveryPoisha / 100); // headline fee matches the split, not a stale 0
-  });
-
-  it("spreads a smaller order over the same farmers without losing a kg", async () => {
-    vi.stubEnv("VITE_API_URL", "");
-    const o = await placeOrder({ crop: "tomato", grade: "A", kg: 50, idempotencyKey: "k" });
-    expect(o.pool.reduce((sum, p) => sum + p.kg, 0)).toBe(50);
-  });
-
-  it("refuses more kg than the lot has, like the server does", async () => {
-    vi.stubEnv("VITE_API_URL", "");
-    await expect(placeOrder({ crop: "tomato", grade: "A", kg: 210, idempotencyKey: "k" })).rejects.toMatchObject({
-      status: 409,
-      code: "insufficient_supply",
-      details: { availableKg: 200 },
-    });
-  });
-});
-
 describe("placeOrder against the API", () => {
   it("POSTs /orders with the token and the Idempotency-Key header", async () => {
     vi.stubEnv("VITE_API_URL", "http://x.test");

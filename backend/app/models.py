@@ -138,7 +138,7 @@ class Forecast(Base, Stamped):
     price_poisha: Mapped[int]
     low_poisha: Mapped[int]
     high_poisha: Mapped[int]
-    model: Mapped[str] = mapped_column(sa.String(16))  # lgbm | seasonal_naive
+    model: Mapped[str] = mapped_column(sa.String(16))  # lgbm | last_value | seasonal_naive
     model_version: Mapped[str] = mapped_column(sa.String(40))
     __table_args__ = (sa.CheckConstraint("horizon BETWEEN 1 AND 7", name="ck_horizon"),
                       sa.CheckConstraint("low_poisha <= price_poisha AND price_poisha <= high_poisha",
@@ -181,6 +181,17 @@ class Lot(Base, Stamped):
                       Index("ix_lot_pool", "crop_id", "grade", "state"),
                       Index("ix_lot_farmer", "farmer_id", "created_at"),  # farmer's lot list, newest first
                       Index("ix_lot_hub_state", "hub_id", "state"))  # hub agent's queue
+
+
+class SellRequest(Base):
+    """A farmer told the hub "I want to sell this". One row per farmer and crop; a second tap corrects the first.
+    No state column: farmers.open_requests() treats it as done once the hub records a lot of that crop."""
+    __tablename__ = "sell_requests"
+    farmer_id: Mapped[str] = mapped_column(ForeignKey("farmers.id"), primary_key=True)
+    crop_id: Mapped[str] = mapped_column(ForeignKey("crops.id"), primary_key=True)
+    weight_g: Mapped[int]
+    told_at: Mapped[datetime] = _ts()
+    __table_args__ = (sa.CheckConstraint("weight_g > 0", name="ck_sell_weight"),)
 
 
 class LotPhoto(Base):

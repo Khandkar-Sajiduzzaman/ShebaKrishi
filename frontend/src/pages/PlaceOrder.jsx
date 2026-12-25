@@ -4,13 +4,12 @@ import AppShell from "../components/AppShell";
 import { CropIcon } from "../components/ProduceArt";
 import { Button, Card, GradeMark, Money, Section, Stamp } from "../components/ui";
 import { useLang } from "../i18n";
-import { useDemo } from "../lib/demo";
-import { Link } from "../lib/nav";
+import { Link } from "react-router-dom";
 import { explainOrderError, newIdempotencyKey, placeOrder } from "../lib/orders";
 import { useBuyerToken } from "../lib/useBuyerToken";
 import { useOffers } from "../lib/useOffers";
 import { qtyOk } from "../lib/utils";
-import crops from "../demo/crops.json";
+import crops from "../lib/crops";
 
 const floor10 = (n) => Math.floor(n / 10) * 10;
 
@@ -21,7 +20,6 @@ export default function PlaceOrder() {
   const crop = params.get("crop") ?? "";
   const grade = params.get("grade") ?? "";
   const token = useBuyerToken();
-  const demo = useDemo();
   const { offers, status, reload } = useOffers({ crop, grade });
   const offer = offers.find((o) => o.crop === crop && o.grade === grade);
 
@@ -48,7 +46,7 @@ export default function PlaceOrder() {
     setBusy(true);
     setError(null);
     try {
-      setOrder(await placeOrder({ crop, grade, kg: Number(kg), token, idempotencyKey: keyRef.current, demo }));
+      setOrder(await placeOrder({ crop, grade, kg: Number(kg), token, idempotencyKey: keyRef.current }));
       keyRef.current = null;
     } catch (err) {
       setError(err);
@@ -183,7 +181,7 @@ function Placed({ order }) {
     ["order.toPlatform", s.platformPoisha],
   ];
   return (
-    <AppShell role="buyer" narrow next={{ to: `/buyer/orders/${order.id}`, label: t("order.track") }}>
+    <AppShell role="buyer" narrow>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl font-semibold text-ink">{t("order.placedTitle", { id: order.id })}</h1>
         <Stamp variant="river">{t(`order.state.${order.state}`)}</Stamp>
