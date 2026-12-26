@@ -927,8 +927,8 @@ function readStoredLang() {
   return navigator.language.startsWith("bn") || new Date().getTimezoneOffset() === -360 ? "bn" : "en";
 }
 
-export function LangProvider({ children }) {
-  const [lang, setLang] = useState(readStoredLang);
+export function LangProvider({ first = readStoredLang, children }) {
+  const [lang, setLang] = useState(first);
 
   useEffect(() => {
     document.documentElement.lang = lang;

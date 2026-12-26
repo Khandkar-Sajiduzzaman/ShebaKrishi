@@ -1,5 +1,6 @@
 /* Our own copies of Anek Bangla and Hind Siliguri (SIL Open Font License): no second server to wait for.
-   Anek Bangla is for headings only: one weight (680), a third of the size of the variable font. */
+   Anek Bangla is for headings only: one weight (680), a third of the size of the variable font.
+   Saved without hinting (only old low-resolution Windows screens use it), which halves Hind Siliguri. */
 @font-face {
   font-family: 'Anek Bangla';
   font-style: normal;

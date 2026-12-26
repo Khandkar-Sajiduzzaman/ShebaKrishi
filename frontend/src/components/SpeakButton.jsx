@@ -1,14 +1,19 @@
 import { useEffect } from "react";
 import { Square, Volume2, VolumeX } from "lucide-react";
 import { useLang } from "../i18n";
-import { canSpeak, say, stop, useSpeech } from "../lib/speak";
-import { cn } from "../lib/utils";
+import { canSpeak, say, stop, useSpeech, warm } from "../lib/speak";
+import { afterLoad, cn } from "../lib/utils";
 
 // Tap to hear `text`, tap again to stop. `wide` is the main button of a screen; otherwise it is a round icon.
-export default function SpeakButton({ text, about, wide = false, className }) {
+// The clips of a `main` button are fetched before the tap.
+export default function SpeakButton({ text, about, wide = false, main = wide, className }) {
   const { t, lang } = useLang();
   const { text: now, noVoice } = useSpeech();
   useEffect(() => stop, [lang]); // leaving the page or changing language ends the reading
+  useEffect(() => {
+    if (!main) return;
+    return afterLoad(() => warm(text, lang));
+  }, [main, text, lang]);
   if (!canSpeak(lang)) return null;
   const on = now === text;
   const label = t(on ? "speak.stop" : "speak.listen");

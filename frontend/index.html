@@ -7,14 +7,16 @@
     <meta name="description" content="Fair prices for small farmers, graded produce for city buyers." />
     <meta name="theme-color" content="#136A3A" />
     <title>ShebaKrishi</title>
+    <script src="/first.js"></script>
   </head>
   <body>
-    <!-- The home page's first picture shows before any script has run; React then takes over. Every other address gets app.html. -->
+    <!-- The home page's first picture and words show before the app's script has run; React then takes over. Every other address gets app.html. -->
     <div id="root">
       <picture>
         <source media="(max-aspect-ratio: 1/1)" srcset="/story/0-p.webp" />
-        <img src="/story/0-w.webp" alt="" fetchpriority="high" style="position: absolute; inset: 0; width: 100%; height: 100lvh; object-fit: cover" />
+        <img src="/story/0-w.webp" alt="" fetchpriority="high" style="position: absolute; inset: 0; width: 100%; height: 100lvh; object-fit: cover; background: #0b1c11" />
       </picture>
+      <!--first-look-->
     </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

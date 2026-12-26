@@ -1,5 +1,5 @@
-// Read-aloud for people who cannot read. The phone's own voice says whole sentences, so it sounds the most human.
-// Many phones have no Bangla voice, or list one that stays silent: those get our own clips (voice.js).
+// Read-aloud for people who cannot read. Bangla uses our own clips (voice.js) on every phone: many phones list a Bangla
+// voice that says it has started and then makes no sound. The phone's voice is for English, and for when no clip can be had.
 import { useEffect, useSyncExternalStore } from "react";
 
 let state = { text: null, noVoice: false }; // text = what is being read right now
@@ -40,11 +40,16 @@ export function stop() {
 export function say(text, lang) {
   hush();
   if (!hasClips(lang)) return sayWithPhone(text, lang);
+  if (navigator.audioSession) navigator.audioSession.type = "playback"; // iPhone: be heard with the side switch on silent
   audio ??= new AudioContext();
   audio.resume(); // during the tap, or the browser keeps the clips silent
-  if (voiceFor(lang)) sayWithPhone(text, lang, () => sayWithClips(text, () => set({ text: null, noVoice: true })));
-  else return sayWithClips(text, () => sayWithPhone(text, lang));
+  return sayWithClips(text, () => sayWithPhone(text, lang));
 }
+
+// Fetches the clips of a text that is likely to be asked for, so that the tap answers at once on a slow line too.
+export const warm = (text, lang) => {
+  if (hasClips(lang) && !navigator.connection?.saveData) import("./voice").then((v) => v.warm(text)).catch(() => {});
+};
 
 async function sayWithClips(text, onFail) {
   const mine = turn;
@@ -59,8 +64,7 @@ async function sayWithClips(text, onFail) {
   }
 }
 
-// `onSilent` runs when the voice makes no sound: some phones list a voice that is not installed or needs a connection.
-function sayWithPhone(text, lang, onSilent) {
+function sayWithPhone(text, lang) {
   if (!hasEngine()) return set({ text: null, noVoice: true });
   const synth = window.speechSynthesis;
   const voice = voiceFor(lang);
@@ -68,13 +72,6 @@ function sayWithPhone(text, lang, onSilent) {
   if (!voice && synth.getVoices().length > 0) return set({ text: null, noVoice: true });
   set({ text, noVoice: false });
   const mine = turn;
-  let started = false;
-  const silent = () => {
-    if (started || !onSilent || mine !== turn) return;
-    hush();
-    onSilent();
-  };
-  if (onSilent) setTimeout(silent, 2500);
   // One utterance per sentence: Chrome cuts off long ones after about 15 seconds.
   const parts = text.split(/(?<=[।.!?])\s+/).filter(Boolean);
   parts.forEach((part, i) => {
@@ -83,14 +80,9 @@ function sayWithPhone(text, lang, onSilent) {
     if (voice) u.voice = voice;
     u.rate = 0.9;
     const done = () => state.text === text && set({ text: null });
-    u.onstart = () => (started = true);
     if (i === parts.length - 1) u.onend = done;
     // "interrupted" and "canceled" come from our own cancel(), when a new text has already started.
-    u.onerror = (e) => {
-      if (e.error === "interrupted" || e.error === "canceled" || mine !== turn) return;
-      if (onSilent && !started) silent();
-      else done();
-    };
+    u.onerror = (e) => e.error !== "interrupted" && e.error !== "canceled" && mine === turn && done();
     synth.speak(u);
   });
 }

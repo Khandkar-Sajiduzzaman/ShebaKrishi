@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import { afterLoad } from "./lib/utils";
 
 // One loader per page. The same loader feeds React.lazy and prefetch(), so a page that was
 // prefetched on hover is already in the module cache when the route opens.
@@ -45,12 +46,13 @@ export const intent = (path) => ({
   onTouchStart: () => prefetch(path),
 });
 
-// After the first screen has painted, fetch the three role pages in the browser's spare time.
+// After the page has loaded, fetch the three role pages in the browser's spare time.
 // Skipped on Data Saver and slow connections, where the extra bytes would cost the farmer.
 export function prefetchWhenIdle() {
   const conn = globalThis.navigator?.connection;
-  if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return () => {};
+  if (conn?.saveData || /[23]g$/.test(conn?.effectiveType ?? "")) return () => {};
   if (typeof globalThis.requestIdleCallback !== "function") return () => {};
-  const id = globalThis.requestIdleCallback(() => ["/farmer", "/buyer", "/hub"].forEach(prefetch), { timeout: 4000 });
-  return () => globalThis.cancelIdleCallback?.(id);
+  let id;
+  const cancel = afterLoad(() => (id = globalThis.requestIdleCallback(() => ["/farmer", "/buyer", "/hub"].forEach(prefetch), { timeout: 4000 })));
+  return () => (cancel(), globalThis.cancelIdleCallback?.(id));
 }

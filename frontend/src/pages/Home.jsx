@@ -1,4 +1,4 @@
-import { Fragment, useDeferredValue, useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, LayoutDashboard, Sprout, Store, Warehouse } from "lucide-react";
 import AppShell from "../components/AppShell";
@@ -6,8 +6,9 @@ import { photo } from "../components/PageHead";
 import PriceLadder from "../components/PriceLadder";
 import StoryStage, { canStory, Photo } from "../components/StoryStage";
 import { CropRing } from "../components/ProduceArt";
+import FirstWords, { words } from "../components/FirstWords";
 import SpeakButton from "../components/SpeakButton";
-import { Button, lean, Section } from "../components/ui";
+import { lean, Section } from "../components/ui";
 import { useLang } from "../i18n";
 import { HOME, useSession } from "../lib/session";
 import { playSteps } from "../lib/steps";
@@ -21,15 +22,6 @@ const roleRows = [
 ];
 
 const steps = ["home.step1", "home.step2", "home.step3", "home.step4"];
-
-// Word by word, so that each can come into focus on its own. Never letter by letter: that breaks Bangla joined letters.
-const words = (text, from = 0) =>
-  text.split(" ").map((w, i) => (
-    <Fragment key={i}>
-      {i > 0 && " "}
-      <span className="word" style={{ "--i": from + i }}>{w}</span>
-    </Fragment>
-  ));
 
 export default function Home() {
   const { t, num, lang } = useLang();
@@ -59,33 +51,9 @@ export default function Home() {
           {/* The words never move with the page, so a focused link has to bring its own scene back. */}
           <div {...panel(0)} onFocus={() => story && scene !== 0 && window.scrollTo(0, 0)}>
             {!story && <Photo n={0} />}
-            <div className="story-copy">
-              <h1 className={`max-w-[14ch] font-display font-bold sm:max-w-[16ch] ${lang === "bn" ? "text-4xl leading-[1.15] sm:text-[min(3.75rem,9vh)]" : "text-5xl leading-[1.02] sm:text-[min(5rem,10vh)]"}`}>
-                <span className="block text-balance">{words(t("home.titleA"))}</span>
-                <span className="block text-balance text-mustard">{words(t("home.titleB"), 4)}</span>
-              </h1>
-              <p className="soft mt-4 max-w-[48ch] text-base max-sm:sr-only [@media(max-height:32rem)]:sr-only leading-relaxed text-white/90 sm:mt-6 sm:text-lg">{t("home.lede")}</p>
-              <div className="soft mt-6 flex flex-wrap items-center gap-3">
-                {mine ? (
-                  <Button as={Link} to={mine} size="lg" className="h-16 px-8 text-xl" {...intent(mine)}>
-                    {t("home.ctaMine")}
-                    <ArrowRight size={24} aria-hidden="true" />
-                  </Button>
-                ) : (
-                  <>
-                    <Button as={Link} to="/farmer" size="lg" className="h-16 px-6 text-xl max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-2" {...intent("/farmer")}>
-                      <Sprout size={28} aria-hidden="true" />
-                      {t("home.ctaFarmer")}
-                    </Button>
-                    <Button as={Link} to="/buyer" size="lg" variant="secondary" className="h-16 px-6 text-xl max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-2" {...intent("/buyer")}>
-                      <Store size={28} aria-hidden="true" />
-                      {t("home.ctaBuyer")}
-                    </Button>
-                  </>
-                )}
-                <SpeakButton text={t("speak.home")} className="h-16 w-16 max-sm:absolute max-sm:right-4 max-sm:top-1" />
-              </div>
-            </div>
+            <FirstWords mine={mine}>
+              <SpeakButton main text={t("speak.home")} className="h-16 w-16 max-sm:absolute max-sm:right-4 max-sm:top-1" />
+            </FirstWords>
             {story && <ChevronDown size={36} className="soft story-more" aria-hidden="true" />}
           </div>
           <h2 className="sr-only">{t("home.path")}</h2>

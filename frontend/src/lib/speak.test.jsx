@@ -35,24 +35,25 @@ describe("read aloud", () => {
     expect(spoken.every((u) => u.lang === "bn-BD" && u.voice.lang === "bn_BD")).toBe(true);
   });
 
-  it("picks the natural Bangladeshi voice, and changes to our clips when that voice stays silent", async () => {
+  it("reads Bangla with our clips even when the phone lists a Bangla voice, and with that voice only when the clips fail", async () => {
     voices = [{ lang: "bn-IN", name: "Natural India" }, { lang: "bn-BD", name: "Plain" }, { lang: "bn-BD", name: "Nabanita Online (Natural)" }];
+    const session = { type: "auto" };
+    Object.defineProperty(navigator, "audioSession", { value: session, configurable: true });
     vi.stubGlobal("AudioContext", class { resume() {} });
     const play = vi.fn(async () => () => {});
     vi.doMock("./voice", () => ({ play }));
     const { say, stop } = await import("./speak");
-    say("আজকের দাম।", "bn");
-    expect(spoken[0].voice.name).toBe("Nabanita Online (Natural)");
-    spoken[0].onerror({ error: "network" });
-    await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(1));
-
-    say("আজকের দাম।", "bn");
-    spoken[1].onstart();
-    spoken[1].onerror({ error: "network" }); // it had started: do not read the start twice
-    await new Promise((r) => setTimeout(r, 20));
+    await say("আজকের দাম।", "bn");
     expect(play).toHaveBeenCalledTimes(1);
+    expect(spoken).toEqual([]);
+    expect(session.type).toBe("playback"); // heard on an iPhone that is switched to silent
+
+    play.mockRejectedValueOnce(new Error("offline"));
+    await say("আজকের দাম।", "bn");
+    expect(spoken[0].voice.name).toBe("Nabanita Online (Natural)");
     stop();
     vi.doUnmock("./voice");
+    delete navigator.audioSession;
   });
 
   it("the Listen button turns into Stop until the last sentence ends", async () => {

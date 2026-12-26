@@ -5,6 +5,16 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
+// Runs `fn` once the page and its first pictures are in, so that extras never slow the first screen. Returns a cancel.
+export function afterLoad(fn) {
+  if (document.readyState === "complete") {
+    fn();
+    return () => {};
+  }
+  addEventListener("load", fn, { once: true });
+  return () => removeEventListener("load", fn);
+}
+
 export function taka(n) {
   return "৳" + Number(n).toLocaleString("en-IN");
 }

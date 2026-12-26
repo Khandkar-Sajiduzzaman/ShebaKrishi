@@ -48,7 +48,7 @@ export function CropRing() {
     <ul className="crop-ring">
       {[...crops, ...crops].map((c, i) => (
         <li key={i} style={{ "--i": i }} aria-hidden={i >= crops.length || undefined}>
-          <img src={photos[c.id]} alt="" decoding="async" />
+          <img src={photos[c.id]} alt="" loading="lazy" decoding="async" />
           <span className="font-display text-2xl font-semibold sm:text-3xl">{lang === "bn" ? c.bn : c.en}</span>
         </li>
       ))}

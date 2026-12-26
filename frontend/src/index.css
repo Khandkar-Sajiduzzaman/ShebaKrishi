@@ -99,6 +99,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .page-in {
   animation: page-in 0.32s var(--ease-out) both;
 }
+/* The home page is already on screen when React takes over: fading it in again would blink. */
+.page-in:has(.story) { animation: none; }
 
 /* Bars are revealed from their left edge. A wipe, not a scale, so the text inside is never squashed. --i staggers them. */
 @keyframes grow-x {
@@ -327,6 +329,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
 html:not([data-past]) div:has(> main .story) > header { background: linear-gradient(rgb(9 24 14 / 0.7), transparent); box-shadow: none; }
 html:not([data-past]) div:has(> main .story) > header :is(.text-field, .text-ink-2) { color: #fff; }
 html:not([data-past]) div:has(> main .story) > header .bg-white { background: rgb(255 255 255 / 0.12); border-color: rgb(255 255 255 / 0.3); }
+/* The first words as plain HTML, in both languages (firstLook.jsx). */
+html[lang="bn"] .first-look[lang="en"], html[lang="en"] .first-look[lang="bn"], [data-member] .first-look { display: none; }
+/* On a phone they use its own font (the fallbacks of our font lists), so that our fonts do not go ahead of the picture and the app on a slow line. */
+@media (max-width: 40rem) { .first-look, .first-look * { font-family: "Nirmala UI", "Noto Sans Bengali", "Bangla Sangam MN", ui-sans-serif, system-ui, sans-serif; } }
 .story-marks { margin-top: -100vh; margin-top: -100lvh; pointer-events: none; }
 .story-marks > div { height: 100svh; }
 .story-marks > div:last-child { height: 100vh; height: 100lvh; }

@@ -49,9 +49,10 @@ export function plan(text) {
 }
 
 const loaded = new Map(); // clip key -> Promise<AudioBuffer>
+const get = (key) => fetch(`/voice/${clips[key]}.mp3`);
 const load = (ctx, key) => {
   if (!loaded.has(key)) {
-    const p = fetch(`/voice/${clips[key]}.mp3`)
+    const p = get(key)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`voice clip ${r.status}`))))
       .then((data) => ctx.decodeAudioData(data));
     p.catch(() => loaded.delete(key)); // a lost connection may be back on the next tap
@@ -59,6 +60,9 @@ const load = (ctx, key) => {
   }
   return loaded.get(key);
 };
+
+// Into the browser's own store: decoding needs the AudioContext, which only a tap can start.
+export const warm = (text) => Promise.all((plan(text) ?? []).filter((s) => typeof s === "string" && !loaded.has(s)).map(get));
 
 // Play `text`. Resolves to a function that stops it; rejects when it cannot be read with the clips.
 export async function play(ctx, text, { cancelled, onEnd }) {

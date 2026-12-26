@@ -30,7 +30,7 @@ UN Sustainable Development Goal target 2.3: double the agricultural productivity
 
 Round 1 contained a static mockup only; backend and AI work started Dec 11, 12:00 PM. `backend/` holds the FastAPI API (login, lots, offers, orders, price forecast, delivery routing) and its tests. Run it with `cd backend`, `python -m venv .venv`, `.venv\Scripts\pip install -r requirements.txt`, `.venv\Scripts\pytest`.
 
-`VITE_API_URL` is required: every screen reads the live API after login, and there is no sample-data mode. Farmer screens read themselves aloud: with the device's own Bangla voice when it has one, and otherwise with the ready-made clips in `frontend/public/voice` (made by `frontend/scripts/make_voice.py`).
+`VITE_API_URL` is required: every screen reads the live API after login, and there is no sample-data mode. Farmer screens read themselves aloud: with the ready-made clips in `frontend/public/voice` (made by `frontend/scripts/make_voice.py`), and with the device's own Bangla voice only when the clips cannot play.
 
 ## Screens
 
